@@ -143,6 +143,12 @@ export const CASES = [
         ],
       },
     ],
+
+    getInTouch: {
+      text: 'Want the longer version of this one? That is a better conversation than a page.',
+      button: 'Ask me about it',
+      href: 'mailto:gabrielganza@gmail.com',
+    },
   },
 
 
@@ -582,10 +588,10 @@ export const CASES = [
         w: 732,
         h: 1396,
         alt: 'The landing page opening with card benefits, cycling through the global account, credit and the bank’s AI assistant',
-        // Sits with the savings calculator under the first takeaway: one shows
-        // the page leading with what the card gives you, the other turns that
-        // into a number. Same argument, two screens.
-        placement: 'after-takeaway-01',
+        // The cover, beside the headline, as on the other cases: it is the page
+        // this journey leads with, and without a cover the hero fell back to the
+        // text-only layout, with a headline twice the size of the others'.
+        placement: 'after-cover',
         width: 'phone',
       },
       {

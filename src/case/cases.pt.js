@@ -166,6 +166,11 @@ export const CASES_PT = {
       'Campanhas multicanal segmentadas e mídia fora do QR puxaram a adesão — a conversão se manteve em todos os caminhos de aquisição',
     ],
 
+    getInTouch: {
+      text: 'Quer a versão longa deste aqui? Isso rende uma conversa melhor do que uma página.',
+      button: 'Me pergunta sobre isso',
+    },
+
     media: {
       '01-main.png': {
         alt: 'Key visual da campanha Seleção de Prêmios — o lockup da promoção e “São experiências e prêmios fenomenais”, com Ronaldo e as cinco estrelas',
