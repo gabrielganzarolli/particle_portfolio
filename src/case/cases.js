@@ -42,7 +42,7 @@ export const CASES = [
     images: [
       {
         src: '01-main.png',
-        alt: 'Seleção de Prêmios campaign key visual — the promotion lockup and “São experiências e prêmios fenomenais”, with Ronaldo and the five stars',
+        alt: 'The Seleção de Prêmios spin screen: the prize wheel with the “Girar!” button and the spin available this week',
         placement: 'after-cover',
         width: 'full',
       },
