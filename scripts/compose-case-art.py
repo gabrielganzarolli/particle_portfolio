@@ -10,7 +10,8 @@ Play figures, whose phones fill about 78% of the figure's height.
 
   python3 scripts/compose-case-art.py selecao-de-premios <screens-dir> <out-dir>
 
-`<screens-dir>` holds the screens as exported from Figma (r02_1.png ...). The
+`<screens-dir>` holds the screens as exported from Figma (r02_1.png ...) and, for
+the flat pieces, the campaign banner (banner.jpg). The
 layout of each figure is in LAYOUTS below: which screens, in what order, the
 canvas and the size of the phones, and the glow colour of the case. The screens
 are around 500 px wide, so on the 3400 px artboard they are enlarged about 1.6
@@ -91,6 +92,25 @@ def artboard(canvas, glow):
     return Image.composite(img, flat, keep)
 
 
+def card(canvas, img, glow, width):
+    """One flat piece (a campaign banner) on the artboard, with rounded corners
+    and the same shadow and glow as the phones."""
+    board = artboard(canvas, glow)
+    img = img.convert('RGB')
+    img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+    w, h = img.size
+    pad = 200
+    out = Image.new('RGBA', (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    mask = rounded_mask((w, h), 96)
+    shadow = Image.new('L', out.size, 0)
+    shadow.paste(mask.point(lambda v: int(v * 0.7)), (pad, pad + 56))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(72))
+    out.paste((0, 0, 0, 255), (0, 0), shadow)
+    out.paste(img, (pad, pad), mask)
+    board.paste(out, ((canvas[0] - w) // 2 - pad, (canvas[1] - h) // 2 - pad), out)
+    return board
+
+
 def compose(canvas, phones, glow, u, gap):
     """`phones` is a list of already-cut screens, laid out in a row, centred."""
     board = artboard(canvas, glow)
@@ -114,6 +134,8 @@ LAYOUTS = {
         'figures': {
             # The cover: the spin, the campaign's own screen, as the one phone.
             '01-main': {'canvas': HERO, 'w': 820, 'screens': [('r03_1.png',)]},
+            # Right after the cover: the campaign's own key visual, large.
+            '00-campaign': {'card': 'banner.jpg', 'card_w': 2900},
             # The campaign home: the spin, the countdown, and the programme sheet.
             '02-campaign-home': {'w': 640, 'gap': 200, 'screens': [('r02_3.png',), ('r02_2.png',), ('r02_1.png',)]},
             # The spin, and the draws a customer is in.
@@ -134,6 +156,11 @@ def main():
     dst.mkdir(parents=True, exist_ok=True)
     for name, fig in spec['figures'].items():
         canvas = fig.get('canvas', FIGURE)
+        if 'card' in fig:
+            out = card(canvas, Image.open(src / fig['card']), spec['glow'], fig['card_w'])
+            out.save(dst / f'{name}.jpg', quality=90, optimize=True)
+            print(name, out.size)
+            continue
         w = fig.get('w', 800)
         u = w / 800
         bz = round(28 * u)

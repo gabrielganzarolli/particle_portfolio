@@ -328,16 +328,18 @@ a {
 }
 
 .outcome-value {
-  font-size: clamp(3.25rem, 8vw, 6rem);
-  font-weight: 800;
+  /* Numerals as large as the chapter titles, not a poster: the Mercado Play
+     page has no figure heavier than its headline, and these outweighed it. */
+  font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+  font-weight: 500;
 }
 
 /* Prefix and unit ride at the cap-height of the numeral, like the reference's
    $100M — raised and much smaller, not baseline-aligned. */
 .outcome-prefix,
 .outcome-unit {
-  font-size: clamp(1.25rem, 2.6vw, 2rem);
-  font-weight: 800;
+  font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+  font-weight: 500;
   padding-top: 0.14em;
 }
 

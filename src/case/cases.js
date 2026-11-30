@@ -41,6 +41,13 @@ export const CASES = [
     // src/images/selecao-de-premios/ are skipped at render time.
     images: [
       {
+        src: '00-campaign.png',
+        alt: 'The Seleção de Prêmios campaign key visual: the promotion lockup and “São experiências e prêmios fenomenais”, with Ronaldo and the five stars',
+        caption: 'The campaign’s own key visual, which the product screens below had to sit next to.',
+        placement: 'after-hero',
+        width: 'full',
+      },
+      {
         src: '01-main.png',
         alt: 'The Seleção de Prêmios spin screen: the prize wheel with the “Girar!” button and the spin available this week',
         placement: 'after-cover',
@@ -660,8 +667,9 @@ export const CASES = [
         caption:
           'Both versions went to A/B test, with deliberately small differences between them.',
         // The page's opening asset: the whole journey, twice, before any of the
-        // chapters start pulling single screens out of it.
-        placement: 'after-overview',
+        // chapters start pulling single screens out of it. Right after the hero,
+        // where the Mercado Play page puts its before/after.
+        placement: 'after-hero',
       },
     ],
 

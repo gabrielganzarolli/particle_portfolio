@@ -172,6 +172,10 @@ export const CASES_PT = {
     },
 
     media: {
+      '00-campaign.png': {
+        alt: 'O key visual da campanha Seleção de Prêmios: o lockup da promoção e “São experiências e prêmios fenomenais”, com Ronaldo e as cinco estrelas',
+        caption: 'O key visual da própria campanha, ao lado do qual as telas de produto abaixo tinham que ficar.',
+      },
       '01-main.png': {
         alt: 'A tela do giro da Seleção de Prêmios: a roleta de prêmios com o botão “Girar!” e o giro disponível da semana',
       },

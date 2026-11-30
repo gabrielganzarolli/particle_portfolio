@@ -577,6 +577,10 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
   // Page order is fixed by the brief; images sit between sections rather than
   // inside them, so they run the full width of the container.
   const body = [
+    // The first thing after the hero: the piece that shows the work, large.
+    // On Mercado Play it is the before/after (`compare`); a still or a pair of
+    // clips for the other cases goes in the 'after-hero' slot.
+    media(c, 'after-hero', resolve),
     compare(c, resolve),
     listRow(ui.whatWeDid, c.whatWeDid),
     outcomes(c),
