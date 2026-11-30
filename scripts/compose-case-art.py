@@ -186,9 +186,10 @@ LAYOUTS = {
     'selecao-de-premios': {
         # The cover (01-main) stays the campaign's own banner, as it is.
         # The campaign home: the spin, the countdown, and the programme sheet.
-        # Three phones, so a little smaller than a pair.
+        # Three phones, so narrower than a pair, and tall enough that the
+        # programme sheet's "Ir para Minhas Vantagens" button is not cut.
         '02-campaign-home': {
-            'outer': (760, 1610), 'gap': 280,
+            'outer': (780, 1800), 'gap': 240,
             'screens': [('r02_3.png', 0), ('r02_2.png', 0), ('r02_1.png', 0)],
         },
         # The spin, and the draws a customer is in.
@@ -197,8 +198,10 @@ LAYOUTS = {
         # The second capture starts mid-scroll: its first 22 rows are the
         # bottom of the image above the card, and it has no status bar.
         '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22, 'status_bar': False})]},
-        # One long screen shown as its top and its lower half.
-        '05-progression': {'screens': [('r05_1.png', 0), ('r05_1.png', 1500)]},
+        # One long screen shown as its top and its lower half. The second phone
+        # starts just above the campaign banner (row 528 of the capture, about
+        # 1361 px at the phone's width), so its title is not cut through.
+        '05-progression': {'screens': [('r05_1.png', 0), ('r05_1.png', 1361)]},
     },
 }
 
