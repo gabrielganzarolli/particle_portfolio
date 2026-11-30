@@ -1158,8 +1158,11 @@ a {
 
   /* The frost itself. Saturation is pulled down with the blur so colour does
      not bleed through as recognisable brand blocks. */
-  backdrop-filter: blur(26px) saturate(0.6) brightness(0.92);
-  -webkit-backdrop-filter: blur(26px) saturate(0.6) brightness(0.92);
+  /* Dark: a white interface behind it used to leave a pale grey panel in the
+     middle of a page whose figures are all dark, so it is brought down to sit
+     with them. It covers the same; only how bright the glass is changed. */
+  backdrop-filter: blur(26px) saturate(0.6) brightness(0.42);
+  -webkit-backdrop-filter: blur(26px) saturate(0.6) brightness(0.42);
 
   /* What makes it read as glass rather than as a blur: a faint sheen across
      the surface, brightest at the top left, and a hairline edge. Without
