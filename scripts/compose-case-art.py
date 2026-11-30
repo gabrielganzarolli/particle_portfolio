@@ -94,7 +94,7 @@ def clean_corners(img):
     return img
 
 
-def fit_screen(img, size, top=0):
+def fit_screen(img, size, top=0, status_bar=True):
     """The screen at the phone's inner width, cut from `top` to the inner height.
     A screen shorter than the phone is continued with its own bottom colour.
 
@@ -107,7 +107,7 @@ def fit_screen(img, size, top=0):
     img = clean_corners(img.resize((w, round(img.height * w / img.width)), Image.LANCZOS))
     # The page colour at the bottom-left corner, clear of any line or button.
     out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
-    pad = round(w * 0.09) if top == 0 else 0
+    pad = round(w * 0.09) if top == 0 and status_bar else 0
     if pad:
         # The colour of the first rows, above the clock, averaged down to one
         # row and softened sideways so the texture does not streak.
@@ -161,24 +161,27 @@ def ambient(canvas, placed):
 
 
 def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
-    """Phones of one size in a row, centred. `screens` are (image, top) pairs."""
+    """Phones of one size in a row, centred. `screens` are (image, top,
+    status_bar) triples."""
     n = len(screens)
     total = n * outer[0] + (n - 1) * gap
     x0 = (canvas[0] - total) // 2
     y = (canvas[1] - outer[1]) // 2
-    placed = [(img, (x0 + i * (outer[0] + gap), y, outer[0], outer[1])) for i, (img, _) in enumerate(screens)]
+    placed = [(img, (x0 + i * (outer[0] + gap), y, outer[0], outer[1])) for i, (img, _, _) in enumerate(screens)]
     board = ambient(canvas, placed)
     k = outer[0] / PHONE[0]
     bz = round(BEZEL * k)
-    for (img, top), (_, (x, y, w, h)) in zip(screens, placed):
+    for (img, top, status_bar), (_, (x, y, w, h)) in zip(screens, placed):
         inner = (w - 2 * bz, h - 2 * bz)
-        p = phone(fit_screen(img, inner, top), outer)
+        p = phone(fit_screen(img, inner, top, status_bar), outer)
         board.paste(p, (x, y), p)
     return board
 
 
 # Figure -> screens as (file, top offset in px at the phone's inner width,
-# optionally the width to keep from the left of the source, in its own px).
+# options). Options: `cut_top`, rows of the source to drop (after the margin is
+# cut); `status_bar`, False for a capture that does not start with one, so its
+# top is not moved down.
 LAYOUTS = {
     'selecao-de-premios': {
         # The cover (01-main) stays the campaign's own banner, as it is.
@@ -191,7 +194,9 @@ LAYOUTS = {
         # The spin, and the draws a customer is in.
         '03-spin-and-draws': {'screens': [('r03_1.png', 0), ('r03_2.png', 0)]},
         # How the mechanic works, in the flow itself.
-        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0)]},
+        # The second capture starts mid-scroll: its first 22 rows are the
+        # bottom of the image above the card, and it has no status bar.
+        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22, 'status_bar': False})]},
         # One long screen shown as its top and its lower half.
         '05-progression': {'screens': [('r05_1.png', 0), ('r05_1.png', 1500)]},
     },
@@ -204,10 +209,11 @@ def main():
     for name, spec in LAYOUTS[case].items():
         screens = []
         for entry in spec['screens']:
+            opts = entry[2] if len(entry) > 2 else {}
             img = trim_margin(Image.open(src / entry[0]))
-            if len(entry) > 2:
-                img = img.crop((0, 0, entry[2], img.height))
-            screens.append((img, entry[1]))
+            if opts.get('cut_top'):
+                img = img.crop((0, opts['cut_top'], img.width, img.height))
+            screens.append((img, entry[1], opts.get('status_bar', True)))
         out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
         out.save(dst / f'{name}.jpg', quality=90, optimize=True)
         print(name, out.size)
