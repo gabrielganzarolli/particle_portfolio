@@ -36,13 +36,46 @@ def rounded_mask(size, radius, ss=3):
     return big.resize(size, Image.LANCZOS)
 
 
+# The screenshots exported from Figma carry a light margin around the screen,
+# peach or lilac, a few px wide and different on each side. Inside a phone it
+# reads as a white border, so it is cut away before anything else.
+MARGINS = ((240, 218, 205), (220, 216, 245))
+
+
+def trim_margin(img, tol=16):
+    """Cuts each side inward while most of the line is margin colour."""
+    img = img.convert('RGB')
+    px = img.load()
+    w, h = img.size
+
+    def is_margin(c):
+        return any(all(abs(c[i] - m[i]) <= tol for i in range(3)) for m in MARGINS)
+
+    def mostly_margin(points):
+        points = list(points)
+        return sum(is_margin(px[x, y]) for x, y in points) > 0.5 * len(points)
+
+    left, top, right, bottom = 0, 0, w, h
+    while left < w // 4 and mostly_margin((left, y) for y in range(0, h, 4)):
+        left += 1
+    while right > 3 * w // 4 and mostly_margin((right - 1, y) for y in range(0, h, 4)):
+        right -= 1
+    while top < h // 4 and mostly_margin((x, top) for x in range(left, right, 2)):
+        top += 1
+    while bottom > 3 * h // 4 and mostly_margin((x, bottom - 1) for x in range(left, right, 2)):
+        bottom -= 1
+    # One more pixel on every cut side: the margin's anti-aliased edge.
+    return img.crop((left + (left > 0), top + (top > 0), right - (right < w), bottom - (bottom < h)))
+
+
 def fit_screen(img, size, top=0):
     """The screen at the phone's inner width, cut from `top` to the inner height.
     A screen shorter than the phone is continued with its own bottom colour."""
     img = img.convert('RGB')
     w, h = size
     img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
-    out = Image.new('RGB', size, img.getpixel((w // 2, img.height - 2)))
+    # The page colour at the bottom-left corner, clear of any line or button.
+    out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
     out.paste(img.crop((0, top, w, min(img.height, top + h))), (0, 0))
     return out
 
@@ -135,9 +168,8 @@ LAYOUTS = {
         '03-spin-and-draws': {'screens': [('r03_1.png', 0), ('r03_2.png', 0)]},
         # How the mechanic works, in the flow itself.
         '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0)]},
-        # One long screen shown as its top and its lower half. The capture has an
-        # 11 px peach strip down its right edge (from x=306), cut off here.
-        '05-progression': {'screens': [('r05_1.png', 0, 305), ('r05_1.png', 1500, 305)]},
+        # One long screen shown as its top and its lower half.
+        '05-progression': {'screens': [('r05_1.png', 0), ('r05_1.png', 1500)]},
     },
 }
 
@@ -147,11 +179,11 @@ def main():
     dst.mkdir(parents=True, exist_ok=True)
     for name, spec in LAYOUTS[case].items():
         if 'cover' in spec:
-            out = cover(Image.open(src / spec['cover']))
+            out = cover(trim_margin(Image.open(src / spec['cover'])))
         else:
             screens = []
             for entry in spec['screens']:
-                img = Image.open(src / entry[0])
+                img = trim_margin(Image.open(src / entry[0]))
                 if len(entry) > 2:
                     img = img.crop((0, 0, entry[2], img.height))
                 screens.append((img, entry[1]))
