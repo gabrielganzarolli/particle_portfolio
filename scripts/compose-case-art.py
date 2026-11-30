@@ -1,31 +1,32 @@
 #!/usr/bin/env python3
 """
-Composes the case-study figures: phone screens on one shared artboard.
+Composes case-study figures in the Mercado Play figures' style.
 
-Every figure on the case pages uses the same artboard so the images read as one
-set: the page's own background colour (#07060c) with a soft glow behind the
-phones and a faint floor light that die out before the edges, and complete
-phones (a dark bezel and a shadow). The phones are as large as on the Mercado
-Play figures, whose phones fill about 78% of the figure's height.
+Measured off src/images/mercado-play-recommendations/:
+  - the figure is 3400 x 2353 (the cover 3400 x 2789);
+  - two phones of the same size, 862 x 1826 px (78% of the height), 367 px
+    apart, centred; the cover is one phone 38% of the width, starting 12% from
+    the top and running off the bottom edge;
+  - the background is the screens themselves, enlarged, heavily blurred and
+    darkened (0-70 in brightness), with a grey floor light: it takes its colour
+    from the content, it is not a separate tint;
+  - complete phones: a dark bezel with a lighter rim and large rounded corners.
 
   python3 scripts/compose-case-art.py selecao-de-premios <screens-dir> <out-dir>
 
-`<screens-dir>` holds the screens as exported from Figma (r02_1.png ...). The
-layout of each figure is in LAYOUTS below: which screens, in what order, the
-canvas and the size of the phones, and the glow colour of the case. The screens
-are around 500 px wide, so on the 3400 px artboard they are enlarged about 1.6
-times; on the page the figure is shown at under 1000 px, so that is not visible.
-Needs Pillow.
+`<screens-dir>` holds the screens as exported from Figma (r02_1.png ...). Each
+figure's screens are in LAYOUTS below. Needs Pillow.
 """
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-FIGURE = (3400, 2353)  # the Mercado Play figures' size
-HERO = (3400, 2789)  # and its cover's
-PAGE_BG = (7, 6, 11)  # --bg in src/styles.css
-FILL = 0.78  # the phones' share of the figure's height, as on Mercado Play
+FIGURE = (3400, 2353)
+COVER = (3400, 2789)
+PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
+GAP = 367
+BEZEL = 30
 
 
 def rounded_mask(size, radius, ss=3):
@@ -35,114 +36,126 @@ def rounded_mask(size, radius, ss=3):
     return big.resize(size, Image.LANCZOS)
 
 
-def crop_screen(img, width, max_h, top_px=0, height=None):
-    """The screen scaled to `width`, cut to the phone's height from `top_px`."""
+def fit_screen(img, size, top=0):
+    """The screen at the phone's inner width, cut from `top` to the inner height.
+    A screen shorter than the phone is continued with its own bottom colour."""
     img = img.convert('RGB')
-    img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-    h = min(height or max_h, max_h, img.height - top_px)
-    return img.crop((0, top_px, width, top_px + h))
+    w, h = size
+    img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
+    out = Image.new('RGB', size, img.getpixel((w // 2, img.height - 2)))
+    out.paste(img.crop((0, top, w, min(img.height, top + h))), (0, 0))
+    return out
 
 
-def phone(screen, u):
-    """A complete phone: bezel, screen with rounded corners, soft shadow. `u` is
-    the phone's scale, 1.0 at the size of the two-phone figures."""
-    w, h = screen.size
-    bz = round(28 * u)
-    ow, oh = w + 2 * bz, h + 2 * bz
-    pad = round(190 * u)  # room for the shadow
-    out = Image.new('RGBA', (ow + 2 * pad, oh + 2 * pad), (0, 0, 0, 0))
-
-    outer = rounded_mask((ow, oh), round(124 * u))
-    shadow = Image.new('L', out.size, 0)
-    shadow.paste(outer.point(lambda v: int(v * 0.75)), (pad, pad + round(56 * u)))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(72 * u))
-    out.paste((0, 0, 0, 255), (0, 0), shadow)
-
-    out.paste(Image.new('RGBA', (ow, oh), (66, 66, 72, 255)), (pad, pad), outer)
-    inset = max(2, round(3 * u))
+def phone(screen, outer):
+    """A complete phone, RGBA, the size of `outer`; `screen` is fitted inside."""
+    ow, oh = outer
+    k = ow / PHONE[0]
+    bz = round(BEZEL * k)
+    inner = (ow - 2 * bz, oh - 2 * bz)
+    out = Image.new('RGBA', outer, (0, 0, 0, 0))
+    out.paste((70, 70, 76, 255), (0, 0), rounded_mask(outer, round(132 * k)))
+    rim = max(2, round(3 * k))
     out.paste(
-        Image.new('RGBA', (ow - 2 * inset, oh - 2 * inset), (17, 17, 19, 255)),
-        (pad + inset, pad + inset),
-        rounded_mask((ow - 2 * inset, oh - 2 * inset), round(121 * u)),
+        (16, 16, 18, 255),
+        (rim, rim),
+        rounded_mask((ow - 2 * rim, oh - 2 * rim), round(129 * k)),
     )
-    out.paste(screen, (pad + bz, pad + bz), rounded_mask((w, h), round(96 * u)))
-    return out, pad
+    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(104 * k)))
+    return out
 
 
-def artboard(canvas, glow):
-    """The page background with a glow behind the phones and a floor light."""
-    flat = Image.new('RGB', canvas, PAGE_BG)
-    img = flat.copy()
+def ambient(canvas, placed):
+    """The background: the screens, enlarged around where they sit, blurred and
+    darkened, with a grey floor light — how the Mercado Play figures are lit."""
+    bg = Image.new('RGB', canvas, (0, 0, 0))
+    for img, (x, y, w, h) in placed:
+        big = img.convert('RGB').resize((round(w * 1.7), round(h * 1.25)), Image.LANCZOS)
+        bg.paste(big, (x + w // 2 - big.width // 2, y + h // 2 - big.height // 2))
+    bg = bg.filter(ImageFilter.GaussianBlur(170))
+    bg = ImageEnhance.Brightness(bg).enhance(0.30)
+    bg = ImageEnhance.Color(bg).enhance(0.75)
 
-    def blob(box, blur, color, alpha):
-        layer = Image.new('L', canvas, 0)
-        ImageDraw.Draw(layer).ellipse(box, fill=255)
-        layer = layer.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: int(v * alpha))
-        img.paste(color, (0, 0), layer)
+    floor = Image.new('L', canvas, 0)
+    ImageDraw.Draw(floor).ellipse((-400, canvas[1] - 520, canvas[0] + 400, canvas[1] + 520), fill=255)
+    floor = floor.filter(ImageFilter.GaussianBlur(220)).point(lambda v: int(v * 0.16))
+    bg.paste((150, 150, 152), (0, 0), floor)
 
-    cx, cy = canvas[0] // 2, canvas[1] // 2
-    blob((cx - 1250, cy - 650, cx + 1250, cy + 650), 380, glow, 0.20)
-    blob((cx - 1500, canvas[1] - 420, cx + 1500, canvas[1] + 240), 260, (150, 150, 158), 0.10)
-    # The glow dies out before the edges, so the figure has no visible border
-    # against the page: at the edge the pixel is exactly the page's colour.
-    keep = Image.new('L', canvas, 0)
-    ImageDraw.Draw(keep).rectangle((330, 330, canvas[0] - 330, canvas[1] - 330), fill=255)
-    keep = keep.filter(ImageFilter.GaussianBlur(170))
-    return Image.composite(img, flat, keep)
+    # Darker towards the top corners, as on the Mercado Play figures.
+    shade = Image.new('L', canvas, 0)
+    ImageDraw.Draw(shade).rectangle((0, 0, canvas[0], canvas[1] // 3), fill=255)
+    shade = shade.filter(ImageFilter.GaussianBlur(260)).point(lambda v: int(v * 0.55))
+    bg.paste((0, 0, 0), (0, 0), shade)
+    return bg
 
 
-def compose(canvas, phones, glow, u, gap):
-    """`phones` is a list of already-cut screens, laid out in a row, centred."""
-    board = artboard(canvas, glow)
-    made = [phone(p, u) for p in phones]
-    widths = [m.width - 2 * pad for m, pad in made]
-    total = sum(widths) + gap * (len(made) - 1)
-    x = (canvas[0] - total) // 2
-    for (m, pad), w in zip(made, widths):
-        h = m.height - 2 * pad
-        board.paste(m, (x - pad, (canvas[1] - h) // 2 - pad), m)
-        x += w + gap
+def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
+    """Phones of one size in a row, centred. `screens` are (image, top) pairs."""
+    n = len(screens)
+    total = n * outer[0] + (n - 1) * gap
+    x0 = (canvas[0] - total) // 2
+    y = (canvas[1] - outer[1]) // 2
+    placed = [(img, (x0 + i * (outer[0] + gap), y, outer[0], outer[1])) for i, (img, _) in enumerate(screens)]
+    board = ambient(canvas, placed)
+    k = outer[0] / PHONE[0]
+    bz = round(BEZEL * k)
+    for (img, top), (_, (x, y, w, h)) in zip(screens, placed):
+        inner = (w - 2 * bz, h - 2 * bz)
+        p = phone(fit_screen(img, inner, top), outer)
+        board.paste(p, (x, y), p)
     return board
 
 
-# Figure -> screens as (file, top offset in px at the phone's width, height).
-# `w` is the screen width on the artboard (800 for two phones, less for three);
-# `canvas` defaults to FIGURE.
+def cover(img, canvas=COVER):
+    """One large phone, 38% of the width, from 12% down, off the bottom edge."""
+    ow = round(canvas[0] * 0.384)
+    oh = round(ow * PHONE[1] / PHONE[0])
+    x, y = (canvas[0] - ow) // 2, round(canvas[1] * 0.12)
+    board = ambient(canvas, [(img, (x, y, ow, oh))])
+    k = ow / PHONE[0]
+    bz = round(BEZEL * k)
+    p = phone(fit_screen(img, (ow - 2 * bz, oh - 2 * bz)), (ow, oh))
+    board.paste(p, (x, y), p)
+    return board
+
+
+# Figure -> screens as (file, top offset in px at the phone's inner width,
+# optionally the width to keep from the left of the source, in its own px).
 LAYOUTS = {
     'selecao-de-premios': {
-        'glow': (255, 112, 28),  # the campaign's orange
-        'figures': {
-            # The cover: the spin, the campaign's own screen, as the one phone.
-            '01-main': {'canvas': HERO, 'w': 820, 'screens': [('r03_1.png',)]},
-            # The campaign home: the spin, the countdown, and the programme sheet.
-            '02-campaign-home': {'w': 640, 'gap': 200, 'screens': [('r02_3.png',), ('r02_2.png',), ('r02_1.png',)]},
-            # The spin, and the draws a customer is in.
-            '03-spin-and-draws': {'screens': [('r03_1.png',), ('r03_2.png',)]},
-            # How the mechanic works, in the flow itself.
-            '04-how-it-works': {'screens': [('r04_4.png',), ('r04_3.png',)]},
-            # One long screen shown as its top and its lower half (it is 1300 px
-            # at 316 px wide, the lowest-resolution source of the set).
-            '05-progression': {'screens': [('r05_1.png', 0), ('r05_1.png', 1560)]},
+        # The cover: the campaign's opening screen, the stadium and the prize.
+        '01-main': {'cover': 'r04_4.png'},
+        # The campaign home: the spin, the countdown, and the programme sheet.
+        # Three phones, so a little smaller than a pair.
+        '02-campaign-home': {
+            'outer': (760, 1610), 'gap': 280,
+            'screens': [('r02_3.png', 0), ('r02_2.png', 0), ('r02_1.png', 0)],
         },
+        # The spin, and the draws a customer is in.
+        '03-spin-and-draws': {'screens': [('r03_1.png', 0), ('r03_2.png', 0)]},
+        # How the mechanic works, in the flow itself.
+        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0)]},
+        # One long screen shown as its top and its lower half. The capture has an
+        # 11 px peach strip down its right edge (from x=306), cut off here.
+        '05-progression': {'screens': [('r05_1.png', 0, 305), ('r05_1.png', 1500, 305)]},
     },
 }
 
 
 def main():
     case, src, dst = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    spec = LAYOUTS[case]
     dst.mkdir(parents=True, exist_ok=True)
-    for name, fig in spec['figures'].items():
-        canvas = fig.get('canvas', FIGURE)
-        w = fig.get('w', 800)
-        u = w / 800
-        bz = round(28 * u)
-        max_h = round(canvas[1] * FILL) - 2 * bz
-        cut = []
-        for entry in fig['screens']:
-            top = entry[1] if len(entry) > 1 else 0
-            cut.append(crop_screen(Image.open(src / entry[0]), w, max_h, top))
-        out = compose(canvas, cut, spec['glow'], u, fig.get('gap', 260))
+    for name, spec in LAYOUTS[case].items():
+        if 'cover' in spec:
+            out = cover(Image.open(src / spec['cover']))
+        else:
+            screens = []
+            for entry in spec['screens']:
+                img = Image.open(src / entry[0])
+                if len(entry) > 2:
+                    img = img.crop((0, 0, entry[2], img.height))
+                screens.append((img, entry[1]))
+            out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
         out.save(dst / f'{name}.jpg', quality=90, optimize=True)
         print(name, out.size)
 

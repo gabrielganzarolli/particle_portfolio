@@ -42,7 +42,7 @@ export const CASES = [
     images: [
       {
         src: '01-main.png',
-        alt: 'The Seleção de Prêmios spin screen: the prize wheel with the “Girar!” button and the spin available this week',
+        alt: 'The Seleção de Prêmios opening screen: “Participe e concorra a R$ 1 milhão e um encontro com Ronaldo em Ibiza” over a stadium, above the instant prizes',
         placement: 'after-cover',
         width: 'full',
       },
