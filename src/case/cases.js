@@ -42,7 +42,7 @@ export const CASES = [
     images: [
       {
         src: '01-main.png',
-        alt: 'The Seleção de Prêmios opening screen: “Participe e concorra a R$ 1 milhão e um encontro com Ronaldo em Ibiza” over a stadium, above the instant prizes',
+        alt: 'Seleção de Prêmios campaign key visual — the promotion lockup and “São experiências e prêmios fenomenais”, with Ronaldo and the five stars',
         placement: 'after-cover',
         width: 'full',
       },

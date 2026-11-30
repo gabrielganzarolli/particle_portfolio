@@ -3,10 +3,9 @@
 Composes case-study figures in the Mercado Play figures' style.
 
 Measured off src/images/mercado-play-recommendations/:
-  - the figure is 3400 x 2353 (the cover 3400 x 2789);
+  - the figure is 3400 x 2353;
   - two phones of the same size, 862 x 1826 px (78% of the height), 367 px
-    apart, centred; the cover is one phone 38% of the width, starting 12% from
-    the top and running off the bottom edge;
+    apart, centred;
   - the background is the screens themselves, enlarged, heavily blurred and
     darkened (0-70 in brightness), with a grey floor light: it takes its colour
     from the content, it is not a separate tint;
@@ -23,7 +22,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 FIGURE = (3400, 2353)
-COVER = (3400, 2789)
 PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
 GAP = 367
 BEZEL = 30
@@ -68,15 +66,55 @@ def trim_margin(img, tol=16):
     return img.crop((left + (left > 0), top + (top > 0), right - (right < w), bottom - (bottom < h)))
 
 
+def clean_corners(img):
+    """The captures' own rounded corners are filled with the margin colour and
+    an anti-aliased fringe; the phone has its own corners. Everything outside
+    each corner's curve takes one colour, the average of a patch along that
+    edge, above the status bar's clock and icons (or below the last content)."""
+    px = img.load()
+    w, h = img.size
+    r = round(w * 0.08)
+
+    def patch(x0, y0):
+        region = img.crop((x0, y0, x0 + r, y0 + 8)).resize((1, 1), Image.BOX)
+        return region.getpixel((0, 0))
+
+    corners = (
+        (r, r, patch(r, 2)), (r, w - r - 1, patch(w - 2 * r, 2)),
+        (h - r - 1, r, patch(r, h - 10)), (h - r - 1, w - r - 1, patch(w - 2 * r, h - 10)),
+    )
+    for cy, cx, fill in corners:
+        ys = range(0, cy + 1) if cy < h // 2 else range(cy, h)
+        xs = range(0, cx + 1) if cx < w // 2 else range(cx, w)
+        for y in ys:
+            for x in xs:
+                # Outside the curve, with a little room for the fringe.
+                if (x - cx) ** 2 + (y - cy) ** 2 > (r - 3) ** 2:
+                    px[x, y] = fill
+    return img
+
+
 def fit_screen(img, size, top=0):
     """The screen at the phone's inner width, cut from `top` to the inner height.
-    A screen shorter than the phone is continued with its own bottom colour."""
+    A screen shorter than the phone is continued with its own bottom colour.
+
+    A screen shown from its top starts a little lower, the band above filled
+    with its own top row stretched down: the captures' status bar sits at the
+    very top, where the phone's rounded corners would clip the clock and the
+    battery. On the Mercado Play figures it sits clear of the corners too."""
     img = img.convert('RGB')
     w, h = size
-    img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
+    img = clean_corners(img.resize((w, round(img.height * w / img.width)), Image.LANCZOS))
     # The page colour at the bottom-left corner, clear of any line or button.
     out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
-    out.paste(img.crop((0, top, w, min(img.height, top + h))), (0, 0))
+    pad = round(w * 0.09) if top == 0 else 0
+    if pad:
+        # The colour of the first rows, above the clock, averaged down to one
+        # row and softened sideways so the texture does not streak.
+        band = img.crop((0, 2, w, 12)).resize((w, 1), Image.BOX)
+        band = band.resize((w // 16, 1), Image.BOX).resize((w, 1), Image.BILINEAR)
+        out.paste(band.resize((w, pad), Image.BILINEAR), (0, 0))
+    out.paste(img.crop((0, top, w, min(img.height, top + h - pad))), (0, pad))
     return out
 
 
@@ -139,25 +177,11 @@ def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
     return board
 
 
-def cover(img, canvas=COVER):
-    """One large phone, 38% of the width, from 12% down, off the bottom edge."""
-    ow = round(canvas[0] * 0.384)
-    oh = round(ow * PHONE[1] / PHONE[0])
-    x, y = (canvas[0] - ow) // 2, round(canvas[1] * 0.12)
-    board = ambient(canvas, [(img, (x, y, ow, oh))])
-    k = ow / PHONE[0]
-    bz = round(BEZEL * k)
-    p = phone(fit_screen(img, (ow - 2 * bz, oh - 2 * bz)), (ow, oh))
-    board.paste(p, (x, y), p)
-    return board
-
-
 # Figure -> screens as (file, top offset in px at the phone's inner width,
 # optionally the width to keep from the left of the source, in its own px).
 LAYOUTS = {
     'selecao-de-premios': {
-        # The cover: the campaign's opening screen, the stadium and the prize.
-        '01-main': {'cover': 'r04_4.png'},
+        # The cover (01-main) stays the campaign's own banner, as it is.
         # The campaign home: the spin, the countdown, and the programme sheet.
         # Three phones, so a little smaller than a pair.
         '02-campaign-home': {
@@ -178,16 +202,13 @@ def main():
     case, src, dst = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     dst.mkdir(parents=True, exist_ok=True)
     for name, spec in LAYOUTS[case].items():
-        if 'cover' in spec:
-            out = cover(trim_margin(Image.open(src / spec['cover'])))
-        else:
-            screens = []
-            for entry in spec['screens']:
-                img = trim_margin(Image.open(src / entry[0]))
-                if len(entry) > 2:
-                    img = img.crop((0, 0, entry[2], img.height))
-                screens.append((img, entry[1]))
-            out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
+        screens = []
+        for entry in spec['screens']:
+            img = trim_margin(Image.open(src / entry[0]))
+            if len(entry) > 2:
+                img = img.crop((0, 0, entry[2], img.height))
+            screens.append((img, entry[1]))
+        out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
         out.save(dst / f'{name}.jpg', quality=90, optimize=True)
         print(name, out.size)
 

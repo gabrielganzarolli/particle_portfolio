@@ -168,7 +168,7 @@ export const CASES_PT = {
 
     media: {
       '01-main.png': {
-        alt: 'A tela de abertura da Seleção de Prêmios: “Participe e concorra a R$ 1 milhão e um encontro com Ronaldo em Ibiza” sobre um estádio, acima dos prêmios instantâneos',
+        alt: 'Key visual da campanha Seleção de Prêmios — o lockup da promoção e “São experiências e prêmios fenomenais”, com Ronaldo e as cinco estrelas',
       },
       '02-campaign-home.png': {
         alt: 'Home da campanha com o giro disponível, a contagem regressiva para o sorteio final e a explicação do programa',
