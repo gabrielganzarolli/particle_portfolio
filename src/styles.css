@@ -121,9 +121,10 @@ main {
      (measured on a MacBook); at 270vh the case list's title reaches the screen
      about half a second after that at a steady 800px/s scroll. At 190vh it
      arrived over a word still forming. 270vh then felt too long to scroll, so
-     it is 200vh: the list now arrives sooner, nearer the end of the morph, in
-     exchange for a shorter scroll. Raise it if WORK still forms under the list. */
-  height: 200vh;
+     it is 150vh: the morph is scroll-linked and shrinks with it, and the list
+     arrives near the end of the morph, in exchange for a much shorter scroll.
+     Raise it if WORK still forms under the list. */
+  height: 150vh;
 }
 
 .about-space {
@@ -131,7 +132,7 @@ main {
      The morph starts as the gap opens (ABOUT_MORPH_START_VH in scrollWork.js)
      and runs on its own clock, so this height sets how long ABOUT ME holds
      alone on screen. Shortened from 190vh together with the hero space. */
-  height: 140vh;
+  height: 110vh;
 }
 
 /* Content sections fade in at the top so the particle field dissolves behind
