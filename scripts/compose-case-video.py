@@ -78,12 +78,93 @@ def frames_png(positions, outer, bz, path):
     layer.save(path)
 
 
+def top_band(iw):
+    """The band above a screen that opens with the status bar: about the same
+    as on the Seleção figures, so the clock and the battery clear the corners."""
+    return even(iw * 0.09)
+
+
+def screen_graph(i, sc, inner):
+    """ffmpeg filters turning input i into the screen [r{i}], `inner` in size.
+
+    The screen is cut to its box and scaled to the full inner width. The
+    capture's own rounded corners (black outside them, `corner` px of radius in
+    the source) are painted with the colour just inside the screen, since the
+    phone has its corners. A band above (for a status bar) and one below (for a
+    screen shorter than the phone) take the colour of the middle of the
+    screen's top and bottom rows, which is the page behind them."""
+    iw, ih = inner
+    x0, y0, x1, y1 = sc['box']
+    bw, bh = x1 - x0, y1 - y0
+    sh = even(bh * iw / bw)
+    top = top_band(iw) if sc.get('status_bar') else 0
+    below = ih - top - sh
+    f = []
+    chain = f'[{i + 1}:v]fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
+    r = sc.get('corner', 0)
+    if r:
+        # The capture's corner, scaled; everything beyond a curve 3 px inside it
+        # is painted, so its anti-aliased rim goes too.
+        r = max(4, round(r * iw / bw))
+        rr = r - 3
+        far_x, far_y = iw - 1 - r, sh - 1 - r
+        out = f'gt(hypot(X-{r},Y-{r}),{rr})*lt(X,{r})*lt(Y,{r})+gt(hypot(X-{far_x},Y-{r}),{rr})*gt(X,{far_x})*lt(Y,{r})'
+        out_bl = f'gt(hypot(X-{r},Y-{far_y}),{rr})*lt(X,{r})*gt(Y,{far_y})'
+        out_br = f'gt(hypot(X-{far_x},Y-{far_y}),{rr})*gt(X,{far_x})*gt(Y,{far_y})'
+        low = f'min(Y,{sh - 4})'
+        # Top corners take the row below them (the status bar's plain band);
+        # bottom corners take their own row from just inside the curve, since
+        # the page can change colour a few rows from the bottom. The capture's
+        # top and bottom 3 rows are its anti-aliased rim: copied from the row
+        # just inside.
+        e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
+                       f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
+        chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
+    # Where to sample the page colour, clear of the corners' curves: at the
+    # top, below the curve and left of the clock; at the bottom, the last rows
+    # (the page can change a few rows up), just inside the curve.
+    ty, bx = (r + 2, r) if r else (4, 8)
+    by = sh - 6
+    parts = []
+    if top:
+        f.append(chain + f',split=2[a{i}][t{i}src]' if not below else chain + f',split=3[a{i}][t{i}src][b{i}src]')
+        # The page colour at the left edge, left of the clock and below the
+        # corner's curve, averaged to one colour. Not the middle: on a screen
+        # that scrolls, the status bar leaves and the middle is cards.
+        f.append(f'[t{i}src]crop=6:2:8:{ty},scale=1:1:flags=area,scale={iw}:{top}[t{i}]')
+        parts.append(f'[t{i}]')
+    elif below:
+        f.append(chain + f',split=2[a{i}][b{i}src]')
+    else:
+        f.append(chain + f'[a{i}]')
+    parts.append(f'[a{i}]')
+    if below:
+        # Likewise the page colour at the left edge, clear of any button.
+        f.append(f'[b{i}src]crop=6:2:{bx}:{by},scale=1:1:flags=area,scale={iw}:{below}[b{i}]')
+        parts.append(f'[b{i}]')
+    stack = ''.join(parts)
+    f.append(f'{stack}vstack=inputs={len(parts)},setsar=1,format=rgba[r{i}]' if len(parts) > 1 else f'{stack}setsar=1,format=rgba[r{i}]')
+    return f
+
+
 def compose(name, spec, src, dst):
     n = len(spec['screens'])
-    outer = (even(spec.get('outer', art.PHONE)[0] * SCALE), even(spec.get('outer', art.PHONE)[1] * SCALE))
+    width = even(art.PHONE[0] * SCALE)
     gap = round(spec.get('gap', art.GAP) * SCALE)
-    bz = round(art.BEZEL * SCALE * outer[0] / (art.PHONE[0] * SCALE))
-    inner = (even(outer[0] - 2 * bz), even(outer[1] - 2 * bz))
+    bz = round(art.BEZEL * SCALE)
+    iw = even(width - 2 * bz)
+
+    # Every screen fills the phone's width. The phone is as tall as the tallest
+    # screen needs (at least the Mercado Play phone's height), so nothing is cut
+    # and no band is left at the sides; a screen that opens with the status bar
+    # also gets a band above it (see screen_graph).
+    def need(sc):
+        x0, y0, x1, y1 = sc['box']
+        return even((y1 - y0) * iw / (x1 - x0)) + (top_band(iw) if sc.get('status_bar') else 0)
+
+    ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
+    inner = (iw, ih)
+    outer = (iw + 2 * bz, ih + 2 * bz)
     positions = layout(n, outer, gap)
 
     files = [src / s['file'] for s in spec['screens']]
@@ -114,16 +195,7 @@ def compose(name, spec, src, dst):
         graph = [f'[{mask_in}:v]format=gray,split={n}' + ''.join(f'[m{i}]' for i in range(n)) if n > 1 else f'[{mask_in}:v]format=gray[m0]']
         last = '0:v'
         for i, (s, (x, y)) in enumerate(zip(spec['screens'], positions)):
-            bx0, by0, bx1, by1 = s['box']
-            # The whole screen, fitted inside the phone without cutting
-            # anything: scaled down until both sides fit, then centred on black
-            # (these interfaces are dark, and the bezel is too).
-            graph.append(
-                f'[{i + 1}:v]fps={FPS},crop={bx1 - bx0}:{by1 - by0}:{bx0}:{by0},'
-                f'scale={inner[0]}:{inner[1]}:force_original_aspect_ratio=decrease,'
-                f"pad={inner[0]}:{inner[1]}:'(ow-iw)/2':'(oh-ih)/2':black,"
-                f'setsar=1,format=rgba[r{i}]'
-            )
+            graph += screen_graph(i, s, inner)
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
             last = f'o{i}'
@@ -146,35 +218,38 @@ def compose(name, spec, src, dst):
     print(name, CANVAS, f'{length:.1f}s')
 
 
-# Where the screen sits in each recording, as (left, top, right, bottom).
+# Where the screen sits in each recording, as (left, top, right, bottom), and
+# `status_bar` for a capture that opens with the phone's status bar, `corner`
+# for the radius of the capture's own rounded corners (in its px).
 # The 742-wide captures, phone in a black surround: the screen's exact edges,
 # measured off the frames. Nothing is inset; the rounded mask covers the
 # source screen's own corners.
 SURROUND = (73, 14, 672, 1346)
+SURROUND_CORNER = 32  # the source screen's own corner radius, in its px
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
         '01-benefits-and-savings': {
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'box': SURROUND},
+                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
                 {'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394)},
             ],
         },
         # The same landing page in the two directions that went to A/B test.
         '03-walkthroughs': {
             'screens': [
-                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562)},
-                {'file': '04-walkthrough-b.mp4', 'box': SURROUND},
+                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'status_bar': True},
+                {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
         },
-        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND}]},
-        '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND}]},
+        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'status_bar': True}]},
+        '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
         # Two phones already side by side in one capture: each becomes its own.
         '07-personnalite-studies': {
             'screens': [
-                {'file': '07-personnalite-studies.mp4', 'box': (110, 45, 495, 900)},
-                {'file': '07-personnalite-studies.mp4', 'box': (594, 45, 979, 900)},
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'status_bar': True},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'status_bar': True},
             ],
         },
     },
