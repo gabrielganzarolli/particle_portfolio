@@ -115,14 +115,14 @@ def compose(name, spec, src, dst):
         last = '0:v'
         for i, (s, (x, y)) in enumerate(zip(spec['screens'], positions)):
             bx0, by0, bx1, by1 = s['box']
-            # The screen at the phone's inner width; a screen shorter than the
-            # phone is centred on black (these interfaces are dark), a taller
-            # one is cut from its top.
+            # The whole screen, fitted inside the phone without cutting
+            # anything: scaled down until both sides fit, then centred on black
+            # (these interfaces are dark, and the bezel is too).
             graph.append(
                 f'[{i + 1}:v]fps={FPS},crop={bx1 - bx0}:{by1 - by0}:{bx0}:{by0},'
-                f'scale={inner[0]}:-2,'
-                f"pad={inner[0]}:'max(ih,{inner[1]})':0:'(oh-ih)/2':black,"
-                f'crop={inner[0]}:{inner[1]}:0:0,setsar=1,format=rgba[r{i}]'
+                f'scale={inner[0]}:{inner[1]}:force_original_aspect_ratio=decrease,'
+                f"pad={inner[0]}:{inner[1]}:'(ow-iw)/2':'(oh-ih)/2':black,"
+                f'setsar=1,format=rgba[r{i}]'
             )
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
@@ -147,9 +147,10 @@ def compose(name, spec, src, dst):
 
 
 # Where the screen sits in each recording, as (left, top, right, bottom).
-# The 742-wide captures, phone in a black surround; inset a few px so the
-# source phone's own rounded edge does not show as a light line.
-SURROUND = (78, 20, 666, 1338)
+# The 742-wide captures, phone in a black surround: the screen's exact edges,
+# measured off the frames. Nothing is inset; the rounded mask covers the
+# source screen's own corners.
+SURROUND = (73, 14, 672, 1346)
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
         # The landing page leading with the card's benefits, and the panel
@@ -172,8 +173,8 @@ LAYOUTS = {
         # Two phones already side by side in one capture: each becomes its own.
         '07-personnalite-studies': {
             'screens': [
-                {'file': '07-personnalite-studies.mp4', 'box': (124, 59, 481, 886)},
-                {'file': '07-personnalite-studies.mp4', 'box': (608, 59, 965, 886)},
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 45, 495, 900)},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 45, 979, 900)},
             ],
         },
     },
