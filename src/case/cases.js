@@ -544,8 +544,7 @@ export const CASES = [
 
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
-  // Transcribed from case-01-uniclass-card-first.md. This is the first case to
-  // use the `videos` and `compareVideos` blocks; everything is a screen
+  // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
   // recording, so there are no stills on this page at all.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
@@ -570,92 +569,64 @@ export const CASES = [
     role: 'Senior product designer',
     duration: '3 weeks',
 
-    // Dimensions are the encoded size of each mp4, carried here so the renderer
-    // can reserve the right box before the file lands. `width: 'phone'` marks a
-    // portrait capture, which is bounded by height rather than by the text
-    // measure — at full width one would run close to two screens tall.
+    // Each clip is composed in the Mercado Play figures' style by
+    // scripts/compose-case-video.py: the recordings play inside complete phones
+    // on a background made of the screens themselves. Dimensions are the
+    // encoded size, carried here so the renderer can reserve the box before the
+    // file lands.
     videos: [
       {
-        src: '02-benefits-carousel.mp4',
-        contentWidth: 0.817,
-        poster: '02-benefits-carousel.jpg',
-        w: 732,
-        h: 1396,
-        alt: 'The landing page opening with card benefits, cycling through the global account, credit and the bank’s AI assistant',
-        // Sits with the savings calculator under the first takeaway: one shows
-        // the page leading with what the card gives you, the other turns that
-        // into a number. Same argument, two screens.
+        src: '01-benefits-and-savings.mp4',
+        poster: '01-benefits-and-savings.jpg',
+        w: 1700,
+        h: 1176,
+        alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
+        // One argument, two screens: the page leading with what the card gives
+        // you, and the panel that turns that into a number.
         placement: 'after-takeaway-01',
-        width: 'phone',
-      },
-      {
-        src: '01-savings-calculator.mp4',
-        contentWidth: 0.94,
-        poster: '01-savings-calculator.jpg',
-        w: 728,
-        h: 1394,
-        alt: 'The savings panel, showing a monthly total that expands into cashback, loyalty programme and waived card fee',
-        placement: 'after-takeaway-01',
-        width: 'phone',
       },
       {
         src: '06-decline-to-signature.mp4',
-        contentWidth: 0.806,
         poster: '06-decline-to-signature.jpg',
-        w: 742,
-        h: 1376,
+        w: 1700,
+        h: 1176,
         alt: 'The decline sequence, moving from the refusal to the alternative card and its limit',
         placement: 'after-takeaway-02',
-        width: 'phone',
       },
       {
         src: '05-black-approval.mp4',
-        contentWidth: 0.805,
         poster: '05-black-approval.jpg',
-        w: 742,
-        h: 1376,
+        w: 1700,
+        h: 1176,
         alt: 'The approval screen for the premium card, showing the approved limit',
-        // On its own, apart from the decline it used to sit beside: the
-        // finished journey in the conservative style the last chapter describes.
+        // On its own: the finished journey in the conservative style the last
+        // chapter describes.
         placement: 'after-takeaway-03',
-        width: 'phone',
+      },
+      {
+        // The page's opening asset: the whole journey, twice, before any of the
+        // chapters start pulling single screens out of it.
+        src: '03-walkthroughs.mp4',
+        poster: '03-walkthroughs.jpg',
+        w: 1700,
+        h: 1176,
+        alt: 'Two walkthroughs of the same landing page in two design directions, version A on the left and version B on the right',
+        caption:
+          'Version A on the left, version B on the right. Both went to A/B test, with deliberately small differences between them.',
+        placement: 'after-overview',
       },
       {
         src: '07-personnalite-studies.mp4',
-        contentWidth: 0.805,
         poster: '07-personnalite-studies.jpg',
-        w: 1080,
-        h: 960,
+        w: 1700,
+        h: 1176,
         alt: 'Studies for the Itaú Personnalité landing page',
-        // The one caption left on this page. It is doing work the image cannot:
-        // without it these read as part of the Uniclass page rather than as the
-        // project the Uniclass result won.
+        // The one caption that does work the image cannot: without it these
+        // read as part of the Uniclass page rather than as the project the
+        // Uniclass result won.
         caption:
           'From a separate landing page project, for Itaú Personnalité — briefed right after the Uniclass page proved itself.',
         placement: 'closing',
-      },
-    ],
-
-    compareVideos: [
-      {
-        a: '03-walkthrough-a.mp4',
-        aContentWidth: 0.99,
-        aPoster: '03-walkthrough-a.jpg',
-        aLabel: 'Version A',
-        aW: 728,
-        aH: 1562,
-        b: '04-walkthrough-b.mp4',
-        bContentWidth: 0.817,
-        bPoster: '04-walkthrough-b.jpg',
-        bLabel: 'Version B',
-        bW: 742,
-        bH: 1380,
-        alt: 'Two walkthroughs of the same landing page in two design directions',
-        caption:
-          'Both versions went to A/B test, with deliberately small differences between them.',
-        // The page's opening asset: the whole journey, twice, before any of the
-        // chapters start pulling single screens out of it.
-        placement: 'after-overview',
       },
     ],
 

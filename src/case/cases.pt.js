@@ -78,11 +78,8 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
-      '02-benefits-carousel.mp4': {
-        alt: 'A landing page abrindo com os benefícios do cartão, passando pela conta global, pelo crédito e pelo assistente de IA do banco',
-      },
-      '01-savings-calculator.mp4': {
-        alt: 'O painel de economia, mostrando um total mensal que se abre em cashback, programa de pontos e anuidade isenta',
+      '01-benefits-and-savings.mp4': {
+        alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
       },
       '06-decline-to-signature.mp4': {
         alt: 'A sequência de recusa, indo do não até o cartão alternativo e seu limite',
@@ -90,16 +87,14 @@ export const CASES_PT = {
       '05-black-approval.mp4': {
         alt: 'A tela de aprovação do cartão premium, mostrando o limite aprovado',
       },
+      '03-walkthroughs.mp4': {
+        alt: 'Dois percursos pela mesma landing page em duas direções de design, a versão A à esquerda e a versão B à direita',
+        caption: 'Versão A à esquerda, versão B à direita. As duas foram para teste A/B, com diferenças propositalmente pequenas entre elas.',
+      },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',
         caption:
           'De um projeto separado de landing page, para o Itaú Personnalité — briefado logo depois que a página do Uniclass se provou.',
-      },
-      '03-walkthrough-a.mp4': {
-        alt: 'Dois percursos pela mesma landing page em duas direções de design',
-        aLabel: 'Versão A',
-        bLabel: 'Versão B',
-        caption: 'As duas versões foram para teste A/B, com diferenças propositalmente pequenas entre elas.',
       },
     },
   },
