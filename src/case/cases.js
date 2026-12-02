@@ -686,6 +686,10 @@ export const CASES = [
 
     notes: [
       {
+        title: 'What it became',
+        body: 'The chassis I built for this page became the standard for all of the bank’s account-opening and card-contracting landing pages.',
+      },
+      {
         title: 'Adjacent work',
         body: 'Studies for the Personnalité landing page, the bank’s high-income segment. The Uniclass page working is what won the next brief, and the same approach carried over to a different product and a different audience.',
       },

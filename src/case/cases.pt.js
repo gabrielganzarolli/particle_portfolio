@@ -64,6 +64,10 @@ export const CASES_PT = {
 
     notes: [
       {
+        title: 'No que virou',
+        body: 'O chassi que eu criei para esta página virou o padrão para todas as landing pages de abertura de conta e de contratação de cartão do banco.',
+      },
+      {
         title: 'Trabalho adjacente',
         body: 'Estudos para a landing page do Personnalité, o segmento de alta renda do banco. Foi a página do Uniclass ter funcionado que ganhou o briefing seguinte, e a mesma abordagem atravessou para outro produto e outro público.',
       },
