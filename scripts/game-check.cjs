@@ -14,8 +14,8 @@
 //
 //   node scripts/game-check.cjs heroPrograms (the hero's programs carry no
 //                                           game code at load or after a game)
-//   node scripts/game-check.cjs headLeak (after a crash the parked particles do
-//                                           not come back as the head's shape)
+//   node scripts/game-check.cjs nameLeak (after a crash the parked particles do
+//                                           not come back as the name's shape)
 //   node scripts/game-check.cjs rank      (the ranking on the score screen, with
 //                                           /api/rank answered by the page's routes)
 //   node scripts/game-check.cjs bench     (hero frame time vs main; exit 0 pass,
@@ -220,7 +220,6 @@ async function lookInPage() {
   field.setGameLook(1);
   // What the game controller does on entering (hooks.onEnter).
   dust.visible = false;
-  field.setHeadSolid(0);
   field.setDim(0);
   field.setSnap(0);
   field.setRepelScale(0);
@@ -539,7 +538,7 @@ async function flowInPage() {
 
 // Part 2 helpers. The site's own loop keeps running: these drive the page
 // the way a visitor does (mouse, wheel, keyboard) and wait on its state.
-const HEAD = 4;
+const NAME = 0;
 const WAIT = { timeout: 180000, polling: 100 };
 
 // Records every value window.__pf.game.phase takes ('none' before the game
@@ -559,13 +558,13 @@ function recordPhases(page) {
 }
 
 // Screen point (CSS px) of a world point on the field's plane, from the
-// head's measured bounds: its centre, or just beyond its right edge.
-function headScreenPoint(page, where) {
+// name's measured bounds: its centre, or clear of it, above its top edge.
+function nameScreenPoint(page, where) {
   return page.evaluate(
-    ({ where, HEAD }) => {
+    ({ where, NAME }) => {
       const { field, camera } = window.__pf;
-      const b = field.boundsOf(HEAD);
-      const v = camera.position.clone().set(where === 'outside' ? b.halfW + 0.6 : 0, where === 'outside' ? 0 : b.halfH * 0.2, 0);
+      const b = field.boundsOf(NAME);
+      const v = camera.position.clone().set(0, where === 'outside' ? b.halfH + 1.8 : 0, 0);
       v.project(camera);
       const rect = document.getElementById('scene').getBoundingClientRect();
       return {
@@ -575,26 +574,23 @@ function headScreenPoint(page, where) {
         halfH: b.halfH,
       };
     },
-    { where, HEAD }
+    { where, NAME }
   );
 }
 
-const headFormed = () => {
-  const s = window.__pf.state();
-  return s.headOn && s.morphT === 1;
-};
-// Back on the name, at rest, the head off. `hover`: also on the hero's resting
-// pair REST -> HOVER (reduced motion keeps REST -> HEAD after the head).
+// On the name, at rest. `hover`: also on the hero's resting pair
+// REST -> HOVER.
 const onNameAtRest = (hover) => {
   const { field, state } = window.__pf;
   const s = state();
-  return !s.headOn && s.morphT === 0 && field.indexA === 0 && field.currentIndex === 0 && (!hover || field.indexB === 1);
+  return s.morphT === 0 && field.indexA === 0 && field.currentIndex === 0 && (!hover || field.indexB === 1);
 };
 
-async function formHead(page, report, label) {
-  await page.mouse.click(640, 400); // the name, at the centre of the hero
-  const ok = await page.waitForFunction(headFormed, null, WAIT).then(() => true, () => false);
-  report(ok, `${label}: click on the name -> head formed`);
+// The page is on the name, at rest, before a click (nothing to form first).
+async function atTheName(page, report, label) {
+  await page.mouse.move(20, 780);
+  const ok = await page.waitForFunction(onNameAtRest, true, WAIT).then(() => true, () => false);
+  report(ok, `${label}: on the name at rest`);
   return ok;
 }
 
@@ -610,24 +606,24 @@ async function flowPart2() {
     await browser.close();
   };
 
-  // (a) Click the formed head: the game enters and plays, the page locks, Esc
-  // brings the name back. Then (b), on the same page: a click outside the
-  // formed head returns to the name and starts nothing.
+  // (a) Click the name: the game enters and plays, the page locks, Esc
+  // brings the name back. Then (b), on the same page: a click away from the
+  // name starts nothing.
   {
     const site = await openSite();
     const { page } = site;
     try {
       console.log(`part 2 level ${(await page.evaluate(() => window.__pf.state().level))}`);
       await recordPhases(page);
-      if (await formHead(page, report, '(a)')) {
-        const pt = await headScreenPoint(page, 'centre');
+      if (await atTheName(page, report, '(a)')) {
+        const pt = await nameScreenPoint(page, 'centre');
         await page.mouse.click(pt.x, pt.y);
         const played = await page
           .waitForFunction(() => window.__pf.game?.phase === 'play', null, WAIT)
           .then(() => true, () => false);
         const log = await page.evaluate(() => window.__phaseLog.slice());
         const iEnter = log.indexOf('enter');
-        report(played && iEnter >= 0 && log.indexOf('play') > iEnter, `(a) click on the head (${pt.x.toFixed(0)}, ${pt.y.toFixed(0)}) -> phases ${log.join(' > ')}`);
+        report(played && iEnter >= 0 && log.indexOf('play') > iEnter, `(a) click on the name (${pt.x.toFixed(0)}, ${pt.y.toFixed(0)}) -> phases ${log.join(' > ')}`);
 
         const dom = await page.evaluate(() => {
           const b = document.querySelector('[data-game-exit]');
@@ -657,6 +653,9 @@ async function flowPart2() {
         const exitLog = await page.evaluate(() => window.__phaseLog.slice());
         report(idle && exitLog.slice(-2).join() === 'exit,idle', `(a) Esc -> phases ${exitLog.join(' > ')}`);
 
+        // The pointer is still over the name, which would hover it into
+        // PRODUCT DESIGNER: move it off first.
+        await page.mouse.move(20, 780);
         const back = await page.waitForFunction(onNameAtRest, true, WAIT).then(() => true, () => false);
         const after = await page.evaluate(() => {
           const { camera, dust, field, state } = window.__pf;
@@ -674,18 +673,16 @@ async function flowPart2() {
       }
 
       // (b)
-      if (await formHead(page, report, '(b)')) {
-        const pt = await headScreenPoint(page, 'outside');
-        const inView = pt.x > 10 && pt.x < 1270;
+      if (await atTheName(page, report, '(b)')) {
+        const pt = await nameScreenPoint(page, 'outside');
+        const inView = pt.y > 10 && pt.y < 780;
         await page.mouse.click(pt.x, pt.y);
-        // The name spans most of the width, so that point can be over it:
-        // move off it, or the hover would turn it into PRODUCT DESIGNER.
         await page.mouse.move(20, 780);
         const back = await page.waitForFunction(onNameAtRest, true, WAIT).then(() => true, () => false);
         await page.waitForTimeout(800);
         const phase = await page.evaluate(() => window.__pf.game?.phase ?? 'none');
         report(inView && back && phase === 'idle',
-          `(b) click outside the head (${pt.x.toFixed(0)}, ${pt.y.toFixed(0)}; head half-width ${pt.halfW.toFixed(2)}) -> name ${back}, game ${phase}`);
+          `(b) click away from the name (${pt.x.toFixed(0)}, ${pt.y.toFixed(0)}; name half-height ${pt.halfH.toFixed(2)}) -> name ${back}, game ${phase}`);
       }
     } catch (err) {
       report(false, `(a/b) ${err.message.split('\n')[0]}`);
@@ -694,7 +691,7 @@ async function flowPart2() {
   }
 
   // (c) Reduced motion, with #jogo in the address: no game from the address,
-  // and a click on the head returns to the name.
+  // and a click on the name starts nothing.
   {
     const site = await openSite('#jogo', { reducedMotion: 'reduce' });
     const { page } = site;
@@ -702,13 +699,13 @@ async function flowPart2() {
       await page.waitForFunction(() => window.__pf.state().frames > 30, null, WAIT);
       const early = await page.evaluate(() => ({ game: window.__pf.game?.phase ?? 'none', gameOn: document.documentElement.classList.contains('game-on') }));
       report(early.game === 'none' && !early.gameOn, `(c) reduced motion + #jogo: game ${early.game}, game-on ${early.gameOn}`);
-      if (await formHead(page, report, '(c)')) {
-        const pt = await headScreenPoint(page, 'centre');
+      if (await atTheName(page, report, '(c)')) {
+        const pt = await nameScreenPoint(page, 'centre');
         await page.mouse.click(pt.x, pt.y);
         const back = await page.waitForFunction(onNameAtRest, false, WAIT).then(() => true, () => false);
         await page.waitForTimeout(1000);
         const r = await page.evaluate(() => ({ game: window.__pf.game?.phase ?? 'none', gameOn: document.documentElement.classList.contains('game-on') }));
-        report(back && r.game === 'none' && !r.gameOn, `(c) reduced motion, click on the head -> name ${back}, game ${r.game}, game-on ${r.gameOn}`);
+        report(back && r.game === 'none' && !r.gameOn, `(c) reduced motion, click on the name -> name ${back}, game ${r.game}, game-on ${r.gameOn}`);
       }
     } catch (err) {
       report(false, `(c) ${err.message.split('\n')[0]}`);
@@ -858,15 +855,15 @@ async function flowPart3() {
     await page.waitForFunction(() => window.__pf.state().frames > 30, null, WAIT);
     report(gameRequests.length === 0, `(lazy) boot without #jogo: game module requests ${gameRequests.length} (0)`);
 
-    // Start through the head, as a visitor does.
-    if (!(await formHead(page, report, '(start)'))) throw new Error('head never formed');
-    const pt = await headScreenPoint(page, 'centre');
+    // Start by clicking the name, as a visitor does.
+    if (!(await atTheName(page, report, '(start)'))) throw new Error('never on the name');
+    const pt = await nameScreenPoint(page, 'centre');
     await page.mouse.click(pt.x, pt.y);
     await away();
     await page.waitForFunction(() => window.__pf.game, null, WAIT);
     await instrumentGame(page);
     const played = await waitPhase('play');
-    report(played && gameRequests.length >= 1, `(lazy) click on the head -> play ${played}, game module requested ${gameRequests.length} time(s)`);
+    report(played && gameRequests.length >= 1, `(lazy) click on the name -> play ${played}, game module requested ${gameRequests.length} time(s)`);
     await waitFrames(page, 10);
     await shot('play');
 
@@ -1125,16 +1122,14 @@ async function flowPart4() {
         phase: window.__pf.game?.phase ?? 'none',
       };
     });
-  const formHeadHere = async (label) => {
-    if (await page.evaluate(headFormed)) return true;
-    await page.mouse.click(W / 2, H / 2); // the name, at the centre
-    await away();
-    const ok = await page.waitForFunction(headFormed, null, WAIT).then(() => true, () => false);
-    report(ok, `${label}: click on the name -> head formed`);
+  const onTheName = async (label) => {
+    await page.mouse.move(20, H - 20);
+    const ok = await page.waitForFunction(onNameAtRest, true, WAIT).then(() => true, () => false);
+    report(ok, `${label}: on the name at rest`);
     return ok;
   };
-  const clickHead = async () => {
-    const pt = await headScreenPoint(page, 'centre');
+  const clickName = async () => {
+    const pt = await nameScreenPoint(page, 'centre');
     await page.mouse.click(pt.x, pt.y);
     await away();
   };
@@ -1174,7 +1169,7 @@ async function flowPart4() {
       };
     });
     try {
-      if (!(await formHeadHere('(abort)'))) throw new Error('head never formed');
+      if (!(await onTheName('(abort)'))) throw new Error('never on the name');
       const heroState = () =>
         page.evaluate(() => {
           const { field, state } = window.__pf;
@@ -1182,7 +1177,6 @@ async function flowPart4() {
           window.__heroVel ??= field.velVar.material;
           window.__heroPoints ??= field.points.material;
           return {
-            headOn: s.headOn,
             morphT: s.morphT,
             pair: s.pair,
             heroPrograms: field.velVar.material === window.__heroVel && field.points.material === window.__heroPoints,
@@ -1192,7 +1186,7 @@ async function flowPart4() {
           };
         });
       const before = await heroState();
-      await clickHead();
+      await clickName();
       const waiting = await page.waitForFunction(() => window.__pf.game, null, WAIT).then(() => true, () => false);
       await page.waitForTimeout(300); // start() is now held in its compile wait
       const held = await page.evaluate(() => ({ phase: window.__pf.game?.phase, starting: window.__pf.game?.starting }));
@@ -1201,7 +1195,7 @@ async function flowPart4() {
       await page.waitForTimeout(1500);
       await page.waitForFunction(() => window.__pf.state().frames > 0, null, WAIT);
       const after = { ...(await heroState()), phase: await page.evaluate(() => window.__pf.game.phase) };
-      report(waiting && after.phase === 'idle' && !after.gameOn && !after.mainInert && after.headOn === before.headOn &&
+      report(waiting && after.phase === 'idle' && !after.gameOn && !after.mainInert &&
           after.morphT === before.morphT && after.pair === before.pair && after.heroPrograms && !after.langDisabled,
         `(abort) Esc during the first compile wait (held: ${JSON.stringify(held)}): before ${JSON.stringify(before)}, after ${JSON.stringify(after)} (idle, hero untouched)`);
     } finally {
@@ -1215,9 +1209,9 @@ async function flowPart4() {
       await waitPhase('idle', WAIT);
     }
 
-    // (focus) A real start through the head.
-    if (!(await formHeadHere('(focus)'))) throw new Error('head never formed');
-    await clickHead();
+    // (focus) A real start by clicking the name.
+    if (!(await onTheName('(focus)'))) throw new Error('never on the name');
+    await clickName();
     const played = await waitPhase('play', WAIT);
     await instrumentGame(page);
     const f0 = await focusInfo();
@@ -1678,11 +1672,11 @@ async function heroPrograms() {
 
 // After the ship blows up, the particles that sit outside the game's budget
 // (parked: they hold still, hidden, while the game runs) must not come back
-// into view in the head's shape on the way to the score. Started from the head,
-// they were frozen exactly there; once the score phase blended the look back to
-// the hero's they showed as a head for about two seconds before the morph moved
+// into view in the name's shape on the way to the score. They are frozen where
+// the hero had them; once the score phase blended the look back to
+// the hero's they showed as the name for about two seconds before the morph moved
 // them. Measured at the first frames where they are drawn at 15% and at 50%.
-async function headLeak() {
+async function nameLeak() {
   const { browser, page, errors } = await openSite('#nivel1');
   let failed = false;
   const report = (ok, text) => {
@@ -1690,24 +1684,24 @@ async function headLeak() {
     if (!ok) failed = true;
   };
   try {
-    if (await formHead(page, report, 'head')) {
-      const pt = await headScreenPoint(page, 'centre');
+    if (await atTheName(page, report, 'name')) {
+      const pt = await nameScreenPoint(page, 'centre');
       await page.mouse.click(pt.x, pt.y);
       await page.waitForFunction(() => window.__pf.game?.phase === 'play', null, WAIT);
       await page.waitForTimeout(1500);
       const marks = await page.evaluate(
-        (HEAD) =>
+        (NAME) =>
           new Promise((resolve, reject) => {
             const { field, game } = window.__pf;
             const N = field.size * field.size;
             const active = field.gameBudget.active;
-            const head = field.targets[HEAD].image.data;
-            // Share of the parked particles within 0.4 of their place in the head.
-            const nearHead = () => {
+            const name = field.targets[NAME].image.data;
+            // Share of the parked particles within 0.4 of their place in the name.
+            const nearName = () => {
               const pos = field.readPositions();
               let near = 0;
               for (let i = active; i < N; i++) {
-                const d = Math.hypot(pos[i * 4] - head[i * 4], pos[i * 4 + 1] - head[i * 4 + 1], pos[i * 4 + 2] - head[i * 4 + 2]);
+                const d = Math.hypot(pos[i * 4] - name[i * 4], pos[i * 4 + 1] - name[i * 4 + 1], pos[i * 4 + 2] - name[i * 4 + 2]);
                 if (d < 0.4) near++;
               }
               return near / (N - active);
@@ -1719,7 +1713,7 @@ async function headLeak() {
             const tick = () => {
               if (game.phase === 'score') {
                 const look = field.gameLook.value;
-                while (pending.length && look < pending[0]) out.push({ drawn: +(1 - pending.shift()).toFixed(2), nearHead: nearHead() });
+                while (pending.length && look < pending[0]) out.push({ drawn: +(1 - pending.shift()).toFixed(2), nearName: nearName() });
                 if (!pending.length) {
                   clearTimeout(giveUp);
                   return resolve(out);
@@ -1729,10 +1723,10 @@ async function headLeak() {
             };
             tick();
           }),
-        HEAD
+        0
       );
       for (const m of marks) {
-        report(m.nearHead < 0.1, `parked particles drawn at ${(m.drawn * 100).toFixed(0)}%: ${(m.nearHead * 100).toFixed(1)}% in the head's shape (< 10%)`);
+        report(m.nearName < 0.1, `parked particles drawn at ${(m.drawn * 100).toFixed(0)}%: ${(m.nearName * 100).toFixed(1)}% in the name's shape (< 10%)`);
       }
       report(marks.length === 2, `both marks measured (${marks.length})`);
     }
@@ -1837,7 +1831,7 @@ async function rankCheck() {
   return failed;
 }
 
-const checks = { positions, look, flow, flow1: flowPart1, flow2: flowPart2, flow3: flowPart3, flow4: flowPart4, probe: probeCheck, budget: budgetCheck, bench, heroPrograms, headLeak, rank: rankCheck };
+const checks = { positions, look, flow, flow1: flowPart1, flow2: flowPart2, flow3: flowPart3, flow4: flowPart4, probe: probeCheck, budget: budgetCheck, bench, heroPrograms, nameLeak, rank: rankCheck };
 
 (async () => {
   const run = checks[mode];

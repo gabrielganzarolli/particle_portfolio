@@ -92,7 +92,6 @@ export class ParticleField {
     this.morph = 0;
     this.indexA = 0;
     this.indexB = 0;
-    this.headIndex = -1;
     this.gameIndex = -1;
     this.scoreIndex = -1;
     this.gameBudget = null;
@@ -202,7 +201,6 @@ export class ParticleField {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(index);
     u.uTargetB.value = this.pending.targets[index];
-    u.uHeadA.value = u.uHeadB.value = index === this.headIndex ? 1 : 0;
     this.gameEnds.uGameA.value = this.gameEnds.uGameB.value = 0;
     this.setMorph(0);
   }
@@ -396,8 +394,6 @@ export class ParticleField {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(this.indexA);
     u.uTargetB.value = this.#target(this.indexB);
-    u.uHeadA.value = this.indexA === this.headIndex ? 1 : 0;
-    u.uHeadB.value = this.indexB === this.headIndex ? 1 : 0;
     this.gameEnds.uGameA.value = this.phrases[this.indexA]?.game === true ? 1 : 0;
     this.gameEnds.uGameB.value = this.phrases[this.indexB]?.game === true ? 1 : 0;
   }
@@ -458,90 +454,7 @@ export class ParticleField {
     this.material.uniforms.uPixelScale.value = scale;
   }
 
-  /**
-   * Rebuild phrase `index`'s destinations now, after its source changed (the
-   * head, from the tuning panel). Particles already headed there follow.
-   */
-  rebuildTarget(index) {
-    const old = this.targets[index];
-    this.targets[index] = null;
-    this.#target(index);
-    old?.dispose();
-    this.#applyTargets();
-  }
-
-  /** Which phrase is the head, and the point (world units) it turns around. */
-  setHead(index, pivot) {
-    this.headIndex = index;
-    this.velVar.material.uniforms.uHeadPivot.value.copy(pivot);
-    this.#applyTargets();
-  }
-
-  /**
-   * The head as a solid that only writes depth: drawn before the points, it
-   * hides the grain on the far side, so the head reads as a surface rather
-   * than a glass shell.
-   */
-  setHeadOccluder(v, faces, scale, turn, offsetY = 0, offsetX = 0) {
-    if (this.occluder) {
-      this.scene.remove(this.occluder);
-      this.occluder.geometry.dispose();
-      this.occluder.material.dispose();
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(v, (x, i) => x * scale + (i % 3 === 1 ? offsetY : i % 3 === 0 ? offsetX : 0)), 3));
-    geometry.setAttribute('aTurn', new THREE.BufferAttribute(Float32Array.from(turn, (t) => t / 255), 1));
-    geometry.setIndex(new THREE.BufferAttribute(faces, 1));
-    const vu = this.velVar.material.uniforms;
-    // It bends the way the particles do: all of the head turns, the neck less
-    // and less toward its base.
-    const material = new THREE.ShaderMaterial({
-      uniforms: { uHeadRot: { value: new THREE.Matrix3() }, uHeadPivot: vu.uHeadPivot },
-      vertexShader: `
-        uniform mat3 uHeadRot;
-        uniform vec3 uHeadPivot;
-        attribute float aTurn;
-        void main() {
-          vec3 p = mix(position, uHeadPivot + uHeadRot * (position - uHeadPivot), aTurn);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-        }`,
-      fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
-      colorWrite: false,
-      side: THREE.DoubleSide,
-    });
-    this.occluder = new THREE.Mesh(geometry, material);
-    this.occluder.renderOrder = -1;
-    this.occluder.visible = false;
-    this.occluder.frustumCulled = false;
-    this.scene.add(this.occluder);
-  }
-
-  /**
-   * 0..1: how far the head is a solid. Above a third, the occluder writes depth
-   * and the points test against it, so grain on the far side stays hidden.
-   */
-  setHeadSolid(t) {
-    const solid = Boolean(this.occluder) && t > 0.3;
-    if (this.occluder) this.occluder.visible = solid;
-    this.material.depthTest = solid;
-    if (this.gamePrograms) this.gamePrograms.points.depthTest = solid;
-  }
-
-  /** The head's turn this frame, as a rotation matrix. */
-  setHeadPose(matrix3) {
-    const u = this.velVar.material.uniforms;
-    u.uHeadRot.value.copy(matrix3);
-  }
-
-  /**
-   * The occluder's own turn. The particles reach a new pose a beat late, on
-   * their springs; an occluder at the new pose would cover them on the way.
-   */
-  setOccluderPose(matrix3) {
-    if (this.occluder) this.occluder.material.uniforms.uHeadRot.value.copy(matrix3);
-  }
-
-  /** Multiplies the cursor's push; the head takes a gentler one. */
+  /** Multiplies the cursor's push. */
   setRepelScale(v) {
     this.velVar.material.uniforms.uRepelScale.value = v;
   }
@@ -714,7 +627,6 @@ export class ParticleField {
     if (this.gamePrograms) for (const m of Object.values(this.gamePrograms)) m.dispose();
     this.gpu.dispose();
     this.points.geometry.dispose();
-    this.occluder?.geometry.dispose();
     this.material.dispose();
     for (const t of this.targets) t?.dispose();
     this.gameUniforms.uGameLocal.value?.dispose();
