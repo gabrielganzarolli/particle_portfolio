@@ -3,8 +3,7 @@ import * as THREE from 'three';
 import './styles.css';
 import { ParticleField, GAME_PHRASE } from './ParticleField.js';
 import { Pointer } from './pointer.js';
-import { readyFonts, loadHeadMesh, mixHeadWeights, HEAD_LOOK } from './textTargets.js';
-import headMeshUrl from './images/head/head.bin?url';
+import { readyFonts } from './textTargets.js';
 import { backgroundOf } from './palette.js';
 import { hidePreloader, showFatal } from './overlay.js';
 import { createScrollWork } from './scrollWork.js';
@@ -73,32 +72,6 @@ const REST = 0;
 const HOVER = 1;
 const WORK = 2;
 const ABOUT = 3;
-// Gabriel's head in particles, shown by clicking the name (see the click below).
-const HEAD = 4;
-// A small nod once the head has formed.
-const HEAD_NOD = 0.14;
-// The head, as the tuning panel (#ajuste) can change it. Size is the mesh's
-// height (head and neck) against the view's; x and y move it, in view
-// heights; brightness multiplies the particles' light while it is on screen.
-// The density mix is HEAD_LOOK's (see mixHeadWeights). Yaw and pitch are how
-// far it turns toward the pointer at the screen's edge, in radians; roll is
-// how much it tilts into the turn; stiffness and damping are the turn's
-// spring (about half a second to settle, with a slight overshoot); sway is
-// its idle movement.
-// Values tuned by Gabriel in the panel (2026-11-23).
-const headTune = {
-  size: 1.44,
-  x: 0,
-  y: 0.1,
-  brightness: 1.3,
-  ...HEAD_LOOK,
-  yaw: 0.78,
-  pitch: 0.5,
-  roll: 0.1,
-  stiffness: 39,
-  damping: 10.5,
-  sway: 4,
-};
 // Language is settled before anything is built. The field rasterises each
 // phrase into a texture at construction, so picking the wrong set here would
 // mean rebuilding it later; reading the stored choice first avoids that
@@ -107,21 +80,11 @@ const lang = storedLang() ?? 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-// The head is the same object in both languages, so a language switch leaves it
-// in place (ParticleField keeps any phrase that is identical in both sets).
-let headMap = null;
-/** Size and place the head from headTune, against the view it opened on. */
-function sizeHead() {
-  const m = headMap;
-  m.height = Math.min(m.visH * headTune.size, ((m.visW * 0.9) / m.ratio) * (headTune.size / 1.2));
-  m.offsetY = -0.121 * m.height + headTune.y * m.visH;
-  m.offsetX = headTune.x * m.visH;
-}
-// After the head come the game's two virtual phrases: the game itself and the
+// After the name's phrases come the game's two virtual phrases: the game itself and the
 // space its score text is built into (src/game). Both are the same in either
 // language, so a language switch keeps their destinations.
 const SCORE_PLACEHOLDER = '0,0 s';
-const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en), ...(headMap ? [headMap] : []), GAME_PHRASE, SCORE_PLACEHOLDER];
+const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en), GAME_PHRASE, SCORE_PLACEHOLDER];
 let PHRASES = ALL_PHRASES[lang] ?? ALL_PHRASES.en;
 
 // The phrases scroll walks through, in order. Scroll position maps to a single
@@ -197,26 +160,10 @@ async function boot() {
   camera.position.set(0, 0, 10);
   let cameraZ = 10;
 
-  // The head loads alongside the fonts. Without it the page is the
-  // same, minus the head.
-  const [, map] = await Promise.all([readyFonts(), loadHeadMesh(headMeshUrl).catch(() => null)]);
-  if (map) {
-    // Sized to the screen it first opens on: the head itself (crown to chin)
-    // about nine tenths of the view's height and centred in it, the neck
-    // running off the bottom (narrower on a phone held upright, where the
-    // width decides). The chin and crown sit at -0.257 and 0.5 of the mesh's
-    // height (scripts/head/surface.py), so the head's middle is at 0.121.
-    const halfFov = THREE.MathUtils.degToRad(FOV) / 2;
-    const aspect = vw / vh;
-    const z = Math.max(FIELD_WIDTH / FILL / (2 * Math.tan(halfFov) * aspect), (FIELD_WIDTH * 0.25) / FILL / (2 * Math.tan(halfFov)));
-    map.visH = 2 * z * Math.tan(halfFov);
-    map.visW = map.visH * aspect;
-    headMap = map;
-    sizeHead();
-  }
+  await readyFonts();
   PHRASES = phrasesFor(lang);
-  // The game's phrase indices, after the head when there is one.
-  const GAME = (ALL_PHRASES[lang] ?? ALL_PHRASES.en).length + (headMap ? 1 : 0);
+  // The game's phrase indices, after the name's phrases.
+  const GAME = (ALL_PHRASES[lang] ?? ALL_PHRASES.en).length;
   const SCORE = GAME + 1;
 
   const fluid = createFluid(renderer, { res: L.fluidRes, iterations: L.fluidIter });
@@ -232,16 +179,6 @@ async function boot() {
   field.scene.background = new THREE.Color(background);
   // The field was built with both game phrases already; this only marks them.
   field.setGame(GAME, SCORE);
-  // Point the field at the head's pivot and occluder for its current size and
-  // place; with `rebuild`, resample its particles too (the tuning panel).
-  function placeHead(rebuild) {
-    const m = headMap;
-    field.setHead(HEAD, new THREE.Vector3(...m.mesh.pivot).multiplyScalar(m.height).add(new THREE.Vector3(m.offsetX, m.offsetY, 0)));
-    field.setHeadOccluder(m.occluder.v, m.occluder.faces, m.height, m.mesh.turn, m.offsetY, m.offsetX);
-    if (rebuild) field.rebuildTarget(HEAD);
-  }
-  if (headMap) placeHead(false);
-
   const dust = createDust(L.dust, { fieldWidth: FIELD_WIDTH, reducedMotion });
   dust.material.uniforms.uFluid.value = fluid.texture;
   field.scene.add(dust);
@@ -342,16 +279,6 @@ async function boot() {
     );
   }
 
-  /** Is the pointer on the head? Tested against its sampled extent. */
-  function pointerOverHead() {
-    if (!headMap || !pointer.targetActive || !pointer.hasSample) return false;
-    return onHead(pointer.target);
-  }
-
-  const onHead = (p) => {
-    const b = field.boundsOf(HEAD);
-    return Math.abs(p.x) < b.halfW && Math.abs(p.y) < b.halfH;
-  };
   const onName = (p) => {
     const b = field.boundsOf(REST);
     return Math.abs(p.x) < b.halfW + HOVER_MARGIN && Math.abs(p.y) < b.halfH + HOVER_MARGIN;
@@ -373,58 +300,25 @@ async function boot() {
     return clickPoint.copy(camera.position).addScaledVector(clickRay, t);
   }
 
-  // Clicking the name turns it into Gabriel's head; clicking the head turns it
-  // back. Only at the top of the page, where the name is the whole screen.
-  // Touch devices have no hover, so a tap anywhere else on the hero still
-  // toggles PRODUCT DESIGNER, as before.
-  let headOn = false;
-  let repelScale = 1;
+  // Clicking the name starts the game. Touch devices have no hover, so a tap
+  // anywhere else on the hero still toggles PRODUCT DESIGNER.
   let tapped = false;
-  function toggleHead() {
-    headOn = !headOn;
-    tapped = false;
-    if (headOn) {
-      // From whatever is on screen (the name, or PRODUCT DESIGNER mid-hover).
-      usePair(field.currentIndex === HOVER ? HOVER : REST, HEAD);
-      morphT = 0;
-    } else {
-      // Back toward the name from the head.
-      usePair(REST, HEAD);
-    }
-    if (reducedMotion) {
-      field.jumpTo(headOn ? HEAD : REST);
-      morphT = headOn ? 1 : 0;
-    }
-  }
   window.addEventListener('click', (e) => {
     // The game handles its own clicks.
     if (game?.active) return;
     if (window.scrollY > 4 || chainShown > 0 || swap) return;
     if (e.target.closest?.('a, button, section, footer')) return;
     const at = worldAt(e.clientX, e.clientY);
-    const action = headMap
-      ? clickAction({
-          headOn,
-          headFormed: headOn && morphT === 1,
-          onHead: onHead(at),
-          onName: onName(at),
-          reducedMotion,
-          gameActive: false,
-        })
-      : 'none';
-    if (action === 'toggle') {
-      toggleHead();
-      return;
-    }
+    const action = clickAction({ onName: onName(at), reducedMotion, gameActive: false });
     if (action === 'startGame') {
-      startGame(HEAD);
+      startGame(REST);
       return;
     }
-    if (coarsePointer && !reducedMotion && !headOn) tapped = !tapped;
+    if (coarsePointer && !reducedMotion) tapped = !tapped;
   });
 
   // The game (src/game), loaded on the first click that starts it. Visitors
-  // who never click the head never download it.
+  // who never click the name never download it.
   let game = null;
   let gameLoad = null;
   let curLang = lang;
@@ -439,16 +333,15 @@ async function boot() {
   // Bumped by Esc: a start still loading the game module is dropped.
   let startToken = 0;
 
-  /** Can a game start from phrase `from` right now? */
-  function canStartFrom(from) {
-    if (reducedMotion || swap || chainShown > 0 || window.scrollY > 4) return false;
-    return from === HEAD ? headOn && morphT === 1 : !headOn;
+  /** Can the game start right now? */
+  function canStart() {
+    return !(reducedMotion || swap || chainShown > 0 || window.scrollY > 4);
   }
 
   function startGame(from) {
-    if (!canStartFrom(from)) return;
+    if (!canStart()) return;
     const token = ++startToken;
-    const wanted = () => token === startToken && canStartFrom(from);
+    const wanted = () => token === startToken && canStart();
     gameLoad ??= import('./game/index.js').then(({ createGame }) => {
       game = createGame({
         field,
@@ -492,7 +385,6 @@ async function boot() {
     dust.visible = false;
     probingBefore = probing;
     probing = false;
-    field.setHeadSolid(0);
     field.setDim(0);
     field.setSnap(0);
     field.setRepelScale(0);
@@ -526,14 +418,9 @@ async function boot() {
     pairA = REST;
     pairB = HOVER;
     field.setMorph(0);
-    headOn = false;
     morphT = 0;
     chainShown = 0;
     tapped = false;
-    headSolid = 0;
-    // The bloom was already at full strength for the game; the name keeps it.
-    wasHeadOn = false;
-    headBloom = 0;
   }
 
   // A run that ran slow steps the quality down; the next run's budget follows.
@@ -549,10 +436,10 @@ async function boot() {
   });
   exitButton?.addEventListener('click', () => game?.requestExit());
 
-  // The name and the head read as clickable: the cursor says so.
+  // The name reads as clickable: the cursor says so.
   let cursorHint = false;
   function updateCursor(atTop) {
-    const want = Boolean(headMap) && atTop && (headOn ? pointerOverHead() : pointerOverText());
+    const want = !reducedMotion && atTop && pointerOverText();
     if (want === cursorHint) return;
     cursorHint = want;
     document.body.style.cursor = want ? 'pointer' : '';
@@ -637,22 +524,6 @@ async function boot() {
   let elapsed = 0;
   let frames = 0;
   let camX = 0;
-  let headYaw = 0;
-  let headSolid = 0;
-  let nodAt = -1e9;
-  let headPitch = 0;
-  let headYawV = 0;
-  const occEuler = [0, 0, 0];
-  const occE = new THREE.Euler(0, 0, 0, 'YXZ');
-  const occRot = new THREE.Matrix3();
-  let headTurning = false;
-  let headBloom = 0;
-  let leftHeadAt = -1e9;
-  let wasHeadOn = false;
-  let headPitchV = 0;
-  const headEuler = new THREE.Euler(0, 0, 0, 'YXZ');
-  const headRot4 = new THREE.Matrix4();
-  const headRot = new THREE.Matrix3();
   let camY = 0;
   let paused = false;
 
@@ -737,77 +608,13 @@ async function boot() {
     camera.position.set(camX * tune.parallaxX, camY * tune.parallaxY, cameraZ);
     camera.lookAt(0, 0, 0);
 
-    // The head looks toward the pointer. On a touch screen, with no pointer to
-    // follow, it sways slowly on its own; under reduced motion it holds still.
-    if (headMap) {
-      let yaw = 0;
-      let pitch = 0;
-      if (!reducedMotion) {
-        if (px !== null && !coarsePointer) {
-          yaw = ((px / vw) * 2 - 1) * headTune.yaw;
-          pitch = ((py / vh) * 2 - 1) * headTune.pitch;
-        } else {
-          yaw = Math.sin(elapsed * 0.45) * 0.22;
-          pitch = Math.sin(elapsed * 0.31) * 0.06;
-        }
-      }
-      // A head has weight: it turns on a spring that eases in, slightly
-      // overshoots and settles, instead of gliding at a constant rate. Its
-      // small sway and breathing keep it alive while the pointer is still.
-      if (!reducedMotion) {
-        yaw += (Math.sin(elapsed * 0.37) * 0.03 + Math.sin(elapsed * 0.83 + 2) * 0.012) * headTune.sway;
-        pitch += (Math.sin(elapsed * 0.53 + 1) * 0.015 + Math.sin(elapsed * 1.4) * 0.006) * headTune.sway;
-      }
-      const step = Math.min(dt, 1 / 30);
-      headYawV += ((yaw - headYaw) * headTune.stiffness - headYawV * headTune.damping) * step;
-      headPitchV += ((pitch - headPitch) * headTune.stiffness - headPitchV * headTune.damping) * step;
-      headYaw += headYawV * step;
-      headPitch += headPitchV * step;
-      const tn = (now - nodAt) / 1000;
-      const nod = !reducedMotion && tn > 0 && tn < 2.5 ? HEAD_NOD * Math.sin(tn * Math.PI * 3) * Math.exp(-tn * 2.2) : 0;
-      // Turning, a head also tilts a little toward the side it turns to, and
-      // leads with the chin while it moves.
-      headEuler.set(headPitch + nod + Math.abs(headYawV) * 0.04, headYaw, -headYaw * headTune.roll - headYawV * 0.05);
-      field.setHeadPose(headRot.setFromMatrix4(headRot4.makeRotationFromEuler(headEuler)));
-      // The occluder follows the particles, which trail the pose by about a
-      // third of a second on their springs.
-      const ko = 1 - Math.exp(-dt * 3);
-      const pose = headEuler.toArray();
-      let gap = 0;
-      for (let i = 0; i < 3; i++) {
-        occEuler[i] += (pose[i] - occEuler[i]) * ko;
-        gap = Math.max(gap, Math.abs(pose[i] - occEuler[i]));
-      }
-      occE.set(occEuler[0], occEuler[1], occEuler[2], 'YXZ');
-      field.setOccluderPose(occRot.setFromMatrix4(headRot4.makeRotationFromEuler(occE)));
-      // Off while the pose runs ahead of the particles: after a wide, quick
-      // turn they are still on their way, and an occluder at the new pose
-      // punched holes in the face.
-      headTurning = Math.abs(headYawV) + Math.abs(headPitchV) > 0.25 || gap > 0.03;
-    }
     camera.updateMatrixWorld();
     field.setCamera(camera);
 
     pointer.update(dt);
     field.setPointer(pointer);
 
-    // The far side of the head hides once it has formed, and shows again as
-    // soon as it starts to leave, so no particle vanishes mid-flight.
-    // Off while the head turns quickly: the particles trail the turn too far
-    // for any occluder to stay behind them.
-    const formedHead = headOn && morphT === 1 && !headTurning;
-    headSolid += ((formedHead ? 1 : 0) - headSolid) * Math.min(1, dt * (formedHead ? 2.5 : 12));
-    field.setHeadSolid(headSolid);
-    field.setDim(1 - (1 - coverage * MAX_DIM) * (1 + (headTune.brightness - 1) * headBloom));
-    // The head packs its light into a smaller area than the name, and the
-    // full bloom haloed its outline; it takes a quarter of it. The bloom stays
-    // down until particles leaving the head have landed: they fly out bunched
-    // together, and at full bloom the bunch flashed white.
-    if (wasHeadOn && !headOn) leftHeadAt = now;
-    wasHeadOn = headOn;
-    const keepLow = headOn || now - leftHeadAt < CHAIN_MS + 250;
-    headBloom += ((keepLow ? 1 : 0) - headBloom) * Math.min(1, dt * (keepLow ? 4 : 2.5));
-    post.setBloomScale(L.bloom * (1 - 0.75 * headBloom));
+    field.setDim(coverage * MAX_DIM);
     dust.material.uniforms.uOpacity.value = 1 - coverage * MAX_DIM;
 
     // One clock for every phrase change (CHAIN_MS).
@@ -824,12 +631,7 @@ async function boot() {
         if (swap.t === 1) finishSwap();
       }
     } else if (reducedMotion) {
-      if (headOn && window.scrollY > 4) {
-        headOn = false;
-        usePair(REST, HOVER);
-        field.jumpTo(REST);
-      }
-      field.setMorph(headOn ? 1 : 0);
+      field.setMorph(0);
     } else {
       // Position along CHAIN. aboutProgress only leaves 0 long after
       // workProgress has reached 1, so this stays monotonic and continuous.
@@ -855,19 +657,7 @@ async function boot() {
         usePair(CHAIN[link], CHAIN[link + 1]);
         morphT = chainShown - link;
         hovering = false;
-        // Scrolling away from the head: the particles fly from it straight
-        // into the scroll's phrase, and the name is what comes back on return.
-        headOn = false;
         transitioning = moving;
-      } else if (headOn) {
-        const was = morphT;
-        morphT = Math.min(1, morphT + rate);
-        if (morphT === 1 && was < 1) {
-          landedAt = now;
-          nodAt = now;
-        }
-        hovering = false;
-        transitioning = morphT < 1;
       } else if (pairB !== HOVER) {
         // Leaving the chain for hover mode. Both show REST at zero, so this
         // only has to wait out any residual blend before swapping.
@@ -891,10 +681,7 @@ async function boot() {
 
     updateCursor(!swap && chainShown === 0 && window.scrollY <= 4);
 
-    // On the head the cursor steers the turn instead of pushing: any push
-    // opened a hole in the face wherever the cursor rested.
-    repelScale += ((headOn ? 0 : 1) - repelScale) * Math.min(1, dt * 4);
-    field.setRepelScale(repelScale);
+    field.setRepelScale(1);
 
     // Stiffer springs while any phrase change lands, then the usual give.
     const settling = now - landedAt < SNAP_HOLD_MS;
@@ -926,19 +713,6 @@ async function boot() {
     post,
     dust,
     level: () => level,
-    headTune: headMap ? headTune : null,
-    // The panel changed the head: 'layout' (size, place) or 'look' (density).
-    onHead(kind) {
-      if (!headMap) return;
-      if (kind !== 'look') sizeHead();
-      if (kind !== 'layout') mixHeadWeights(headMap, headTune);
-      placeHead(true);
-    },
-    showHead(on) {
-      // The game drives the field while it runs; the head waits for the exit.
-      if (!headMap || game?.active || on === headOn || window.scrollY > 4 || chainShown > 0 || swap) return;
-      toggleHead();
-    },
   };
   applyPreset(readSavedPreset(), tuningCtx);
   if (/ajuste/.test(location.hash)) {
@@ -952,7 +726,7 @@ async function boot() {
 
   if (import.meta.env.DEV) {
     const label = (i) =>
-      typeof PHRASES[i] === 'string' ? PHRASES[i] : i === GAME ? 'GAME' : i === HEAD ? 'HEAD' : String(i);
+      typeof PHRASES[i] === 'string' ? PHRASES[i] : i === GAME ? 'GAME' : String(i);
     const snapshot = () => ({
       frames,
       level,
@@ -962,7 +736,6 @@ async function boot() {
       chainShown: +chainShown.toFixed(3),
       pair: `${label(pairA)} -> ${label(pairB)}`,
       phrase: label(field.currentIndex),
-      headOn,
       probing,
       scrollY: window.scrollY,
     });
