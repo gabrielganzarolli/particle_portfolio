@@ -64,11 +64,11 @@ export function formatScoreboard(seconds, rank, lang) {
   const nf = new Intl.NumberFormat(lang === 'pt' ? 'pt-BR' : 'en-US');
   // Three sizes: the time, the place (the number that matters, so it is nearly
   // as large and fully dense), and the total as a smaller complement.
-  const mine = [`{2.4}${time}`, `{2}#${nf.format(rank.rank)}`, `{0.95|0.9}${lang === 'pt' ? 'de' : 'of'} ${nf.format(rank.total)}`].join('\n');
+  const mine = [`{2.2}${time}`, `{1.9}#${nf.format(rank.rank)}`, `{1|1|500}${lang === 'pt' ? 'de' : 'of'} ${nf.format(rank.total)}`].join('\n');
   const top = rank.top ?? [];
   if (top.length === 0) return mine;
   // Entry rank.rank - 1 is the player's own when the time is in the list.
   const own = top[rank.rank - 1] === Number(seconds.toFixed(1)) ? rank.rank - 1 : -1;
-  const list = top.map((t, i) => `{1|${i === own ? 1 : 0.85}}${i + 1}  ${formatTime(t, lang)}`);
+  const list = top.map((t, i) => `{1|${i === own ? 1 : 0.9}|500}${i + 1}  ${formatTime(t, lang)}`);
   return `${mine}\f{<}${list.join('\n')}`;
 }

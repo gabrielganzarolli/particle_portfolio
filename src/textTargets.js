@@ -8,6 +8,9 @@ export const FONT_WEIGHT = 800;
 
 const RASTER_W = 2048;
 const RASTER_H = 512;
+// The score screen has two panes of several rows each, which a 4:1 band leaves
+// small: its raster is twice as tall, so the digits can be twice the size.
+const SCORE_H = 768;
 
 /** Ensure the webfont is actually loaded before we rasterize anything. */
 export async function readyFonts() {
@@ -22,22 +25,34 @@ export async function readyFonts() {
 
 // A phrase with "\n" is rows, and one with "\f" is panes side by side (the
 // score screen: the player's time on one side, the best times on the other).
-// A row may start with "{scale}" or "{scale|alpha}": its size relative to the
-// rest and how dense its ink is (a lower alpha draws fewer particles, so it
-// reads dimmer). A pane that starts with "{<}" has its rows aligned to the
+// A row may start with "{scale}", "{scale|alpha}" or "{scale|alpha|weight}":
+// its size relative to the rest, how dense its ink is (a lower alpha draws
+// fewer particles, so it reads dimmer) and its font weight (small rows are set
+// lighter: at weight 800 the counters of 0, 6, 8 and 9 fill in and the digits
+// blur into each other). A pane that starts with "{<}" has its rows aligned to the
 // left edge of the pane's block, so numbers line up; any other pane is centred.
 // Each pane is centred vertically in its half of the width, and everything is
 // drawn at the largest size at which every pane fits.
 function parseRow(raw) {
-  const m = /^\{([\d.]+)(?:\|([\d.]+))?\}/.exec(raw);
-  if (!m) return { text: raw, scale: 1, alpha: 1 };
-  return { text: raw.slice(m[0].length), scale: Number(m[1]), alpha: m[2] === undefined ? 1 : Number(m[2]) };
+  const m = /^\{([\d.]+)(?:\|([\d.]+))?(?:\|(\d+))?\}/.exec(raw);
+  if (!m) return { text: raw, scale: 1, alpha: 1, weight: FONT_WEIGHT };
+  return {
+    text: raw.slice(m[0].length),
+    scale: Number(m[1]),
+    alpha: m[2] === undefined ? 1 : Number(m[2]),
+    weight: m[3] === undefined ? FONT_WEIGHT : Number(m[3]),
+  };
 }
 
+// Tracking, in font sizes: a lighter (small) row is also spaced out, so the
+// particles of one digit do not run into the next.
+const spacingOf = (r) => (r.weight < FONT_WEIGHT ? 0.07 : 0.02);
+
 function rasterizeRows(phrase) {
+  const H = SCORE_H;
   const canvas = document.createElement('canvas');
   canvas.width = RASTER_W;
-  canvas.height = RASTER_H;
+  canvas.height = H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
   const panes = phrase.split('\f').map((raw) => {
@@ -48,7 +63,7 @@ function rasterizeRows(phrase) {
   const maxW = RASTER_W - padX * 2;
   const paneW = maxW / panes.length;
   const LINE = 1.15; // line height, in font sizes
-  const maxH = RASTER_H * 0.96;
+  const maxH = H * 0.96;
 
   const ref = 200;
   ctx.font = `${FONT_WEIGHT} ${ref}px ${FONT_FAMILY}`;
@@ -56,7 +71,11 @@ function rasterizeRows(phrase) {
   let size = Math.min(...panes.map((pane) => maxH / heightOf(pane)));
   for (const pane of panes) {
     for (const r of pane.rows) {
-      if (r.text) size = Math.min(size, ((paneW * 0.92) / (ctx.measureText(r.text).width * r.scale)) * ref);
+      if (r.text) {
+        ctx.font = `${r.weight} ${ref}px ${FONT_FAMILY}`;
+        ctx.letterSpacing = `${ref * spacingOf(r)}px`;
+        size = Math.min(size, ((paneW * 0.92) / (ctx.measureText(r.text).width * r.scale)) * ref);
+      }
     }
   }
 
@@ -66,16 +85,17 @@ function rasterizeRows(phrase) {
     // The block's width at the final size, for a left-aligned pane.
     let block = 0;
     for (const r of pane.rows) {
-      ctx.font = `${FONT_WEIGHT} ${size * r.scale}px ${FONT_FAMILY}`;
+      ctx.font = `${r.weight} ${size * r.scale}px ${FONT_FAMILY}`;
+      ctx.letterSpacing = `${size * r.scale * spacingOf(r)}px`;
       block = Math.max(block, ctx.measureText(r.text).width);
     }
-    let y = (RASTER_H - heightOf(pane) * size) / 2;
+    let y = (H - heightOf(pane) * size) / 2;
     for (const r of pane.rows) {
       const fs = size * r.scale;
       const h = fs * LINE;
       if (r.text) {
-        ctx.font = `${FONT_WEIGHT} ${fs}px ${FONT_FAMILY}`;
-        ctx.letterSpacing = `${fs * 0.02}px`;
+        ctx.font = `${r.weight} ${fs}px ${FONT_FAMILY}`;
+        ctx.letterSpacing = `${fs * spacingOf(r)}px`;
         ctx.fillStyle = `rgba(255,255,255,${r.alpha})`;
         ctx.textAlign = pane.left ? 'left' : 'center';
         ctx.fillText(r.text, pane.left ? cx - block / 2 : cx, y + h / 2);
@@ -83,7 +103,7 @@ function rasterizeRows(phrase) {
       y += h;
     }
   });
-  return ctx.getImageData(0, 0, RASTER_W, RASTER_H).data;
+  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H };
 }
 
 function rasterize(phrase) {
@@ -112,7 +132,7 @@ function rasterize(phrase) {
   ctx.fillStyle = '#fff';
   ctx.fillText(phrase, RASTER_W / 2, RASTER_H / 2);
 
-  return ctx.getImageData(0, 0, RASTER_W, RASTER_H).data;
+  return { data: ctx.getImageData(0, 0, RASTER_W, RASTER_H).data, height: RASTER_H };
 }
 
 /**
@@ -130,17 +150,18 @@ function gaussian() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
 }
 
-function newJob(pixels, { count, fieldWidth, depth = 0.32, strayRatio = 0.14 }) {
+function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0.14 }) {
   return {
     pixels,
-    n: RASTER_W * RASTER_H,
-    cdf: new Float32Array(RASTER_W * RASTER_H),
+    height,
+    n: RASTER_W * height,
+    cdf: new Float32Array(RASTER_W * height),
     acc: 0,
     count,
     fieldWidth,
     depth,
     strayRatio,
-    fieldHeight: (fieldWidth * RASTER_H) / RASTER_W,
+    fieldHeight: (fieldWidth * height) / RASTER_W,
     positions: new Float32Array(count * 4),
     // Per-particle luminance only. Hue is a shader-side function of world
     // position — see createPaletteTexture in palette.js.
@@ -197,7 +218,7 @@ function sampleRange(job, from, to) {
 
     // Jitter inside the pixel so the field isn't visibly gridded.
     const u = (px + Math.random()) / RASTER_W;
-    const v = (py + Math.random()) / RASTER_H;
+    const v = (py + Math.random()) / job.height;
 
     // A fraction of the field is thrown clear of the glyphs. Without this the
     // phrase sits on the page as a hard-edged block; the reference always has
