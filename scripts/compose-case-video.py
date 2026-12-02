@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""
+Composes the case-study screen recordings in the Mercado Play figures' style:
+complete phones on a background made of the screens themselves, blurred and
+darkened (see compose-case-art.py, whose artboard and phone are reused here).
+
+The background and the phone frames are still images drawn with Pillow; ffmpeg
+plays each recording inside its phone. The output is half the stills' size
+(1700 x 1176), which is still twice what the page shows it at.
+
+  python3 scripts/compose-case-video.py uniclass-card-first-acquisition <src-dir> <out-dir>
+
+`<src-dir>` holds the original recordings (01-savings-calculator.mp4 ...). They
+are no longer in the tree; they are in git history at the commit before the
+composed clips replaced them (git show <commit>^:src/images/<case>/<file>).
+Each figure is in LAYOUTS below: which recordings, and where the screen sits in
+each (most were captured with the phone centred in a wider black surround).
+Needs Pillow and ffmpeg.
+"""
+import importlib.util
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+_spec = importlib.util.spec_from_file_location('art', Path(__file__).with_name('compose-case-art.py'))
+art = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(art)
+
+SCALE = 0.5
+CANVAS = (round(art.FIGURE[0] * SCALE), round(art.FIGURE[1] * SCALE) // 2 * 2)
+FPS = 30
+
+
+def probe_duration(path):
+    out = subprocess.run(
+        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    return float(out.stdout.strip())
+
+
+def frame_at(path, t, box):
+    """One frame of the recording, cut to the screen."""
+    with tempfile.TemporaryDirectory() as tmp:
+        png = Path(tmp) / 'f.png'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', str(path), '-frames:v', '1', str(png)], check=True)
+        return Image.open(png).convert('RGB').crop(box)
+
+
+def even(v):
+    return int(v) // 2 * 2
+
+
+def layout(n, outer, gap):
+    total = n * outer[0] + (n - 1) * gap
+    x0 = (CANVAS[0] - total) // 2
+    y = (CANVAS[1] - outer[1]) // 2
+    return [(x0 + i * (outer[0] + gap), y) for i in range(n)]
+
+
+def frames_png(positions, outer, bz, path):
+    """The phones' bezels, with the screen cut out, on a transparent layer."""
+    layer = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
+    k = outer[0] / art.PHONE[0]
+    inner = (outer[0] - 2 * bz, outer[1] - 2 * bz)
+    for x, y in positions:
+        ph = Image.new('RGBA', outer, (0, 0, 0, 0))
+        ph.paste((70, 70, 76, 255), (0, 0), art.rounded_mask(outer, round(132 * k)))
+        rim = max(1, round(3 * k))
+        ph.paste((16, 16, 18, 255), (rim, rim), art.rounded_mask((outer[0] - 2 * rim, outer[1] - 2 * rim), round(129 * k)))
+        hole = Image.new('L', outer, 255)
+        hole.paste(0, (bz, bz), art.rounded_mask(inner, round(104 * k)))
+        ph.putalpha(Image.composite(ph.getchannel('A'), Image.new('L', outer, 0), hole))
+        layer.alpha_composite(ph, (x, y))
+    layer.save(path)
+
+
+def top_band(iw):
+    """The band above a screen that opens with the status bar: about the same
+    as on the Seleção figures, so the clock and the battery clear the corners."""
+    return even(iw * 0.09)
+
+
+def screen_graph(i, sc, inner):
+    """ffmpeg filters turning input i into the screen [r{i}], `inner` in size.
+
+    The screen is cut to its box and scaled to the full inner width. The
+    capture's own rounded corners (black outside them, `corner` px of radius in
+    the source) are painted with the colour just inside the screen, since the
+    phone has its corners. A band above (for a status bar) and one below (for a
+    screen shorter than the phone) take the colour of the middle of the
+    screen's top and bottom rows, which is the page behind them."""
+    iw, ih = inner
+    x0, y0, x1, y1 = sc['box']
+    bw, bh = x1 - x0, y1 - y0
+    sh = even(bh * iw / bw)
+    top = top_band(iw) if sc.get('status_bar') else 0
+    below = ih - top - sh
+    f = []
+    chain = f'[{i + 1}:v]fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
+    r = sc.get('corner', 0)
+    if r:
+        # The capture's corner, scaled; everything beyond a curve 3 px inside it
+        # is painted, so its anti-aliased rim goes too.
+        r = max(4, round(r * iw / bw))
+        rr = r - 3
+        far_x, far_y = iw - 1 - r, sh - 1 - r
+        out = f'gt(hypot(X-{r},Y-{r}),{rr})*lt(X,{r})*lt(Y,{r})+gt(hypot(X-{far_x},Y-{r}),{rr})*gt(X,{far_x})*lt(Y,{r})'
+        out_bl = f'gt(hypot(X-{r},Y-{far_y}),{rr})*lt(X,{r})*gt(Y,{far_y})'
+        out_br = f'gt(hypot(X-{far_x},Y-{far_y}),{rr})*gt(X,{far_x})*gt(Y,{far_y})'
+        low = f'min(Y,{sh - 4})'
+        # Top corners take the row below them (the status bar's plain band);
+        # bottom corners take their own row from just inside the curve, since
+        # the page can change colour a few rows from the bottom. The capture's
+        # top and bottom 3 rows are its anti-aliased rim: copied from the row
+        # just inside.
+        e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
+                       f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
+        chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
+    # Where to sample the page colour, clear of the corners' curves: at the
+    # top, below the curve and left of the clock; at the bottom, the last rows
+    # (the page can change a few rows up), just inside the curve.
+    ty, bx = (r + 2, r) if r else (4, 8)
+    by = sh - 6
+    parts = []
+    if top:
+        f.append(chain + f',split=2[a{i}][t{i}src]' if not below else chain + f',split=3[a{i}][t{i}src][b{i}src]')
+        # The page colour at the left edge, left of the clock and below the
+        # corner's curve, averaged to one colour. Not the middle: on a screen
+        # that scrolls, the status bar leaves and the middle is cards.
+        f.append(f'[t{i}src]crop=6:2:8:{ty},scale=1:1:flags=area,scale={iw}:{top}[t{i}]')
+        parts.append(f'[t{i}]')
+    elif below:
+        f.append(chain + f',split=2[a{i}][b{i}src]')
+    else:
+        f.append(chain + f'[a{i}]')
+    parts.append(f'[a{i}]')
+    if below:
+        # Likewise the page colour at the left edge, clear of any button.
+        f.append(f'[b{i}src]crop=6:2:{bx}:{by},scale=1:1:flags=area,scale={iw}:{below}[b{i}]')
+        parts.append(f'[b{i}]')
+    stack = ''.join(parts)
+    f.append(f'{stack}vstack=inputs={len(parts)},setsar=1,format=rgba[r{i}]' if len(parts) > 1 else f'{stack}setsar=1,format=rgba[r{i}]')
+    return f
+
+
+def compose(name, spec, src, dst):
+    n = len(spec['screens'])
+    width = even(art.PHONE[0] * SCALE)
+    gap = round(spec.get('gap', art.GAP) * SCALE)
+    bz = round(art.BEZEL * SCALE)
+    iw = even(width - 2 * bz)
+
+    # Every screen fills the phone's width. The phone is as tall as the tallest
+    # screen needs (at least the Mercado Play phone's height), so nothing is cut
+    # and no band is left at the sides; a screen that opens with the status bar
+    # also gets a band above it (see screen_graph).
+    def need(sc):
+        x0, y0, x1, y1 = sc['box']
+        return even((y1 - y0) * iw / (x1 - x0)) + (top_band(iw) if sc.get('status_bar') else 0)
+
+    ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
+    inner = (iw, ih)
+    outer = (iw + 2 * bz, ih + 2 * bz)
+    positions = layout(n, outer, gap)
+
+    files = [src / s['file'] for s in spec['screens']]
+    durations = [probe_duration(f) for f in files]
+    length = max(durations)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        # The background, from a frame of each recording at its middle.
+        placed = [
+            (frame_at(f, d / 2, s['box']), (x, y, outer[0], outer[1]))
+            for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
+        ]
+        art.ambient(CANVAS, placed).save(tmp / 'bg.png')
+        frames_png(positions, outer, bz, tmp / 'frames.png')
+        # The screen's own rounded corners: a square screen would poke out past
+        # the phone's outer curve at each corner.
+        k = outer[0] / art.PHONE[0]
+        art.rounded_mask(inner, round(104 * k)).save(tmp / 'mask.png')
+
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png')]
+        for f, d in zip(files, durations):
+            # A shorter recording loops until the longest one ends.
+            cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
+        cmd += ['-loop', '1', '-i', str(tmp / 'frames.png'), '-loop', '1', '-i', str(tmp / 'mask.png')]
+
+        mask_in = n + 2
+        graph = [f'[{mask_in}:v]format=gray,split={n}' + ''.join(f'[m{i}]' for i in range(n)) if n > 1 else f'[{mask_in}:v]format=gray[m0]']
+        last = '0:v'
+        for i, (s, (x, y)) in enumerate(zip(spec['screens'], positions)):
+            graph += screen_graph(i, s, inner)
+            graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
+            graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
+            last = f'o{i}'
+        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format=yuv420p[out]')
+
+        out = dst / f'{name}.mp4'
+        cmd += [
+            '-filter_complex', ';'.join(graph), '-map', '[out]', '-t', f'{length:.2f}', '-r', str(FPS),
+            '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', str(out),
+        ]
+        subprocess.run(cmd, check=True)
+
+        # The poster: a frame near the end, where every screen has finished
+        # building (several open on black or on a blank transition).
+        subprocess.run(
+            ['ffmpeg', '-v', 'error', '-y', '-ss', f'{length * 0.85:.2f}', '-i', str(out),
+             '-frames:v', '1', '-q:v', '3', str(dst / f'{name}.jpg')],
+            check=True,
+        )
+    print(name, CANVAS, f'{length:.1f}s')
+
+
+# Where the screen sits in each recording, as (left, top, right, bottom), and
+# `status_bar` for a capture that opens with the phone's status bar, `corner`
+# for the radius of the capture's own rounded corners (in its px).
+# The 742-wide captures, phone in a black surround: the screen's exact edges,
+# measured off the frames. Nothing is inset; the rounded mask covers the
+# source screen's own corners.
+SURROUND = (73, 14, 672, 1346)
+SURROUND_CORNER = 32  # the source screen's own corner radius, in its px
+LAYOUTS = {
+    'uniclass-card-first-acquisition': {
+        # The landing page leading with the card's benefits, and the panel
+        # that adds them up into one monthly figure: one argument, two screens.
+        '01-benefits-and-savings': {
+            'screens': [
+                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
+                {'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394)},
+            ],
+        },
+        # The same landing page in the two directions that went to A/B test.
+        '03-walkthroughs': {
+            'screens': [
+                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'status_bar': True},
+                {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
+            ],
+        },
+        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'status_bar': True}]},
+        '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
+        # Two phones already side by side in one capture: each becomes its own.
+        '07-personnalite-studies': {
+            'screens': [
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'status_bar': True},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'status_bar': True},
+            ],
+        },
+    },
+}
+
+
+def main():
+    case, src, dst = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    dst.mkdir(parents=True, exist_ok=True)
+    only = sys.argv[4:]
+    for name, spec in LAYOUTS[case].items():
+        if not only or name in only:
+            compose(name, spec, src, dst)
+
+
+if __name__ == '__main__':
+    main()
