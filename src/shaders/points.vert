@@ -8,6 +8,7 @@ uniform float uColorScale;
 uniform float uColorSpread;
 uniform float uFocus;      // camera distance to the phrase's plane
 uniform float uDof;        // how fast particles off that plane defocus
+uniform float uGlow;       // the level's light per particle (finer fields carry more of them)
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -38,10 +39,15 @@ void main() {
   // and stays sharp; mid-morph, particles flung forward turn into bokeh.
   float defocus = abs(depth - uFocus) * uDof;
   float grow = 1.0 + min(defocus, 3.0) * 1.1;
-  vFocus = 1.0 / (grow * grow);
 
   // Narrow viewports push the camera far enough back that points go sub-pixel,
-  // where drivers clamp or drop them and the field turns to faint static.
-  gl_PointSize = max(uSize * uPixelScale / depth * grow, 1.0);
+  // where drivers clamp or drop them and the field turns to faint static, so a
+  // point is never drawn under 1px. A particle finer than that keeps the light
+  // it would have: its brightness falls with its area, instead of the clamp
+  // quietly lifting it. That is what lets the field carry more, finer
+  // particles without the phrase getting brighter and blurrier.
+  float size = uSize * uPixelScale / depth * grow;
+  vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
+  gl_PointSize = max(size, 1.0);
   gl_Position = projectionMatrix * mv;
 }

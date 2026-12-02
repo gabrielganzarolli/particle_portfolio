@@ -1,7 +1,7 @@
 /**
  * Quality levels, the same three-step scheme as the Cream v3 proof.
  *
- * Level 3 is the full look: the 512² field, bloom, the 128² fluid and the most
+ * Level 3 is the full look: the 704² field (half a million particles), bloom, the 128² fluid and the most
  * dust. Level 2 keeps every effect at a lower cost. Level 1 drops bloom and
  * halves the field, for phones and weak machines. A frame probe in main.js can
  * still step a level 3 or 2 machine down if it turns out slower than it looked.
@@ -10,12 +10,15 @@
  */
 
 export const LEVELS = {
-  1: { grid: 256, dprCap: 1, bloom: 0, fluidRes: 64, fluidIter: 6, dust: 900 },
-  2: { grid: 384, dprCap: 1.25, bloom: 0.75, fluidRes: 96, fluidIter: 10, dust: 2200 },
+  1: { grid: 256, glow: 1, dprCap: 1, bloom: 0, fluidRes: 64, fluidIter: 6, dust: 900 },
+  // `glow` is the light each particle carries: with more of them, finer, the
+  // name would come out brighter and whiter than the 512² look it was tuned on,
+  // so each carries less (measured: the same mean brightness as before).
+  2: { grid: 448, glow: 0.76, dprCap: 1.25, bloom: 0.75, fluidRes: 96, fluidIter: 10, dust: 2200 },
   // 1.5, not 2: measured on an M-series MacBook, the bloom at a full retina
   // buffer dropped the hero to ~50fps; at 1.5 it holds 60 and the difference
   // in the particles is not visible.
-  3: { grid: 512, dprCap: 1.5, bloom: 1, fluidRes: 128, fluidIter: 14, dust: 4200 },
+  3: { grid: 704, glow: 0.75, dprCap: 1.5, bloom: 1, fluidRes: 128, fluidIter: 14, dust: 4200 },
 };
 
 export function detectLevel(renderer) {

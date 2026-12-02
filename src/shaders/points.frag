@@ -9,7 +9,7 @@ void main() {
   // as glow instead of as a hard disc.
   float d = length(gl_PointCoord - vec2(0.5));
   if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.05, d);
+  float a = smoothstep(0.5, 0.12, d);
   a *= a;
 
   // Moving particles spark, so a transition visibly flares.
