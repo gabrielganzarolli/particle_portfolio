@@ -50,6 +50,20 @@ def frame_at(path, t, box):
         return Image.open(png).convert('RGB').crop(box)
 
 
+def erase(png, rects):
+    """Paints out the mouse cursor: each rect (left, top, right, bottom, in the
+    frame's px) is filled row by row from the pixels just outside it, which on
+    the smooth gradients behind a cursor is invisible."""
+    import numpy as np
+    a = np.asarray(Image.open(png).convert('RGB')).astype(float)
+    for x0, y0, x1, y1 in rects:
+        xl, xr = x0 - 1, x1 + 3
+        for y in range(y0, y1 + 1):
+            t = (np.arange(x0, x1 + 1) - xl) / (xr - xl)
+            a[y, x0:x1 + 1] = a[y, xl] * (1 - t)[:, None] + a[y, xr] * t[:, None]
+    Image.fromarray(a.round().astype('uint8')).save(png)
+
+
 def even(v):
     return int(v) // 2 * 2
 
@@ -167,15 +181,30 @@ def compose(name, spec, src, dst):
     outer = (iw + 2 * bz, ih + 2 * bz)
     positions = layout(n, outer, gap)
 
+    # `still`: one frame of each recording (`at`, in seconds), the mouse cursor
+    # painted out (`erase`), composed into a single image instead of a video.
+    still = spec.get('still', False)
     files = [src / s['file'] for s in spec['screens']]
-    durations = [probe_duration(f) for f in files]
+    durations = [1.0 if still else probe_duration(f) for f in files]
     length = max(durations)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        if still:
+            frames = []
+            for i, (f, s) in enumerate(zip(files, spec['screens'])):
+                png = tmp / f'frame{i}.png'
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
+                if s.get('erase'):
+                    erase(png, s['erase'])
+                frames.append(png)
+            files = frames
         # The background, from a frame of each recording at its middle.
         placed = [
-            (frame_at(f, d / 2, s['box']), (x, y, outer[0], outer[1]))
+            (
+                Image.open(f).convert('RGB').crop(s['box']) if still else frame_at(f, d / 2, s['box']),
+                (x, y, outer[0], outer[1]),
+            )
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
         art.ambient(CANVAS, placed).save(tmp / 'bg.png')
@@ -188,7 +217,10 @@ def compose(name, spec, src, dst):
         cmd = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png')]
         for f, d in zip(files, durations):
             # A shorter recording loops until the longest one ends.
-            cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
+            if still:
+                cmd += ['-loop', '1', '-i', str(f)]
+            else:
+                cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
         cmd += ['-loop', '1', '-i', str(tmp / 'frames.png'), '-loop', '1', '-i', str(tmp / 'mask.png')]
 
         mask_in = n + 2
@@ -199,8 +231,15 @@ def compose(name, spec, src, dst):
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
             last = f'o{i}'
-        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format=yuv420p[out]')
+        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format={"rgb24" if still else "yuv420p"}[out]')
 
+        if still:
+            png = tmp / 'still.png'
+            cmd += ['-filter_complex', ';'.join(graph), '-map', '[out]', '-frames:v', '1', str(png)]
+            subprocess.run(cmd, check=True)
+            Image.open(png).convert('RGB').save(dst / f'{name}.jpg', quality=93, optimize=True, subsampling=0)
+            print(name, CANVAS, 'still')
+            return
         out = dst / f'{name}.mp4'
         cmd += [
             '-filter_complex', ';'.join(graph), '-map', '[out]', '-t', f'{length:.2f}', '-r', str(FPS),
@@ -230,10 +269,20 @@ LAYOUTS = {
     'uniclass-card-first-acquisition': {
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
+        # A still, not a video: one frame of each recording, with the mouse
+        # cursors painted out. The carousel at 4.0 s has the first card and its
+        # title complete and no cursor yet; the panel's hand cursor (it sits on
+        # the "Minhas Vantagens" chevron in every frame) is erased in two bands,
+        # top to bottom, that leave the chevron itself alone: the fingertip
+        # beside it, then the rest of the hand.
         '01-benefits-and-savings': {
+            'still': True,
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
-                {'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394)},
+                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 4.0},
+                {
+                    'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394), 'at': 1.5,
+                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
             ],
         },
         # The same landing page in the two directions that went to A/B test.
