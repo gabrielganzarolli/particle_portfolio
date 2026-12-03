@@ -32,7 +32,7 @@ export const UI = {
     compareValue: (a, b) => `50% ${a}, 50% ${b}`,
 
     // Chrome
-    allWork: 'All work',
+    allWork: 'Selected work',
     backToWork: 'Back to the work',
     home: 'Gabriel Ganzarolli',
     footer: 'Gabriel Ganzarolli — São Paulo',
@@ -61,7 +61,7 @@ export const UI = {
     compare: (a, b) => `Comparar ${a} e ${b}`,
     compareValue: (a, b) => `50% ${a}, 50% ${b}`,
 
-    allWork: 'Todos os trabalhos',
+    allWork: 'Trabalhos selecionados',
     backToWork: 'Voltar para os trabalhos',
     home: 'Gabriel Ganzarolli',
     footer: 'Gabriel Ganzarolli — São Paulo',
