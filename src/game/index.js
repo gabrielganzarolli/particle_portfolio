@@ -26,6 +26,10 @@ import { LEVELS } from '../quality.js';
 // scripts/game-check.cjs flow part 3 measures it at the moment the click opens.
 const SCORE_FORM_S = 1.2;
 const SCORE_SETTLE_S = 1.5;
+// The score screen spreads its particles over a larger area than the name
+// does, so each one lights a smaller share of it: a lift in light (a negative
+// dim, 1 = twice the hero's opacity) keeps the digits as bright as they were.
+const SCORE_LIFT = 0.45;
 
 // Quality probe: PLAY frame times, the first few ignored (shader warm-up).
 const PROBE_SKIP = 30;
@@ -139,6 +143,7 @@ export function createGame(ctx) {
     steer.tx = steer.ty = 0;
     field.setGameState(gameUniforms(world));
     field.setSnap(0);
+    field.setDim(0);
     field.setPair(from, GAME);
     startMorph(ENTER_S);
   }
@@ -207,6 +212,7 @@ export function createGame(ctx) {
     // The hero's landing: a stiffer, near-critically damped spring as the
     // morph ends (beginRun and requestExit set it back to 0).
     field.setSnap(1);
+    field.setDim(-SCORE_LIFT);
     startMorph(SCORE_FORM_S, () => {
       if (mine === run) settle = 0;
     });
@@ -370,6 +376,7 @@ export function createGame(ctx) {
       run++; // drops a pending score pairing
       settle = -1;
       field.setSnap(0); // the exit lands as it does from play
+      field.setDim(0);
       endRun();
       field.setPair(field.currentIndex, REST);
       startMorph(EXIT_S);

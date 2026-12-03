@@ -84,16 +84,16 @@ test('formatScoreboard: no place is the time alone, plain', () => {
 });
 
 test('formatScoreboard: with no list, the time, the place and the total, large to small, in the page language', () => {
-  assert.equal(formatScoreboard(42.34, { rank: 37, total: 1204, top: [] }, 'pt'), '{2.4}42,3 s\n{2}#37\n{0.95|0.9}de 1.204');
-  assert.equal(formatScoreboard(42.34, { rank: 37, total: 1204, top: [] }, 'en'), '{2.4}42.3 s\n{2}#37\n{0.95|0.9}of 1,204');
+  assert.equal(formatScoreboard(42.34, { rank: 37, total: 1204, top: [] }, 'pt'), '{2.2}42,3 s\n{1.9}#37\n{1|1|500}de 1.204');
+  assert.equal(formatScoreboard(42.34, { rank: 37, total: 1204, top: [] }, 'en'), '{2.2}42.3 s\n{1.9}#37\n{1|1|500}of 1,204');
 });
 
-const d = (n, t, a = 0.85) => `{1|${a}}${n}  ${t}`;
+const d = (n, t, a = 0.9) => `{1|${a}|500}${n}  ${t}`;
 
 test('formatScoreboard: the player on one side, the best 5 times on the other', () => {
   const top = [99, 98, 97, 96, 95];
   const [mine, list] = formatScoreboard(42.3, { rank: 37, total: 1204, top }, 'pt').split('\f');
-  assert.equal(mine, '{2.4}42,3 s\n{2}#37\n{0.95|0.9}de 1.204');
+  assert.equal(mine, '{2.2}42,3 s\n{1.9}#37\n{1|1|500}de 1.204');
   assert.equal(list, `{<}${[d(1, '99,0 s'), d(2, '98,0 s'), d(3, '97,0 s'), d(4, '96,0 s'), d(5, '95,0 s')].join('\n')}`);
 });
 
@@ -101,12 +101,12 @@ test('formatScoreboard: the player\'s own entry, when in the list, is at full de
   const top = [99, 98, 97, 96, 95];
   const list = formatScoreboard(97, { rank: 3, total: 50, top }, 'en').split('\f')[1].split('\n');
   assert.equal(list[2], d(3, '97.0 s', 1));
-  assert.equal(list.filter((r) => r.includes('{1|1}')).length, 1);
+  assert.equal(list.filter((r) => r.includes('{1|1|500}')).length, 1);
 });
 
 test('formatScoreboard: outside the top 5 nobody is marked; a short list is just shorter', () => {
   const three = formatScoreboard(5, { rank: 37, total: 50, top: [9, 8, 7] }, 'en').split('\f')[1].split('\n');
-  assert.equal(three.filter((r) => r.includes('{1|1}')).length, 0);
+  assert.equal(three.filter((r) => r.includes('{1|1|500}')).length, 0);
   assert.equal(three.length, 3);
   const one = formatScoreboard(5, { rank: 1, total: 1, top: [5] }, 'en').split('\f')[1];
   assert.equal(one, `{<}${d(1, '5.0 s', 1)}`);
