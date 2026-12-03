@@ -200,7 +200,8 @@ def compose_frameless(name, spec, src, dst):
     corners and a thin light edge, centred on the same lit background."""
     iw = even(even(art.PHONE[0] * SCALE) - 2 * round(art.BEZEL * SCALE))
     gap = round(spec.get('gap', 200) * SCALE)
-    corner = round(spec.get('corner', 40) * SCALE)
+    # As round as the phones' silhouette (art.R_OUT, 132 px on the 862 px phone).
+    corner = round(spec.get('corner', art.R_OUT) * SCALE)
     tiles = []
     with tempfile.TemporaryDirectory() as tmp:
         for i, sc in enumerate(spec['screens']):
