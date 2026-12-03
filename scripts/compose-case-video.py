@@ -50,13 +50,29 @@ def frame_at(path, t, box):
         return Image.open(png).convert('RGB').crop(box)
 
 
-def erase(png, rects):
-    """Paints out the mouse cursor: each rect (left, top, right, bottom, in the
-    frame's px) is filled row by row from the pixels just outside it, which on
-    the smooth gradients behind a cursor is invisible."""
+def erase(png, rects, src=None):
+    """Paints out the mouse cursor. Each entry is a rect (left, top, right,
+    bottom, in the frame's px), filled row by row from the pixels just outside
+    it (invisible on a smooth gradient); or a dict with the `rect` and either
+    `from_time` (copied from the same place in the recording at that second,
+    where the page is static and the cursor not there yet) or `from_dy` (copied
+    from that many rows away in the same frame, where the page is the same)."""
     import numpy as np
     a = np.asarray(Image.open(png).convert('RGB')).astype(float)
-    for x0, y0, x1, y1 in rects:
+    for r in rects:
+        if isinstance(r, dict):
+            x0, y0, x1, y1 = r['rect']
+            if 'from_time' in r:
+                with tempfile.TemporaryDirectory() as tmp:
+                    other = Path(tmp) / 'o.png'
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{r['from_time']:.2f}", '-i', str(src), '-frames:v', '1', str(other)], check=True)
+                    o = np.asarray(Image.open(other).convert('RGB')).astype(float)
+                a[y0:y1 + 1, x0:x1 + 1] = o[y0:y1 + 1, x0:x1 + 1]
+            else:
+                dy = r['from_dy']
+                a[y0:y1 + 1, x0:x1 + 1] = a[y0 + dy:y1 + 1 + dy, x0:x1 + 1].copy()
+            continue
+        x0, y0, x1, y1 = r
         xl, xr = x0 - 1, x1 + 3
         for y in range(y0, y1 + 1):
             t = (np.arange(x0, x1 + 1) - xl) / (xr - xl)
@@ -212,7 +228,7 @@ def compose(name, spec, src, dst):
                 png = tmp / f'frame{i}.png'
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
                 if s.get('erase'):
-                    erase(png, s['erase'])
+                    erase(png, s['erase'], f)
                 frames.append(png)
             files = frames
         # The background, from a frame of each recording at its middle.
@@ -305,6 +321,23 @@ LAYOUTS = {
                 {
                     'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394), 'at': 1.5,
                     'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
+            ],
+        },
+        # The opening image: both directions at the moment the carousel on A
+        # passes from "Sala VIP" to "Grátis" (5.65 s), B resting on its cards;
+        # their mouse cursors painted out: A's hand is copied from where the page
+        # is the same at 2 s, B's arrow from the plain page above it.
+        '00-walkthroughs': {
+            'still': True,
+            'screens': [
+                {
+                    'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW, 'at': 5.65,
+                    'erase': [{'rect': (506, 1484, 546, 1526), 'from_time': 2.0}],
+                },
+                {
+                    'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 5.5,
+                    'erase': [{'rect': (648, 1186, 674, 1230), 'from_dy': -70}],
                 },
             ],
         },
