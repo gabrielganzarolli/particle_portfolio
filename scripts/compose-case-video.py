@@ -197,7 +197,7 @@ def compose_frameless(name, spec, src, dst):
     """A still of screens without the phone: each is its frame (cursors erased),
     cut to `crop` (the part that has content, so no empty screen is left over),
     scaled to the width a phone's screen has in the other figures, with rounded
-    corners and a thin light edge, centred on the same lit background."""
+    corners and no edge, centred on the same lit background."""
     iw = even(even(art.PHONE[0] * SCALE) - 2 * round(art.BEZEL * SCALE))
     gap = round(spec.get('gap', 200) * SCALE)
     # Rounder than the 20 px it was, but not the phones' silhouette (66 px here),
@@ -224,9 +224,6 @@ def compose_frameless(name, spec, src, dst):
     board = art.ambient(CANVAS, placed)
     for t, (px, py, w, h) in placed:
         mask = art.rounded_mask((w, h), corner)
-        # The edge: the tile's own mask, one px larger, in a light tone, under it.
-        edge = art.rounded_mask((w + 2, h + 2), corner + 1)
-        board.paste((70, 70, 76), (px - 1, py - 1), edge)
         board.paste(t, (px, py), mask)
     board.save(dst / f'{name}.jpg', quality=93, optimize=True, subsampling=0)
     print(name, CANVAS, 'still, no frames')
@@ -360,9 +357,9 @@ LAYOUTS = {
         '01-benefits-and-savings': {
             'frameless': True,
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 120, 669, 1343)},
+                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 40, 669, 1343)},
                 {
-                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 60, 724, 1040),
+                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 0, 724, 1040),
                     'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
                 },
             ],
