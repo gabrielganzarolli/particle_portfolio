@@ -297,26 +297,32 @@ export const CASES = [
       },
       {
         src: '06-why-bother.png',
-        alt: 'The benefits of linking, and the single field that starts the request',
-        caption:
-          'The case for linking a benefit, and then the single field that starts the request.',
-        placement: 'after-takeaway-01',
+        alt: 'The benefits of linking a benefit to the Itaú account',
+        caption: 'The case for linking a benefit, before asking for anything.',
+        placement: 'after-overview',
         width: 'full',
       },
       {
         src: '02-step-by-step.png',
-        alt: 'Benefit detail screen and the step-by-step for finding the INSS benefit number',
+        alt: 'The field that asks for the benefit number and the step-by-step for finding it',
         caption:
-          'Benefit details, and the step-by-step for finding the number in the government app — one tap from the field that asks for it.',
-        placement: 'after-takeaway-03',
+          'The field that asks for the number, and the step-by-step for finding it in the government app — one tap away.',
+        placement: 'after-takeaway-01',
         width: 'full',
       },
       {
         src: '03-multi-select.png',
-        alt: 'Multi-select benefit picker and the request status timeline',
+        alt: 'Multi-select benefit picker and a benefit’s detail screen',
         caption:
           'Selecting more than one benefit at once. Each card carries the last payment and the beneficiary’s name — the two details people actually use to tell their benefits apart.',
         placement: 'after-takeaway-02',
+        width: 'full',
+      },
+      {
+        src: '07-status-timeline.png',
+        alt: 'The request status timeline',
+        caption: 'The status timeline: what already happened, and an honest limit for what hasn’t.',
+        placement: 'after-takeaway-03',
         width: 'full',
       },
     ],

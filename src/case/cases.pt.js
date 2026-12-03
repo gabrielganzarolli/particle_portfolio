@@ -237,16 +237,20 @@ export const CASES_PT = {
     media: {
       '01-hero.png': { alt: 'O hub de benefícios do INSS dentro do app do Itaú' },
       '06-why-bother.png': {
-        alt: 'Os benefícios de vincular e o campo único que inicia a solicitação',
-        caption: 'O argumento para vincular um benefício e, em seguida, o campo único que inicia a solicitação.',
+        alt: 'Os benefícios de vincular um benefício à conta Itaú',
+        caption: 'O argumento para vincular um benefício, antes de pedir qualquer coisa.',
       },
       '02-step-by-step.png': {
-        alt: 'Tela de detalhe do benefício e o passo a passo para achar o número do benefício no INSS',
-        caption: 'Detalhes do benefício e o passo a passo para achar o número no app do governo — a um toque do campo que pede por ele.',
+        alt: 'O campo que pede o número do benefício e o passo a passo para encontrá-lo',
+        caption: 'O campo que pede o número e o passo a passo para achá-lo no app do governo — a um toque de distância.',
       },
       '03-multi-select.png': {
-        alt: 'Seletor de múltiplos benefícios e a linha do tempo do status da solicitação',
+        alt: 'Seletor de múltiplos benefícios e a tela de detalhe de um benefício',
         caption: 'Selecionando mais de um benefício de uma vez. Cada cartão traz o último pagamento e o nome do beneficiário — os dois detalhes que as pessoas de fato usam para distinguir seus benefícios.',
+      },
+      '07-status-timeline.png': {
+        alt: 'A linha do tempo do status da solicitação',
+        caption: 'A linha do tempo de status: o que já aconteceu e um limite honesto para o que ainda não.',
       },
     },
   },
