@@ -92,20 +92,29 @@ def frames_png(positions, outer, bz, path):
     layer.save(path)
 
 
+def top_band(iw, sc):
+    """The band above a screen whose status bar sits higher than a phone's
+    (`bar`, the clock's centre as a fraction of the width; see
+    art.STATUS_BAR_AT), so the clock is where it is on a real phone."""
+    bar = sc.get('bar')
+    return even(iw * (art.STATUS_BAR_AT - bar)) if bar is not None and bar < art.STATUS_BAR_AT else 0
+
+
 def screen_graph(i, sc, inner):
     """ffmpeg filters turning input i into the screen [r{i}], `inner` in size.
 
     The screen is cut to its box and scaled to the full inner width. The
     capture's own rounded corners (black outside them, `corner` px of radius in
     the source) are painted with the colour just inside the screen, since the
-    phone has its corners. A band below (for a screen shorter than the phone)
-    takes the page's colour at the bottom edge. Nothing is moved down: the
-    status bar stays where the recording has it."""
+    phone has its corners. A band above (a status bar that sits too high, see
+    top_band) and one below (a screen shorter than the phone) take the page's
+    colour at the left edge, which is the page behind them."""
     iw, ih = inner
     x0, y0, x1, y1 = sc['box']
     bw, bh = x1 - x0, y1 - y0
     sh = even(bh * iw / bw)
-    below = ih - sh
+    top = top_band(iw, sc)
+    below = ih - top - sh
     f = []
     chain = f'[{i + 1}:v]fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
     r = sc.get('corner', 0)
@@ -127,13 +136,17 @@ def screen_graph(i, sc, inner):
         e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
                        f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
         chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
-    # Where to sample the page colour for a band below: the last rows, at the
-    # left edge, just inside the corner's curve and clear of any button (the
-    # page can change a few rows up).
-    bx = r if r else 8
+    # Where to sample the page colour: at the top, below the corner's curve
+    # and left of the clock; at the bottom, the last rows, just inside the
+    # curve and clear of any button (the page can change a few rows up).
+    ty, bx = (r + 2, r) if r else (4, 8)
     by = sh - 6
     parts = []
-    if below:
+    if top:
+        f.append(chain + f',split=2[a{i}][t{i}src]' if not below else chain + f',split=3[a{i}][t{i}src][b{i}src]')
+        f.append(f'[t{i}src]crop=6:2:8:{ty},scale=1:1:flags=area,scale={iw}:{top}[t{i}]')
+        parts.append(f'[t{i}]')
+    elif below:
         f.append(chain + f',split=2[a{i}][b{i}src]')
     else:
         f.append(chain + f'[a{i}]')
@@ -155,10 +168,11 @@ def compose(name, spec, src, dst):
 
     # Every screen fills the phone's width. The phone is as tall as the tallest
     # screen needs (at least the Mercado Play phone's height), so nothing is cut
-    # and no band is left at the sides.
+    # and no band is left at the sides; a status bar that sits too high also
+    # gets a band above it (see top_band).
     def need(sc):
         x0, y0, x1, y1 = sc['box']
-        return even((y1 - y0) * iw / (x1 - x0))
+        return even((y1 - y0) * iw / (x1 - x0)) + top_band(iw, sc)
 
     ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
     inner = (iw, ih)
@@ -242,21 +256,20 @@ def compose(name, spec, src, dst):
 
 
 # Where the screen sits in each recording, as (left, top, right, bottom), and
-# `corner`
+# `bar` (the status bar's clock centre, as a fraction of the width, when it sits
+# higher than art.STATUS_BAR_AT), `corner`
 # for the radius of the capture's own rounded corners (in its px).
 # The 742-wide captures, phone in a black surround: the screen's exact edges,
 # measured off the frames. Nothing is inset; the rounded mask covers the
 # source screen's own corners.
 SURROUND = (73, 14, 672, 1346)
 SURROUND_CORNER = 32  # the source screen's own corner radius, in its px
-# The status bar where a phone has it: the clock's centre about 3.9% of the
-# screen's width from the top (the Figma captures, and the Android recording of
-# the decline screen, 06). The 03 version A and 07 recordings have empty rows
-# above their status bars, so their clocks sat at about 7.9%; those rows are
-# cut (measured on the frames: A's clock centre is at row 57 of 720 wide, 07's
-# at row 30 of 385 wide, from the box's top).
-TRIM_A = 29
-TOP_07 = 47 + 15
+# The status bar: art.STATUS_BAR_AT (7.8% of the width) is where a phone has
+# the clock, and where the 03 version A and 07 recordings already have it
+# (measured on the frames: A's clock centre is at row 57 of 720 wide, 07's at
+# row 30 of 385 wide, from the box's top). The 06 recording has it higher, at
+# about 4%, so it gets a band (`bar`).
+BAR_06 = 0.04
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
         # The landing page leading with the card's benefits, and the panel
@@ -280,17 +293,17 @@ LAYOUTS = {
         # The same landing page in the two directions that went to A/B test.
         '03-walkthroughs': {
             'screens': [
-                {'file': '03-walkthrough-a.mp4', 'box': (4, TRIM_A, 724, 1562)},
+                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562)},
                 {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
         },
-        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
+        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}]},
         '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
         # Two phones already side by side in one capture: each becomes its own.
         '07-personnalite-studies': {
             'screens': [
-                {'file': '07-personnalite-studies.mp4', 'box': (110, TOP_07, 495, 898), 'corner': 26},
-                {'file': '07-personnalite-studies.mp4', 'box': (594, TOP_07, 979, 898), 'corner': 26},
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26},
             ],
         },
     },
