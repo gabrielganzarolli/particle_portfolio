@@ -82,6 +82,9 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
+      '00-walkthroughs.jpg': {
+        alt: 'Dois celulares lado a lado: a landing page em duas direções de design, a versão A à esquerda com o carrossel de benefícios, a versão B à direita com os cartões de benefícios',
+      },
       '01-benefits-and-savings.jpg': {
         alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
       },

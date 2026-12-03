@@ -545,7 +545,8 @@ export const CASES = [
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
-  // recording, except the first figure of the chapters, which is a still.
+  // recording, except the figure before the overview and the first figure of the
+  // chapters, which are stills.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
   //                    test. The caption says only that both were tested.
@@ -574,6 +575,16 @@ export const CASES = [
     // (one frame of each recording, mouse cursors painted out; see
     // scripts/compose-case-video.py).
     images: [
+      {
+        // Right before the overview, as a figure of its own (not in the header
+        // beside the title): both directions of the landing page side by side.
+        // The video of the same two phones comes after the overview, with its
+        // caption.
+        src: '00-walkthroughs.jpg',
+        alt: 'Two phones side by side: the landing page in two design directions, version A on the left with its benefits carousel, version B on the right with the benefit cards',
+        placement: 'before-overview',
+        width: 'full',
+      },
       {
         src: '01-benefits-and-savings.jpg',
         alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
