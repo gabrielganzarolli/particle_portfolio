@@ -545,7 +545,8 @@ export const CASES = [
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
-  // recording, except the cover and the first figure of the chapters, which are stills.
+  // recording, except the figure before the overview and the first figure of the
+  // chapters, which are stills.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
   //                    test. The caption says only that both were tested.
@@ -575,12 +576,13 @@ export const CASES = [
     // scripts/compose-case-video.py).
     images: [
       {
-        // The cover, before the overview: both directions of the landing page
-        // side by side (the video of the same two phones comes after the
-        // overview, with its caption).
+        // Right before the overview, as a figure of its own (not in the header
+        // beside the title): both directions of the landing page side by side.
+        // The video of the same two phones comes after the overview, with its
+        // caption.
         src: '00-walkthroughs.jpg',
         alt: 'Two phones side by side: the landing page in two design directions, version A on the left with its benefits carousel, version B on the right with the benefit cards',
-        placement: 'after-cover',
+        placement: 'before-overview',
         width: 'full',
       },
       {

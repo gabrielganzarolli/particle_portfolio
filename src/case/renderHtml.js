@@ -580,6 +580,7 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
     compare(c, resolve),
     listRow(ui.whatWeDid, c.whatWeDid),
     outcomes(c),
+    media(c, 'before-overview', resolve),
     row(ui.overview, prose(c.overview)),
     media(c, 'after-overview', resolve),
     takeaways(c, resolve),
