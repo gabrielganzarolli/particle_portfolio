@@ -25,6 +25,36 @@ FIGURE = (3400, 2353)
 PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
 GAP = 367
 BEZEL = 30
+# The phone's corners, at the 862 px phone, measured off the Mercado Play
+# figures: the screen's, the bezel's outer edge and the rim just inside it.
+R_IN = 104
+R_OUT = 132
+R_RIM = 129
+# Where the status bar's clock sits, as a fraction of the screen's width from
+# the top (its centre). Measured on the Mercado Play figures (the 819 px wide
+# screen of 02-recommend): clock centre 7.8% (height 2.9%, from 6.3% of the
+# width), icons centre 8.0% (ending 8.7% from the right edge), and the Dynamic
+# Island between them, a black pill 30.9% of the width wide and 9.0% tall,
+# centred, from 3.4% to 12.5% of the height, its centre (7.9%) in line with the
+# clock. Without the island that height reads as too low, so every phone gets
+# one (ISLAND). The Figma captures and the 06 recording have their clock at
+# about 3.8%, so those start a band lower, in the page's own colour; the 03 and
+# 07 recordings have theirs at 7.9%, as it is.
+STATUS_BAR_AT = 0.078
+FIGMA_BAR = 0.038
+# The Dynamic Island: left, top, width and height, as fractions of the screen's
+# width.
+ISLAND = (0.347, 0.034, 0.309, 0.090)
+# A screen with no status bar of its own (one that starts mid-scroll) starts
+# below the island, as an app's content does below the safe area.
+SAFE_TOP = ISLAND[1] + ISLAND[3] + 0.012
+
+
+def island_box(iw):
+    """The Dynamic Island's (left, top, width, height) in px on a screen `iw`
+    wide."""
+    l, t, w, h = ISLAND
+    return round(iw * l), round(iw * t), round(iw * w), round(iw * h)
 
 
 def rounded_mask(size, radius, ss=3):
@@ -94,26 +124,32 @@ def clean_corners(img):
     return img
 
 
-def fit_screen(img, size, top=0, status_bar=True):
+def fit_screen(img, size, top=0, bar=FIGMA_BAR):
     """The screen at the phone's inner width, cut from `top` to the inner height.
     A screen shorter than the phone is continued with its own bottom colour.
 
-    A screen shown from its top starts a little lower, the band above filled
-    with its own top row stretched down: the captures' status bar sits at the
-    very top, where the phone's rounded corners would clip the clock and the
-    battery. On the Mercado Play figures it sits clear of the corners too."""
+    A screen shown from its top whose status bar sits higher than a phone's
+    (`bar`, the clock's centre as a fraction of the width) starts a little
+    lower, the band above filled with the colour of its own first rows. One
+    without a status bar, or one shown from the middle (`top`), starts below the
+    Dynamic Island (SAFE_TOP) so it does not sit under it."""
     img = img.convert('RGB')
     w, h = size
     img = clean_corners(img.resize((w, round(img.height * w / img.width)), Image.LANCZOS))
     # The page colour at the bottom-left corner, clear of any line or button.
     out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
-    pad = round(w * 0.09) if top == 0 and status_bar else 0
-    if pad:
+    if bar is not None and top == 0:
+        pad = round(w * (STATUS_BAR_AT - bar))
+    else:
+        pad = round(w * SAFE_TOP)
+    if pad > 0:
         # The colour of the first rows, above the clock, averaged down to one
         # row and softened sideways so the texture does not streak.
-        band = img.crop((0, 2, w, 12)).resize((w, 1), Image.BOX)
+        band = img.crop((0, top + 2, w, top + 12)).resize((w, 1), Image.BOX)
         band = band.resize((w // 16, 1), Image.BOX).resize((w, 1), Image.BILINEAR)
         out.paste(band.resize((w, pad), Image.BILINEAR), (0, 0))
+    else:
+        pad = 0
     out.paste(img.crop((0, top, w, min(img.height, top + h - pad))), (0, pad))
     return out
 
@@ -125,14 +161,16 @@ def phone(screen, outer):
     bz = round(BEZEL * k)
     inner = (ow - 2 * bz, oh - 2 * bz)
     out = Image.new('RGBA', outer, (0, 0, 0, 0))
-    out.paste((70, 70, 76, 255), (0, 0), rounded_mask(outer, round(132 * k)))
+    out.paste((70, 70, 76, 255), (0, 0), rounded_mask(outer, round(R_OUT * k)))
     rim = max(2, round(3 * k))
     out.paste(
         (16, 16, 18, 255),
         (rim, rim),
-        rounded_mask((ow - 2 * rim, oh - 2 * rim), round(129 * k)),
+        rounded_mask((ow - 2 * rim, oh - 2 * rim), round(R_RIM * k)),
     )
-    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(104 * k)))
+    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(R_IN * k)))
+    il, it, iw_, ih_ = island_box(inner[0])
+    out.paste((0, 0, 0, 255), (bz + il, bz + it), rounded_mask((iw_, ih_), ih_ // 2))
     return out
 
 
@@ -161,8 +199,8 @@ def ambient(canvas, placed):
 
 
 def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
-    """Phones of one size in a row, centred. `screens` are (image, top,
-    status_bar) triples."""
+    """Phones of one size in a row, centred. `screens` are (image, top, bar)
+    triples."""
     n = len(screens)
     total = n * outer[0] + (n - 1) * gap
     x0 = (canvas[0] - total) // 2
@@ -171,17 +209,17 @@ def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
     board = ambient(canvas, placed)
     k = outer[0] / PHONE[0]
     bz = round(BEZEL * k)
-    for (img, top, status_bar), (_, (x, y, w, h)) in zip(screens, placed):
+    for (img, top, bar), (_, (x, y, w, h)) in zip(screens, placed):
         inner = (w - 2 * bz, h - 2 * bz)
-        p = phone(fit_screen(img, inner, top, status_bar), outer)
+        p = phone(fit_screen(img, inner, top, bar), outer)
         board.paste(p, (x, y), p)
     return board
 
 
 # Figure -> screens as (file, top offset in px at the phone's inner width,
 # options). Options: `cut_top`, rows of the source to drop (after the margin is
-# cut); `status_bar`, False for a capture that does not start with one, so its
-# top is not moved down.
+# cut); `bar`, the clock's centre as a fraction of the width, None for a capture
+# that does not start with a status bar (the default is the Figma captures').
 LAYOUTS = {
     'selecao-de-premios': {
         # The cover (01-main) stays the campaign's own banner, as it is.
@@ -197,7 +235,7 @@ LAYOUTS = {
         # How the mechanic works, in the flow itself.
         # The second capture starts mid-scroll: its first 22 rows are the
         # bottom of the image above the card, and it has no status bar.
-        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22, 'status_bar': False})]},
+        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22, 'bar': None})]},
         # One long screen shown as its top and its lower half. The second phone
         # starts just above the campaign banner (row 528 of the capture, about
         # 1361 px at the phone's width), so its title is not cut through.
@@ -216,7 +254,7 @@ def main():
             img = trim_margin(Image.open(src / entry[0]))
             if opts.get('cut_top'):
                 img = img.crop((0, opts['cut_top'], img.width, img.height))
-            screens.append((img, entry[1], opts.get('status_bar', True)))
+            screens.append((img, entry[1], opts.get('bar', FIGMA_BAR)))
         out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
         out.save(dst / f'{name}.jpg', quality=90, optimize=True)
         print(name, out.size)

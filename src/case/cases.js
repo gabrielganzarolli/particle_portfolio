@@ -545,7 +545,7 @@ export const CASES = [
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
-  // recording, so there are no stills on this page at all.
+  // recording, except the first figure of the chapters, which is a still.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
   //                    test. The caption says only that both were tested.
@@ -569,22 +569,26 @@ export const CASES = [
     role: 'Senior product designer',
     duration: '3 weeks',
 
+    // One screen is a still, not a clip: the benefits and savings figure
+    // (one frame of each recording, mouse cursors painted out; see
+    // scripts/compose-case-video.py).
+    images: [
+      {
+        src: '01-benefits-and-savings.jpg',
+        alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
+        // One argument, two screens: the page leading with what the card gives
+        // you, and the panel that turns that into a number.
+        placement: 'after-takeaway-01',
+        width: 'full',
+      },
+    ],
+
     // Each clip is composed in the Mercado Play figures' style by
     // scripts/compose-case-video.py: the recordings play inside complete phones
     // on a background made of the screens themselves. Dimensions are the
     // encoded size, carried here so the renderer can reserve the box before the
     // file lands.
     videos: [
-      {
-        src: '01-benefits-and-savings.mp4',
-        poster: '01-benefits-and-savings.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
-        // One argument, two screens: the page leading with what the card gives
-        // you, and the panel that turns that into a number.
-        placement: 'after-takeaway-01',
-      },
       {
         src: '06-decline-to-signature.mp4',
         poster: '06-decline-to-signature.jpg',

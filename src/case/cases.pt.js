@@ -82,7 +82,7 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
-      '01-benefits-and-savings.mp4': {
+      '01-benefits-and-savings.jpg': {
         alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
       },
       '06-decline-to-signature.mp4': {

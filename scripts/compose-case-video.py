@@ -50,6 +50,20 @@ def frame_at(path, t, box):
         return Image.open(png).convert('RGB').crop(box)
 
 
+def erase(png, rects):
+    """Paints out the mouse cursor: each rect (left, top, right, bottom, in the
+    frame's px) is filled row by row from the pixels just outside it, which on
+    the smooth gradients behind a cursor is invisible."""
+    import numpy as np
+    a = np.asarray(Image.open(png).convert('RGB')).astype(float)
+    for x0, y0, x1, y1 in rects:
+        xl, xr = x0 - 1, x1 + 3
+        for y in range(y0, y1 + 1):
+            t = (np.arange(x0, x1 + 1) - xl) / (xr - xl)
+            a[y, x0:x1 + 1] = a[y, xl] * (1 - t)[:, None] + a[y, xr] * t[:, None]
+    Image.fromarray(a.round().astype('uint8')).save(png)
+
+
 def even(v):
     return int(v) // 2 * 2
 
@@ -68,20 +82,40 @@ def frames_png(positions, outer, bz, path):
     inner = (outer[0] - 2 * bz, outer[1] - 2 * bz)
     for x, y in positions:
         ph = Image.new('RGBA', outer, (0, 0, 0, 0))
-        ph.paste((70, 70, 76, 255), (0, 0), art.rounded_mask(outer, round(132 * k)))
+        ph.paste((70, 70, 76, 255), (0, 0), art.rounded_mask(outer, round(art.R_OUT * k)))
         rim = max(1, round(3 * k))
-        ph.paste((16, 16, 18, 255), (rim, rim), art.rounded_mask((outer[0] - 2 * rim, outer[1] - 2 * rim), round(129 * k)))
+        ph.paste((16, 16, 18, 255), (rim, rim), art.rounded_mask((outer[0] - 2 * rim, outer[1] - 2 * rim), round(art.R_RIM * k)))
         hole = Image.new('L', outer, 255)
-        hole.paste(0, (bz, bz), art.rounded_mask(inner, round(104 * k)))
+        hole.paste(0, (bz, bz), art.rounded_mask(inner, round(art.R_IN * k)))
         ph.putalpha(Image.composite(ph.getchannel('A'), Image.new('L', outer, 0), hole))
+        # The Dynamic Island, over the screen (black, as on the Mercado Play).
+        il, it, iw_, ih_ = art.island_box(inner[0])
+        ph.paste((0, 0, 0, 255), (bz + il, bz + it), art.rounded_mask((iw_, ih_), ih_ // 2))
         layer.alpha_composite(ph, (x, y))
     layer.save(path)
 
 
-def top_band(iw):
-    """The band above a screen that opens with the status bar: about the same
-    as on the Seleção figures, so the clock and the battery clear the corners."""
-    return even(iw * 0.09)
+def trim_box(sc):
+    """The screen's box with the empty rows above a status bar that sits lower
+    than art.STATUS_BAR_AT cut away (`bar` is the clock's centre as a fraction
+    of the width, measured on the recording)."""
+    x0, y0, x1, y1 = sc['box']
+    bar = sc.get('bar')
+    if bar is not None and bar > art.STATUS_BAR_AT:
+        y0 += round((bar - art.STATUS_BAR_AT) * (x1 - x0))
+    return (x0, y0, x1, y1)
+
+
+def top_band(iw, sc):
+    """The band above a screen whose status bar sits higher than a phone's
+    (`bar`, the clock's centre as a fraction of the width; see
+    art.STATUS_BAR_AT), so the clock is where it is on a real phone; or above
+    one with no status bar, so it starts below the Dynamic Island."""
+    bar = sc.get('bar')
+    if bar is None:
+        # No status bar of its own: it starts below the Dynamic Island.
+        return even(iw * art.SAFE_TOP)
+    return even(iw * (art.STATUS_BAR_AT - bar)) if bar < art.STATUS_BAR_AT else 0
 
 
 def screen_graph(i, sc, inner):
@@ -90,14 +124,14 @@ def screen_graph(i, sc, inner):
     The screen is cut to its box and scaled to the full inner width. The
     capture's own rounded corners (black outside them, `corner` px of radius in
     the source) are painted with the colour just inside the screen, since the
-    phone has its corners. A band above (for a status bar) and one below (for a
-    screen shorter than the phone) take the colour of the middle of the
-    screen's top and bottom rows, which is the page behind them."""
+    phone has its corners. A band above (a status bar that sits too high, see
+    top_band) and one below (a screen shorter than the phone) take the page's
+    colour at the left edge, which is the page behind them."""
     iw, ih = inner
-    x0, y0, x1, y1 = sc['box']
+    x0, y0, x1, y1 = trim_box(sc)
     bw, bh = x1 - x0, y1 - y0
     sh = even(bh * iw / bw)
-    top = top_band(iw) if sc.get('status_bar') else 0
+    top = top_band(iw, sc)
     below = ih - top - sh
     f = []
     chain = f'[{i + 1}:v]fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
@@ -120,17 +154,14 @@ def screen_graph(i, sc, inner):
         e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
                        f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
         chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
-    # Where to sample the page colour, clear of the corners' curves: at the
-    # top, below the curve and left of the clock; at the bottom, the last rows
-    # (the page can change a few rows up), just inside the curve.
+    # Where to sample the page colour: at the top, below the corner's curve
+    # and left of the clock; at the bottom, the last rows, just inside the
+    # curve and clear of any button (the page can change a few rows up).
     ty, bx = (r + 2, r) if r else (4, 8)
     by = sh - 6
     parts = []
     if top:
         f.append(chain + f',split=2[a{i}][t{i}src]' if not below else chain + f',split=3[a{i}][t{i}src][b{i}src]')
-        # The page colour at the left edge, left of the clock and below the
-        # corner's curve, averaged to one colour. Not the middle: on a screen
-        # that scrolls, the status bar leaves and the middle is cards.
         f.append(f'[t{i}src]crop=6:2:8:{ty},scale=1:1:flags=area,scale={iw}:{top}[t{i}]')
         parts.append(f'[t{i}]')
     elif below:
@@ -139,7 +170,6 @@ def screen_graph(i, sc, inner):
         f.append(chain + f'[a{i}]')
     parts.append(f'[a{i}]')
     if below:
-        # Likewise the page colour at the left edge, clear of any button.
         f.append(f'[b{i}src]crop=6:2:{bx}:{by},scale=1:1:flags=area,scale={iw}:{below}[b{i}]')
         parts.append(f'[b{i}]')
     stack = ''.join(parts)
@@ -156,26 +186,41 @@ def compose(name, spec, src, dst):
 
     # Every screen fills the phone's width. The phone is as tall as the tallest
     # screen needs (at least the Mercado Play phone's height), so nothing is cut
-    # and no band is left at the sides; a screen that opens with the status bar
-    # also gets a band above it (see screen_graph).
+    # and no band is left at the sides; a status bar that sits too high also
+    # gets a band above it (see top_band).
     def need(sc):
-        x0, y0, x1, y1 = sc['box']
-        return even((y1 - y0) * iw / (x1 - x0)) + (top_band(iw) if sc.get('status_bar') else 0)
+        x0, y0, x1, y1 = trim_box(sc)
+        return even((y1 - y0) * iw / (x1 - x0)) + top_band(iw, sc)
 
     ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
     inner = (iw, ih)
     outer = (iw + 2 * bz, ih + 2 * bz)
     positions = layout(n, outer, gap)
 
+    # `still`: one frame of each recording (`at`, in seconds), the mouse cursor
+    # painted out (`erase`), composed into a single image instead of a video.
+    still = spec.get('still', False)
     files = [src / s['file'] for s in spec['screens']]
-    durations = [probe_duration(f) for f in files]
+    durations = [1.0 if still else probe_duration(f) for f in files]
     length = max(durations)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        if still:
+            frames = []
+            for i, (f, s) in enumerate(zip(files, spec['screens'])):
+                png = tmp / f'frame{i}.png'
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
+                if s.get('erase'):
+                    erase(png, s['erase'])
+                frames.append(png)
+            files = frames
         # The background, from a frame of each recording at its middle.
         placed = [
-            (frame_at(f, d / 2, s['box']), (x, y, outer[0], outer[1]))
+            (
+                Image.open(f).convert('RGB').crop(s['box']) if still else frame_at(f, d / 2, s['box']),
+                (x, y, outer[0], outer[1]),
+            )
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
         art.ambient(CANVAS, placed).save(tmp / 'bg.png')
@@ -183,12 +228,15 @@ def compose(name, spec, src, dst):
         # The screen's own rounded corners: a square screen would poke out past
         # the phone's outer curve at each corner.
         k = outer[0] / art.PHONE[0]
-        art.rounded_mask(inner, round(104 * k)).save(tmp / 'mask.png')
+        art.rounded_mask(inner, round(art.R_IN * k)).save(tmp / 'mask.png')
 
         cmd = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png')]
         for f, d in zip(files, durations):
             # A shorter recording loops until the longest one ends.
-            cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
+            if still:
+                cmd += ['-loop', '1', '-i', str(f)]
+            else:
+                cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
         cmd += ['-loop', '1', '-i', str(tmp / 'frames.png'), '-loop', '1', '-i', str(tmp / 'mask.png')]
 
         mask_in = n + 2
@@ -199,8 +247,15 @@ def compose(name, spec, src, dst):
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
             last = f'o{i}'
-        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format=yuv420p[out]')
+        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format={"rgb24" if still else "yuv420p"}[out]')
 
+        if still:
+            png = tmp / 'still.png'
+            cmd += ['-filter_complex', ';'.join(graph), '-map', '[out]', '-frames:v', '1', str(png)]
+            subprocess.run(cmd, check=True)
+            Image.open(png).convert('RGB').save(dst / f'{name}.jpg', quality=93, optimize=True, subsampling=0)
+            print(name, CANVAS, 'still')
+            return
         out = dst / f'{name}.mp4'
         cmd += [
             '-filter_complex', ';'.join(graph), '-map', '[out]', '-t', f'{length:.2f}', '-r', str(FPS),
@@ -219,37 +274,54 @@ def compose(name, spec, src, dst):
 
 
 # Where the screen sits in each recording, as (left, top, right, bottom), and
-# `status_bar` for a capture that opens with the phone's status bar, `corner`
+# `bar` (the status bar's clock centre, as a fraction of the width, when it sits
+# higher than art.STATUS_BAR_AT), `corner`
 # for the radius of the capture's own rounded corners (in its px).
 # The 742-wide captures, phone in a black surround: the screen's exact edges,
 # measured off the frames. Nothing is inset; the rounded mask covers the
 # source screen's own corners.
 SURROUND = (73, 14, 672, 1346)
 SURROUND_CORNER = 32  # the source screen's own corner radius, in its px
+# The status bar's clock centre in each recording, as a fraction of the
+# screen's width (measured on the frames): the 03 version A and 07 recordings
+# have it at 7.9% (row 57 of 720 wide; row 30 of 385 wide), 06 at 4%. Against
+# art.STATUS_BAR_AT the first are cut above, the other gets a band (`bar`).
+BAR_LOW = 0.079
+BAR_06 = 0.04
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
+        # A still, not a video: one frame of each recording, with the mouse
+        # cursors painted out. The carousel at 4.0 s has the first card and its
+        # title complete and no cursor yet; the panel's hand cursor (it sits on
+        # the "Minhas Vantagens" chevron in every frame) is erased in two bands,
+        # top to bottom, that leave the chevron itself alone: the fingertip
+        # beside it, then the rest of the hand.
         '01-benefits-and-savings': {
+            'still': True,
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
-                {'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394)},
+                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 4.0},
+                {
+                    'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394), 'at': 1.5,
+                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
             ],
         },
         # The same landing page in the two directions that went to A/B test.
         '03-walkthroughs': {
             'screens': [
-                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'status_bar': True},
+                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW},
                 {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
         },
-        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'status_bar': True}]},
+        '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}]},
         '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
         # Two phones already side by side in one capture: each becomes its own.
         '07-personnalite-studies': {
             'screens': [
-                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'status_bar': True},
-                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'status_bar': True},
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'bar': BAR_LOW},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'bar': BAR_LOW},
             ],
         },
     },
