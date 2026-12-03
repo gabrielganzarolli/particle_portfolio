@@ -193,7 +193,46 @@ def screen_graph(i, sc, inner):
     return f
 
 
+def compose_frameless(name, spec, src, dst):
+    """A still of screens without the phone: each is its frame (cursors erased),
+    cut to `crop` (the part that has content, so no empty screen is left over),
+    scaled to the width a phone's screen has in the other figures, with rounded
+    corners and a thin light edge, centred on the same lit background."""
+    iw = even(even(art.PHONE[0] * SCALE) - 2 * round(art.BEZEL * SCALE))
+    gap = round(spec.get('gap', 200) * SCALE)
+    corner = round(spec.get('corner', 40) * SCALE)
+    tiles = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, sc in enumerate(spec['screens']):
+            f = src / sc['file']
+            png = Path(tmp) / f'f{i}.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{sc['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
+            if sc.get('erase'):
+                erase(png, sc['erase'])
+            x0, y0, x1, y1 = sc['crop']
+            img = Image.open(png).convert('RGB').crop((x0, y0, x1, y1))
+            img = img.resize((iw, round(img.height * iw / img.width)), Image.LANCZOS)
+            tiles.append(img)
+    total = sum(t.width for t in tiles) + gap * (len(tiles) - 1)
+    x = (CANVAS[0] - total) // 2
+    placed = []
+    for t in tiles:
+        placed.append((t, (x, (CANVAS[1] - t.height) // 2, t.width, t.height)))
+        x += t.width + gap
+    board = art.ambient(CANVAS, placed)
+    for t, (px, py, w, h) in placed:
+        mask = art.rounded_mask((w, h), corner)
+        # The edge: the tile's own mask, one px larger, in a light tone, under it.
+        edge = art.rounded_mask((w + 2, h + 2), corner + 1)
+        board.paste((70, 70, 76), (px - 1, py - 1), edge)
+        board.paste(t, (px, py), mask)
+    board.save(dst / f'{name}.jpg', quality=93, optimize=True, subsampling=0)
+    print(name, CANVAS, 'still, no frames')
+
+
 def compose(name, spec, src, dst):
+    if spec.get('frameless'):
+        return compose_frameless(name, spec, src, dst)
     n = len(spec['screens'])
     width = even(art.PHONE[0] * SCALE)
     gap = round(spec.get('gap', art.GAP) * SCALE)
@@ -314,12 +353,14 @@ LAYOUTS = {
         # the "Minhas Vantagens" chevron in every frame) is erased in two bands,
         # top to bottom, that leave the chevron itself alone: the fingertip
         # beside it, then the rest of the hand.
+        # Without the phone: the screens alone, each cut to its content so no
+        # empty black is left under the savings panel.
         '01-benefits-and-savings': {
-            'still': True,
+            'frameless': True,
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 4.0},
+                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 120, 669, 1343)},
                 {
-                    'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394), 'at': 1.5,
+                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 60, 724, 1040),
                     'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
                 },
             ],
