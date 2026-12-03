@@ -607,8 +607,9 @@ export const CASES = [
         placement: 'after-takeaway-03',
       },
       {
-        // The page's opening asset: the whole journey, twice, before any of the
-        // chapters start pulling single screens out of it.
+        // The page's opening asset: the whole journey, twice, before the
+        // overview and before any of the chapters start pulling single screens
+        // out of it.
         src: '03-walkthroughs.mp4',
         poster: '03-walkthroughs.jpg',
         w: 1700,
@@ -616,7 +617,9 @@ export const CASES = [
         alt: 'Two walkthroughs of the same landing page in two design directions, version A on the left and version B on the right',
         caption:
           'Version A on the left, version B on the right. Both went to A/B test, with deliberately small differences between them.',
-        placement: 'after-overview',
+        // Before the overview, not after it: the video is the first thing the
+        // body of the page shows (and it is not repeated anywhere else).
+        placement: 'before-overview',
       },
       {
         src: '07-personnalite-studies.mp4',
