@@ -78,6 +78,7 @@ export class ParticleField {
     this.phrases = opts.phrases;
     this.paletteName = opts.palette ?? 'editions';
     this.reducedMotion = !!opts.reducedMotion;
+    this.glow = opts.glow ?? 1;
 
     this.scene = new THREE.Scene();
 
@@ -371,6 +372,9 @@ export class ParticleField {
         uSize: { value: DEFAULTS.pointSize * (512 / this.size) },
         uPixelScale: { value: 1 },
         uOpacity: { value: DEFAULTS.opacity },
+        // Each level's own light per particle: the finer levels draw more of
+        // them, so each carries less (see quality.js).
+        uGlow: { value: this.glow },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },
