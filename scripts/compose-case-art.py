@@ -25,6 +25,15 @@ FIGURE = (3400, 2353)
 PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
 GAP = 367
 BEZEL = 30
+# The phone's corners, at the 862 px phone: the screen's, the bezel's outer edge
+# and the rim just inside it. 72 px is 9% of the screen's width, the radius of
+# a current Android phone, so a status bar set where the real one sits (the
+# clock about 4% of the width from the top, 5.5% from the side) is not crowded
+# by the corner. The Mercado Play figures' iPhone is rounder (104 px), and its
+# status bar sits lower to clear that.
+R_IN = 72
+R_OUT = R_IN + BEZEL
+R_RIM = R_OUT - 3
 
 
 def rounded_mask(size, radius, ss=3):
@@ -94,27 +103,16 @@ def clean_corners(img):
     return img
 
 
-def fit_screen(img, size, top=0, status_bar=True):
+def fit_screen(img, size, top=0):
     """The screen at the phone's inner width, cut from `top` to the inner height.
     A screen shorter than the phone is continued with its own bottom colour.
-
-    A screen shown from its top starts a little lower, the band above filled
-    with its own top row stretched down: the captures' status bar sits at the
-    very top, where the phone's rounded corners would clip the clock and the
-    battery. On the Mercado Play figures it sits clear of the corners too."""
+    Nothing is moved: the status bar stays where the capture has it."""
     img = img.convert('RGB')
     w, h = size
     img = clean_corners(img.resize((w, round(img.height * w / img.width)), Image.LANCZOS))
     # The page colour at the bottom-left corner, clear of any line or button.
     out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
-    pad = round(w * 0.09) if top == 0 and status_bar else 0
-    if pad:
-        # The colour of the first rows, above the clock, averaged down to one
-        # row and softened sideways so the texture does not streak.
-        band = img.crop((0, 2, w, 12)).resize((w, 1), Image.BOX)
-        band = band.resize((w // 16, 1), Image.BOX).resize((w, 1), Image.BILINEAR)
-        out.paste(band.resize((w, pad), Image.BILINEAR), (0, 0))
-    out.paste(img.crop((0, top, w, min(img.height, top + h - pad))), (0, pad))
+    out.paste(img.crop((0, top, w, min(img.height, top + h))), (0, 0))
     return out
 
 
@@ -125,14 +123,14 @@ def phone(screen, outer):
     bz = round(BEZEL * k)
     inner = (ow - 2 * bz, oh - 2 * bz)
     out = Image.new('RGBA', outer, (0, 0, 0, 0))
-    out.paste((70, 70, 76, 255), (0, 0), rounded_mask(outer, round(132 * k)))
+    out.paste((70, 70, 76, 255), (0, 0), rounded_mask(outer, round(R_OUT * k)))
     rim = max(2, round(3 * k))
     out.paste(
         (16, 16, 18, 255),
         (rim, rim),
-        rounded_mask((ow - 2 * rim, oh - 2 * rim), round(129 * k)),
+        rounded_mask((ow - 2 * rim, oh - 2 * rim), round(R_RIM * k)),
     )
-    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(104 * k)))
+    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(R_IN * k)))
     return out
 
 
@@ -161,27 +159,26 @@ def ambient(canvas, placed):
 
 
 def figure(screens, outer=PHONE, gap=GAP, canvas=FIGURE):
-    """Phones of one size in a row, centred. `screens` are (image, top,
-    status_bar) triples."""
+    """Phones of one size in a row, centred. `screens` are (image, top) pairs."""
     n = len(screens)
     total = n * outer[0] + (n - 1) * gap
     x0 = (canvas[0] - total) // 2
     y = (canvas[1] - outer[1]) // 2
-    placed = [(img, (x0 + i * (outer[0] + gap), y, outer[0], outer[1])) for i, (img, _, _) in enumerate(screens)]
+    placed = [(img, (x0 + i * (outer[0] + gap), y, outer[0], outer[1])) for i, (img, _) in enumerate(screens)]
     board = ambient(canvas, placed)
     k = outer[0] / PHONE[0]
     bz = round(BEZEL * k)
-    for (img, top, status_bar), (_, (x, y, w, h)) in zip(screens, placed):
+    for (img, top), (_, (x, y, w, h)) in zip(screens, placed):
         inner = (w - 2 * bz, h - 2 * bz)
-        p = phone(fit_screen(img, inner, top, status_bar), outer)
+        p = phone(fit_screen(img, inner, top), outer)
         board.paste(p, (x, y), p)
     return board
 
 
 # Figure -> screens as (file, top offset in px at the phone's inner width,
 # options). Options: `cut_top`, rows of the source to drop (after the margin is
-# cut); `status_bar`, False for a capture that does not start with one, so its
-# top is not moved down.
+# cut). Every screen is shown where the capture has it, status bar included:
+# the Figma captures' clock sits about 4% of the width from the top.
 LAYOUTS = {
     'selecao-de-premios': {
         # The cover (01-main) stays the campaign's own banner, as it is.
@@ -197,7 +194,7 @@ LAYOUTS = {
         # How the mechanic works, in the flow itself.
         # The second capture starts mid-scroll: its first 22 rows are the
         # bottom of the image above the card, and it has no status bar.
-        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22, 'status_bar': False})]},
+        '04-how-it-works': {'screens': [('r04_4.png', 0), ('r04_3.png', 0, {'cut_top': 22})]},
         # One long screen shown as its top and its lower half. The second phone
         # starts just above the campaign banner (row 528 of the capture, about
         # 1361 px at the phone's width), so its title is not cut through.
@@ -216,7 +213,7 @@ def main():
             img = trim_margin(Image.open(src / entry[0]))
             if opts.get('cut_top'):
                 img = img.crop((0, opts['cut_top'], img.width, img.height))
-            screens.append((img, entry[1], opts.get('status_bar', True)))
+            screens.append((img, entry[1]))
         out = figure(screens, spec.get('outer', PHONE), spec.get('gap', GAP))
         out.save(dst / f'{name}.jpg', quality=90, optimize=True)
         print(name, out.size)
