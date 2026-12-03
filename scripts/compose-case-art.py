@@ -31,12 +31,30 @@ R_IN = 104
 R_OUT = 132
 R_RIM = 129
 # Where the status bar's clock sits, as a fraction of the screen's width from
-# the top (its centre): about 7.8%, as on a phone with a camera cut-out (an
-# iPhone 15's is 7.5%) and as the 03 and 07 recordings have it. The Figma
-# captures and the 06 recording have theirs at about 3.8%, so those start a
-# band lower, in the page's own colour.
+# the top (its centre). Measured on the Mercado Play figures (the 819 px wide
+# screen of 02-recommend): clock centre 7.8% (height 2.9%, from 6.3% of the
+# width), icons centre 8.0% (ending 8.7% from the right edge), and the Dynamic
+# Island between them, a black pill 30.9% of the width wide and 9.0% tall,
+# centred, from 3.4% to 12.5% of the height, its centre (7.9%) in line with the
+# clock. Without the island that height reads as too low, so every phone gets
+# one (ISLAND). The Figma captures and the 06 recording have their clock at
+# about 3.8%, so those start a band lower, in the page's own colour; the 03 and
+# 07 recordings have theirs at 7.9%, as it is.
 STATUS_BAR_AT = 0.078
 FIGMA_BAR = 0.038
+# The Dynamic Island: left, top, width and height, as fractions of the screen's
+# width.
+ISLAND = (0.347, 0.034, 0.309, 0.090)
+# A screen with no status bar of its own (one that starts mid-scroll) starts
+# below the island, as an app's content does below the safe area.
+SAFE_TOP = ISLAND[1] + ISLAND[3] + 0.012
+
+
+def island_box(iw):
+    """The Dynamic Island's (left, top, width, height) in px on a screen `iw`
+    wide."""
+    l, t, w, h = ISLAND
+    return round(iw * l), round(iw * t), round(iw * w), round(iw * h)
 
 
 def rounded_mask(size, radius, ss=3):
@@ -111,19 +129,23 @@ def fit_screen(img, size, top=0, bar=FIGMA_BAR):
     A screen shorter than the phone is continued with its own bottom colour.
 
     A screen shown from its top whose status bar sits higher than a phone's
-    (`bar`, the clock's centre as a fraction of the width; None for a capture
-    without one) starts a little lower, the band above filled with the colour
-    of its own first rows."""
+    (`bar`, the clock's centre as a fraction of the width) starts a little
+    lower, the band above filled with the colour of its own first rows. One
+    without a status bar, or one shown from the middle (`top`), starts below the
+    Dynamic Island (SAFE_TOP) so it does not sit under it."""
     img = img.convert('RGB')
     w, h = size
     img = clean_corners(img.resize((w, round(img.height * w / img.width)), Image.LANCZOS))
     # The page colour at the bottom-left corner, clear of any line or button.
     out = Image.new('RGB', size, img.getpixel((4, img.height - 12)))
-    pad = round(w * (STATUS_BAR_AT - bar)) if top == 0 and bar is not None else 0
+    if bar is not None and top == 0:
+        pad = round(w * (STATUS_BAR_AT - bar))
+    else:
+        pad = round(w * SAFE_TOP)
     if pad > 0:
         # The colour of the first rows, above the clock, averaged down to one
         # row and softened sideways so the texture does not streak.
-        band = img.crop((0, 2, w, 12)).resize((w, 1), Image.BOX)
+        band = img.crop((0, top + 2, w, top + 12)).resize((w, 1), Image.BOX)
         band = band.resize((w // 16, 1), Image.BOX).resize((w, 1), Image.BILINEAR)
         out.paste(band.resize((w, pad), Image.BILINEAR), (0, 0))
     else:
@@ -147,6 +169,8 @@ def phone(screen, outer):
         rounded_mask((ow - 2 * rim, oh - 2 * rim), round(R_RIM * k)),
     )
     out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(R_IN * k)))
+    il, it, iw_, ih_ = island_box(inner[0])
+    out.paste((0, 0, 0, 255), (bz + il, bz + it), rounded_mask((iw_, ih_), ih_ // 2))
     return out
 
 

@@ -88,16 +88,34 @@ def frames_png(positions, outer, bz, path):
         hole = Image.new('L', outer, 255)
         hole.paste(0, (bz, bz), art.rounded_mask(inner, round(art.R_IN * k)))
         ph.putalpha(Image.composite(ph.getchannel('A'), Image.new('L', outer, 0), hole))
+        # The Dynamic Island, over the screen (black, as on the Mercado Play).
+        il, it, iw_, ih_ = art.island_box(inner[0])
+        ph.paste((0, 0, 0, 255), (bz + il, bz + it), art.rounded_mask((iw_, ih_), ih_ // 2))
         layer.alpha_composite(ph, (x, y))
     layer.save(path)
+
+
+def trim_box(sc):
+    """The screen's box with the empty rows above a status bar that sits lower
+    than art.STATUS_BAR_AT cut away (`bar` is the clock's centre as a fraction
+    of the width, measured on the recording)."""
+    x0, y0, x1, y1 = sc['box']
+    bar = sc.get('bar')
+    if bar is not None and bar > art.STATUS_BAR_AT:
+        y0 += round((bar - art.STATUS_BAR_AT) * (x1 - x0))
+    return (x0, y0, x1, y1)
 
 
 def top_band(iw, sc):
     """The band above a screen whose status bar sits higher than a phone's
     (`bar`, the clock's centre as a fraction of the width; see
-    art.STATUS_BAR_AT), so the clock is where it is on a real phone."""
+    art.STATUS_BAR_AT), so the clock is where it is on a real phone; or above
+    one with no status bar, so it starts below the Dynamic Island."""
     bar = sc.get('bar')
-    return even(iw * (art.STATUS_BAR_AT - bar)) if bar is not None and bar < art.STATUS_BAR_AT else 0
+    if bar is None:
+        # No status bar of its own: it starts below the Dynamic Island.
+        return even(iw * art.SAFE_TOP)
+    return even(iw * (art.STATUS_BAR_AT - bar)) if bar < art.STATUS_BAR_AT else 0
 
 
 def screen_graph(i, sc, inner):
@@ -110,7 +128,7 @@ def screen_graph(i, sc, inner):
     top_band) and one below (a screen shorter than the phone) take the page's
     colour at the left edge, which is the page behind them."""
     iw, ih = inner
-    x0, y0, x1, y1 = sc['box']
+    x0, y0, x1, y1 = trim_box(sc)
     bw, bh = x1 - x0, y1 - y0
     sh = even(bh * iw / bw)
     top = top_band(iw, sc)
@@ -171,7 +189,7 @@ def compose(name, spec, src, dst):
     # and no band is left at the sides; a status bar that sits too high also
     # gets a band above it (see top_band).
     def need(sc):
-        x0, y0, x1, y1 = sc['box']
+        x0, y0, x1, y1 = trim_box(sc)
         return even((y1 - y0) * iw / (x1 - x0)) + top_band(iw, sc)
 
     ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
@@ -264,11 +282,11 @@ def compose(name, spec, src, dst):
 # source screen's own corners.
 SURROUND = (73, 14, 672, 1346)
 SURROUND_CORNER = 32  # the source screen's own corner radius, in its px
-# The status bar: art.STATUS_BAR_AT (7.8% of the width) is where a phone has
-# the clock, and where the 03 version A and 07 recordings already have it
-# (measured on the frames: A's clock centre is at row 57 of 720 wide, 07's at
-# row 30 of 385 wide, from the box's top). The 06 recording has it higher, at
-# about 4%, so it gets a band (`bar`).
+# The status bar's clock centre in each recording, as a fraction of the
+# screen's width (measured on the frames): the 03 version A and 07 recordings
+# have it at 7.9% (row 57 of 720 wide; row 30 of 385 wide), 06 at 4%. Against
+# art.STATUS_BAR_AT the first are cut above, the other gets a band (`bar`).
+BAR_LOW = 0.079
 BAR_06 = 0.04
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
@@ -293,7 +311,7 @@ LAYOUTS = {
         # The same landing page in the two directions that went to A/B test.
         '03-walkthroughs': {
             'screens': [
-                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562)},
+                {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW},
                 {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
         },
@@ -302,8 +320,8 @@ LAYOUTS = {
         # Two phones already side by side in one capture: each becomes its own.
         '07-personnalite-studies': {
             'screens': [
-                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26},
-                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26},
+                {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'bar': BAR_LOW},
+                {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'bar': BAR_LOW},
             ],
         },
     },
