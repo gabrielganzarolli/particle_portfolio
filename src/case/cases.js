@@ -155,7 +155,7 @@ export const CASES = [
   //                    as an honest gap. Supply the three numbers and uncomment.
   {
     slug: 'minhas-vantagens-console',
-    index: '04',
+    index: '05',
     title: 'Minhas Vantagens console',
     headline: 'The manager who had to ask the client',
     description:
@@ -269,7 +269,7 @@ export const CASES = [
     // content rather than boilerplate.
     description:
       'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place instead of across separate channels.',
-    index: '05',
+    index: '04',
     title: 'Retiree Hub',
     headline: 'A unified space for financial benefits',
     tag: 'Banking',
