@@ -29,16 +29,16 @@ export const HOME_PT = {
 
   aboutMe: 'Sobre mim',
 
-  lede: 'Sou product designer sênior em São Paulo, no Itaú Unibanco — um dos maiores bancos da América Latina. Cinco anos de casa, entre produtos digitais e físicos.',
+  lede: 'Product designer sênior no Itaú Unibanco, em São Paulo. Cinco anos lá, em produtos digitais e físicos.',
 
   about1:
-    'Desenho jornadas de alto volume: aquisição de clientes, canais de atendimento e programas de relacionamento. Na prática isso quer dizer abertura de conta e pedido de cartão de crédito, mecânicas de gamification para o programa de relacionamento do banco, e pesquisa sobre as barreiras de acessibilidade que aposentados do INSS encontram ao usar produtos financeiros. Trabalho regulado, com o compliance na sala desde o começo e não no fim.',
+    'Trabalho com abertura de conta, pedido de cartão de crédito, mecânicas de gamification de um programa de relacionamento e pesquisa sobre as barreiras de acessibilidade que aposentados do INSS encontram em produtos financeiros. O compliance entra desde o começo.',
 
   about2:
-    'Cheguei às telas vindo dos objetos. Antes do banco eu estava na Klabin desenvolvendo embalagens inteligentes e sustentáveis — IoT, sensores, microcontroladores — e antes disso pesquisava produtos e interfaces ergonômicas no Laboratório de Ergonomia e Interfaces da Unesp, onde me formei em Design de Produto e assinei junto um estudo sobre autoimagem em pessoas que usam próteses de membro inferior. O interesse por acessibilidade começou ali, não no banco.',
+    'Antes do banco, fui da Klabin, em embalagens inteligentes e sustentáveis com sensores e microcontroladores. Antes disso, pesquisei ergonomia na Unesp, onde me formei em Design de Produto e assinei um estudo sobre autoimagem em pessoas com prótese de membro inferior. Meu interesse por acessibilidade começou ali.',
 
   about3:
-    'Curso Filosofia na USP em paralelo ao trabalho. O que segura os dois junto é design engineering — a costura onde decisões de interface deixam de ser desenho e viram comportamento.',
+    'Também estudo Filosofia na USP, e gosto de trabalhar onde decisões de interface viram comportamento.',
 
   factNow: 'Hoje',
   factNowV: 'Product designer sênior, Itaú Unibanco',
