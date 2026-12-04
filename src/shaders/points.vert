@@ -9,6 +9,8 @@ uniform float uColorSpread;
 uniform float uFocus;      // camera distance to the phrase's plane
 uniform float uDof;        // how fast particles off that plane defocus
 uniform float uGlow;       // the level's light per particle (finer fields carry more of them)
+uniform float uSizeVar;    // random size spread per particle, 0 = all the same, 0.5 = +-50%
+uniform float uMinSize;    // smallest point drawn, in device pixels
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -46,8 +48,9 @@ void main() {
   // it would have: its brightness falls with its area, instead of the clamp
   // quietly lifting it. That is what lets the field carry more, finer
   // particles without the phrase getting brighter and blurrier.
-  float size = uSize * uPixelScale / depth * grow;
+  float rnd = fract(sin(dot(aRef, vec2(12.9898, 78.233))) * 43758.5453);
+  float size = uSize * (1.0 + (rnd - 0.5) * 2.0 * uSizeVar) * uPixelScale / depth * grow;
   vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
-  gl_PointSize = max(size, 1.0);
+  gl_PointSize = max(size, uMinSize);
   gl_Position = projectionMatrix * mv;
 }

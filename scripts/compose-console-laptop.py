@@ -27,12 +27,12 @@ CANVAS = (1700, 1176)
 FPS = 25
 # The recording's screen inside its black border and rounded corners.
 CROP = (12, 12, 987, 725)
-SCREEN_W = 1360
+SCREEN_W = 1160
 SCREEN_H = round(SCREEN_W * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0]))
 BEZEL_TOP, BEZEL_SIDE, BEZEL_BOTTOM = 22, 18, 24
 LID = (SCREEN_W + 2 * BEZEL_SIDE, SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM)
 LID_RADIUS, SCREEN_RADIUS = 26, 8
-BASE = (1540, 22)
+BASE = (1330, 22)
 
 
 def even(v):

@@ -36,6 +36,8 @@ export function snapshot({ tune, fieldDefaults, field, post, dust }) {
       fluidForce: vu.uFluidForce.value,
       dof: pu.uDof.value,
       size: pu.uSize.value,
+      sizeVar: pu.uSizeVar.value,
+      minSize: pu.uMinSize.value,
       colorScale: pu.uColorScale.value,
       colorSpread: pu.uColorSpread.value,
       noiseScale: vu.uNoiseScale.value,
@@ -68,6 +70,8 @@ export function applyPreset(preset, { tune, fieldDefaults, field, post, dust }) 
   if (f.fluidForce !== undefined) vu.uFluidForce.value = f.fluidForce;
   if (f.dof !== undefined) pu.uDof.value = f.dof;
   if (f.size !== undefined) pu.uSize.value = f.size;
+  if (f.sizeVar !== undefined) pu.uSizeVar.value = f.sizeVar;
+  if (f.minSize !== undefined) pu.uMinSize.value = f.minSize;
   if (f.colorScale !== undefined) pu.uColorScale.value = f.colorScale;
   if (f.colorSpread !== undefined) pu.uColorSpread.value = f.colorSpread;
   if (f.noiseScale !== undefined) vu.uNoiseScale.value = f.noiseScale;
@@ -106,7 +110,26 @@ export async function attachTuning(ctx) {
 
   const field = pane.addFolder({ title: 'Partículas' });
   field.addBinding(state.field, 'opacity', { label: 'brilho', min: 0.1, max: 1 });
-  field.addBinding(state.field, 'size', { label: 'tamanho', min: 0.002, max: 0.03 });
+  // Size, by the numbers. `px` is the particle's diameter in device pixels at
+  // the phrase's own distance (type a value, or drag), the same quantity as the
+  // slider beneath it, which is in world units and what presets store.
+  const pu = ctx.field.material.uniforms;
+  const toPx = (w) => (w * pu.uPixelScale.value) / pu.uFocus.value;
+  const fromPx = (px) => (px * pu.uFocus.value) / pu.uPixelScale.value;
+  const sizing = { px: toPx(state.field.size) };
+  const pxRow = field.addBinding(sizing, 'px', { label: 'tamanho (px)', step: 0.05, min: 0.2 });
+  const worldRow = field.addBinding(state.field, 'size', { label: 'tamanho (mundo)', min: 0.002, max: 0.03 });
+  pxRow.on('change', (ev) => {
+    state.field.size = fromPx(sizing.px);
+    sync();
+    worldRow.refresh();
+  });
+  worldRow.on('change', () => {
+    sizing.px = toPx(state.field.size);
+    pxRow.refresh();
+  });
+  field.addBinding(state.field, 'sizeVar', { label: 'variação de tamanho', min: 0, max: 1, step: 0.01 });
+  field.addBinding(state.field, 'minSize', { label: 'tamanho mínimo (px)', min: 0.5, max: 4, step: 0.1 });
   field.addBinding(state.field, 'spring', { label: 'mola', min: 2, max: 30 });
   field.addBinding(state.field, 'damping', { label: 'amortecimento', min: 0.8, max: 0.99 });
   field.addBinding(state.field, 'turbulence', { label: 'turbulência', min: 0, max: 1 });
