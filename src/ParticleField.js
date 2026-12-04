@@ -375,6 +375,8 @@ export class ParticleField {
         // Each level's own light per particle: the finer levels draw more of
         // them, so each carries less (see quality.js).
         uGlow: { value: this.glow },
+        uSizeVar: { value: 0 },
+        uMinSize: { value: 1 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },

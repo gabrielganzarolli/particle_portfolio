@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""
+The Minhas Vantagens console walkthrough inside a laptop, in the style of the
+other composed figures (compose-case-video.py): the recording plays inside a
+complete laptop on a background made of the screen itself, blurred and
+darkened. The output is 1700 x 1176, a clip plus its poster.
+
+  python3 scripts/compose-console-laptop.py <console.gif> <out-dir>
+
+`<console.gif>` is the original recording (999 x 737, in git history at
+src/images/minhas-vantagens-console/console.gif before this script replaced
+it). Needs Pillow and ffmpeg.
+"""
+import importlib.util
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+_spec = importlib.util.spec_from_file_location('art', Path(__file__).with_name('compose-case-art.py'))
+art = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(art)
+
+CANVAS = (1700, 1176)
+FPS = 25
+# The recording's screen inside its black border and rounded corners.
+CROP = (12, 12, 987, 725)
+SCREEN_W = 1160
+SCREEN_H = round(SCREEN_W * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0]))
+BEZEL_TOP, BEZEL_SIDE, BEZEL_BOTTOM = 22, 18, 24
+LID = (SCREEN_W + 2 * BEZEL_SIDE, SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM)
+LID_RADIUS, SCREEN_RADIUS = 26, 8
+BASE = (1330, 22)
+
+
+def even(v):
+    return int(v) // 2 * 2
+
+
+def layout():
+    """Where the lid and the base sit: the laptop, lid and base together,
+    centred on the canvas."""
+    total = LID[1] + BASE[1]
+    top = (CANVAS[1] - total) // 2
+    left = (CANVAS[0] - LID[0]) // 2
+    return left, top
+
+
+def laptop_png(path):
+    """The laptop on a transparent layer, the screen cut out."""
+    left, top = layout()
+    layer = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
+
+    # A soft shadow on the table, under the base.
+    shadow = Image.new('L', CANVAS, 0)
+    by = top + LID[1] + BASE[1]
+    ImageDraw.Draw(shadow).ellipse(((CANVAS[0] - BASE[0]) // 2 - 30, by - 8, (CANVAS[0] + BASE[0]) // 2 + 30, by + 34), fill=140)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
+    layer.paste((0, 0, 0, 255), (0, 0), shadow)
+
+    # The base: a slab slightly wider than the lid, lighter at the top edge,
+    # with the thumb notch in the middle of its top.
+    bx = (CANVAS[0] - BASE[0]) // 2
+    by0 = top + LID[1]
+    slab = Image.new('RGBA', BASE, (0, 0, 0, 0))
+    grad = Image.new('RGB', BASE)
+    gd = ImageDraw.Draw(grad)
+    for y in range(BASE[1]):
+        t = y / (BASE[1] - 1)
+        c = round(150 - 62 * t)
+        gd.line((0, y, BASE[0], y), fill=(c, c, c + 4))
+    mask = Image.new('L', BASE, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, -20, BASE[0] - 1, BASE[1] - 1), 16, fill=255)
+    slab.paste(grad, (0, 0), mask)
+    notch = Image.new('L', BASE, 0)
+    ImageDraw.Draw(notch).rounded_rectangle((BASE[0] // 2 - 90, -12, BASE[0] // 2 + 90, 9), 10, fill=255)
+    slab.paste((78, 78, 84), (0, 0), notch)
+    layer.alpha_composite(slab, (bx, by0))
+
+    # The lid: bezel, rim, camera, with the screen cut out.
+    lid = Image.new('RGBA', LID, (0, 0, 0, 0))
+    lid.paste((70, 70, 76, 255), (0, 0), art.rounded_mask(LID, LID_RADIUS))
+    lid.paste((16, 16, 18, 255), (2, 2), art.rounded_mask((LID[0] - 4, LID[1] - 4), LID_RADIUS - 2))
+    cam = Image.new('L', (40, 40), 0)
+    ImageDraw.Draw(cam).ellipse((12, 12, 27, 27), fill=255)
+    lid.paste((34, 36, 44, 255), (LID[0] // 2 - 20, BEZEL_TOP // 2 - 20 + 2), cam.resize((40, 40)))
+    hole = Image.new('L', LID, 255)
+    hole.paste(0, (BEZEL_SIDE, BEZEL_TOP), art.rounded_mask((SCREEN_W, SCREEN_H), SCREEN_RADIUS))
+    lid.putalpha(Image.composite(lid.getchannel('A'), Image.new('L', LID, 0), hole))
+    layer.alpha_composite(lid, (left, top))
+    layer.save(path)
+
+
+def main():
+    gif, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    dst.mkdir(parents=True, exist_ok=True)
+    left, top = layout()
+    sx, sy = left + BEZEL_SIDE, top + BEZEL_TOP
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(gif)], capture_output=True, text=True, check=True)
+        length = float(probe.stdout.strip())
+
+        mid = tmp / 'mid.png'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{length / 2:.2f}', '-i', str(gif), '-frames:v', '1', str(mid)], check=True)
+        shot = Image.open(mid).convert('RGB').crop(CROP)
+        art.ambient(CANVAS, [(shot, (left, top, LID[0], LID[1]))]).save(tmp / 'bg.png')
+        laptop_png(tmp / 'laptop.png')
+        art.rounded_mask((SCREEN_W, SCREEN_H), SCREEN_RADIUS).save(tmp / 'mask.png')
+
+        x0, y0, x1, y1 = CROP
+        graph = (
+            f'[1:v]fps={FPS},crop={x1 - x0}:{y1 - y0}:{x0}:{y0},scale={SCREEN_W}:{SCREEN_H},format=rgba[v];'
+            f'[3:v]format=gray[m];[v][m]alphamerge[s];'
+            f'[0:v][s]overlay={sx}:{sy}:shortest=0[o];'
+            f'[o][2:v]overlay=0:0,format=yuv420p[out]'
+        )
+        out = dst / 'console-laptop.mp4'
+        subprocess.run(
+            ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png'), '-ignore_loop', '0', '-i', str(gif),
+             '-loop', '1', '-i', str(tmp / 'laptop.png'), '-loop', '1', '-i', str(tmp / 'mask.png'),
+             '-filter_complex', graph, '-map', '[out]', '-t', f'{length:.2f}', '-r', str(FPS),
+             '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', str(out)],
+            check=True,
+        )
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '2.4', '-i', str(out), '-frames:v', '1', '-q:v', '3', str(dst / 'console-laptop.jpg')], check=True)
+    print('console-laptop', CANVAS, f'{length:.1f}s')
+
+
+if __name__ == '__main__':
+    main()

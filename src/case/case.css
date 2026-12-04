@@ -49,7 +49,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 1rem;
+  font-size: 0.85rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -77,7 +77,7 @@ a {
   background: rgba(7, 6, 12, 0.78);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -153,7 +153,7 @@ a {
 }
 
 .case-index {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
@@ -174,7 +174,7 @@ a {
    name down to roughly 40% of the headline and dims it so the statement leads. */
 .case-title {
   grid-column: 2;
-  font-size: clamp(0.9375rem, 1.35vw, 1.125rem);
+  font-size: clamp(0.7969rem, 1.1475vw, 0.9562rem);
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: 0.06em;
@@ -188,7 +188,7 @@ a {
   max-width: 22ch;
   /* Sentence case, sized for the narrower column beside the image but now with
      clear separation from the project name above it. */
-  font-size: clamp(1.75rem, 3.5vw, 3.1rem);
+  font-size: clamp(1.4875rem, 2.975vw, 2.635rem);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -201,7 +201,7 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: 1.25rem 2rem;
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
 }
 
 .case-meta dt {
@@ -242,7 +242,7 @@ a {
 }
 
 .case-hero.is-textonly .case-headline {
-  font-size: clamp(2rem, 6.4vw, 5rem);
+  font-size: clamp(1.7rem, 5.44vw, 4.25rem);
 }
 
 /* Stack before the columns get too tight for the headline. */
@@ -268,7 +268,7 @@ a {
 }
 
 .row-label {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -288,7 +288,7 @@ a {
 }
 
 .prose p:first-child {
-  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  font-size: clamp(0.9031rem, 1.36vw, 1.1156rem);
   line-height: 1.5;
   color: var(--ink);
 }
@@ -307,7 +307,7 @@ a {
 .did-list li {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
+  font-size: 0.7969rem;
   color: rgba(244, 236, 220, 0.74);
 }
 
@@ -328,7 +328,7 @@ a {
 }
 
 .outcome-value {
-  font-size: clamp(3.25rem, 8vw, 6rem);
+  font-size: clamp(2.7625rem, 6.8vw, 5.1rem);
   font-weight: 800;
 }
 
@@ -336,7 +336,7 @@ a {
    $100M — raised and much smaller, not baseline-aligned. */
 .outcome-prefix,
 .outcome-unit {
-  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  font-size: clamp(1.0625rem, 2.21vw, 1.7rem);
   font-weight: 800;
   padding-top: 0.14em;
 }
@@ -344,7 +344,7 @@ a {
 .outcome-caption {
   margin-top: 1rem;
   max-width: 26ch;
-  font-size: 0.875rem;
+  font-size: 0.7438rem;
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -355,7 +355,7 @@ a {
 /* The gutter label is a sentence here, not a section name, so it drops the
    uppercase and letterspacing that would make a full sentence hard to read. */
 .row-note .row-label {
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-size: clamp(0.85rem, 1.36vw, 1.0625rem);
   line-height: 1.25;
   letter-spacing: -0.01em;
   text-transform: none;
@@ -367,7 +367,7 @@ a {
 
 .contact-text {
   max-width: 46ch;
-  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  font-size: clamp(0.9031rem, 1.36vw, 1.1156rem);
   line-height: 1.5;
   color: var(--ink);
   text-wrap: pretty;
@@ -380,7 +380,7 @@ a {
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 0.7438rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   transition:
@@ -456,7 +456,7 @@ a {
 }
 
 .stat-value {
-  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  font-size: clamp(1.1687rem, 2.04vw, 1.5938rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -465,7 +465,7 @@ a {
 
 .stat-label {
   margin: 0.45rem 0 0;
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   line-height: 1.4;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -510,7 +510,7 @@ a {
 .case-figure figcaption {
   max-width: var(--figure-max);
   margin: 0.9rem auto 0;
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -766,7 +766,7 @@ a {
 .compare figcaption {
   margin: 0.9rem auto 0;
   max-width: var(--figure-max);
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -823,7 +823,7 @@ a {
   margin: 0 0 1.5rem;
   max-width: 26ch;
   margin-inline: auto;
-  font-size: clamp(1.375rem, 3.4vw, 2.5rem);
+  font-size: clamp(1.1687rem, 2.89vw, 2.125rem);
   line-height: 1.18;
   letter-spacing: -0.015em;
   text-align: center;
@@ -834,7 +834,7 @@ a {
   display: grid;
   gap: 0.15rem;
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
 }
 
 .quote-role {
@@ -861,14 +861,14 @@ a {
 
 .takeaway-num,
 .chapter-num {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-dim);
 }
 
 .takeaway-name {
-  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
+  font-size: clamp(0.9562rem, 2.04vw, 1.4875rem);
   line-height: 1.15;
 }
 
@@ -891,7 +891,7 @@ a {
 
 .chapter-title {
   grid-column: 2;
-  font-size: clamp(1.75rem, 5vw, 3.5rem);
+  font-size: clamp(1.4875rem, 4.25vw, 2.975rem);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -911,7 +911,7 @@ a {
 
 .chapter-sub {
   grid-column: 1;
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   font-weight: 400;
   line-height: 1.35;
   color: var(--ink-dim);
@@ -923,7 +923,7 @@ a {
 }
 
 .chapter-section .prose p:first-child {
-  font-size: 1rem;
+  font-size: 0.85rem;
   line-height: 1.6;
   color: rgba(244, 236, 220, 0.72);
 }
@@ -938,12 +938,12 @@ a {
 
 .inline-quote blockquote {
   margin: 0 0 0.5rem;
-  font-size: 1.0625rem;
+  font-size: 0.9031rem;
   line-height: 1.45;
 }
 
 .inline-quote figcaption {
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   color: var(--ink-dim);
 }
 
@@ -970,7 +970,7 @@ a {
 
 .more-num,
 .more-meta {
-  font-size: 0.8125rem;
+  font-size: 0.6906rem;
   color: var(--ink-dim);
   transition: color var(--dur-micro) var(--ease-out);
 }
@@ -981,7 +981,7 @@ a {
 }
 
 .more-title {
-  font-size: clamp(1.125rem, 2.6vw, 1.875rem);
+  font-size: clamp(0.9562rem, 2.21vw, 1.5938rem);
   display: inline-block;
   transition: transform var(--dur-move) var(--ease-out);
 }
@@ -1002,7 +1002,7 @@ a {
 
 .case-foot {
   padding: clamp(3rem, 9vh, 6rem) var(--edge);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   color: var(--ink-dim);
   display: flex;
@@ -1253,7 +1253,7 @@ a {
 
 .proto-caption {
   max-width: 24rem;
-  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-size: clamp(0.9562rem, 1.53vw, 1.275rem);
   line-height: 1.35;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -1291,7 +1291,7 @@ a {
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: 0.7438rem;
   letter-spacing: 0.02em;
   text-decoration: none;
   transition:

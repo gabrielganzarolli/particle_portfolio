@@ -14,7 +14,8 @@ import { createFluid } from './fluid.js';
 import { createPost } from './post.js';
 import { createDust } from './dust.js';
 import { FIELD_DEFAULTS } from './ParticleField.js';
-import { readSavedPreset, applyPreset } from './tuning.js';
+import { readSavedPreset, applyPreset, snapshot } from './tuning.js';
+import shippedPreset from './preset.json';
 import { clickAction } from './game/clickRules.js';
 import { exitLabel } from './game/text.js';
 
@@ -715,6 +716,10 @@ async function boot() {
     dust,
     level: () => level,
   };
+  // src/preset.json holds the values approved in #ajuste; the saved one on
+  // this browser only matters while tuning.
+  applyPreset(shippedPreset, tuningCtx);
+  tuningCtx.baseline = snapshot(tuningCtx);
   applyPreset(readSavedPreset(), tuningCtx);
   if (/ajuste/.test(location.hash)) {
     import('./tuning.js').then(({ attachTuning }) => attachTuning(tuningCtx)).catch(console.warn);

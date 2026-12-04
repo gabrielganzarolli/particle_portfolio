@@ -50,13 +50,29 @@ def frame_at(path, t, box):
         return Image.open(png).convert('RGB').crop(box)
 
 
-def erase(png, rects):
-    """Paints out the mouse cursor: each rect (left, top, right, bottom, in the
-    frame's px) is filled row by row from the pixels just outside it, which on
-    the smooth gradients behind a cursor is invisible."""
+def erase(png, rects, src=None):
+    """Paints out the mouse cursor. Each entry is a rect (left, top, right,
+    bottom, in the frame's px), filled row by row from the pixels just outside
+    it (invisible on a smooth gradient); or a dict with the `rect` and either
+    `from_time` (copied from the same place in the recording at that second,
+    where the page is static and the cursor not there yet) or `from_dy` (copied
+    from that many rows away in the same frame, where the page is the same)."""
     import numpy as np
     a = np.asarray(Image.open(png).convert('RGB')).astype(float)
-    for x0, y0, x1, y1 in rects:
+    for r in rects:
+        if isinstance(r, dict):
+            x0, y0, x1, y1 = r['rect']
+            if 'from_time' in r:
+                with tempfile.TemporaryDirectory() as tmp:
+                    other = Path(tmp) / 'o.png'
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{r['from_time']:.2f}", '-i', str(src), '-frames:v', '1', str(other)], check=True)
+                    o = np.asarray(Image.open(other).convert('RGB')).astype(float)
+                a[y0:y1 + 1, x0:x1 + 1] = o[y0:y1 + 1, x0:x1 + 1]
+            else:
+                dy = r['from_dy']
+                a[y0:y1 + 1, x0:x1 + 1] = a[y0 + dy:y1 + 1 + dy, x0:x1 + 1].copy()
+            continue
+        x0, y0, x1, y1 = r
         xl, xr = x0 - 1, x1 + 3
         for y in range(y0, y1 + 1):
             t = (np.arange(x0, x1 + 1) - xl) / (xr - xl)
@@ -154,6 +170,10 @@ def screen_graph(i, sc, inner):
         e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
                        f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
         chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
+    if sc.get('bar') is not None:
+        # The recording's own clock and icons, painted out frame by frame: at
+        # the screen's own height, the band cut away above it or not.
+        chain += ',' + art.statusbar.erase_filter(iw, round(iw * min(sc['bar'], art.STATUS_BAR_AT)))
     # Where to sample the page colour: at the top, below the corner's curve
     # and left of the clock; at the bottom, the last rows, just inside the
     # curve and clear of any button (the page can change a few rows up).
@@ -177,7 +197,89 @@ def screen_graph(i, sc, inner):
     return f
 
 
+def light_segments(f, d, sc, still):
+    """When the screen is light where the status bar is, as (from, to) seconds
+    (the clock and icons are dark then, white otherwise; a recording can turn
+    from one to the other). The page's colour is sampled five times a second
+    beside the clock, or in the first rows of a screen with no status bar."""
+    x0, y0, x1, y1 = trim_box(sc)
+    w = x1 - x0
+    bar = sc.get('bar')
+    if bar is not None:
+        sx, sy = x0 + round(w * 0.335), y0 + round(w * min(bar, art.STATUS_BAR_AT))
+    else:
+        # No status bar of its own: the band above the screen takes the colour
+        # of its corner (see screen_graph).
+        sx, sy = x0 + 12, y0 + (sc.get('corner', 0) + 2 if sc.get('corner') else 4)
+    if still:
+        img = Image.open(f).convert('RGB')
+        return [(0, 1e6)] if img.getpixel((sx, sy))[:3] and sum(img.getpixel((sx, sy))) / 3 > 150 else []
+    out = subprocess.run(
+        ['ffmpeg', '-v', 'error', '-i', str(f), '-vf', f'fps=5,crop=4:4:{sx}:{sy},scale=1:1:flags=area,format=gray',
+         '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    # A moving average over 1.4 s, so a photo passing behind the bar does not
+    # flip the ink back and forth.
+    vals = list(out)
+    out = [sum(vals[max(0, i - 3):i + 4]) / len(vals[max(0, i - 3):i + 4]) for i in range(len(vals))]
+    segs, start = [], None
+    for i, v in enumerate(out):
+        if v > 150 and start is None:
+            start = i / 5
+        if v <= 150 and start is not None:
+            segs.append((start, i / 5))
+            start = None
+    if start is not None:
+        segs.append((start, d + 1))
+    return segs
+
+
+def glyph_layer(pos, outer, bz, light, path):
+    """One phone's clock and icons, in dark or white ink, on a transparent layer
+    the size of the canvas (scripts/statusbar.py)."""
+    layer = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
+    art.statusbar.draw(layer, (pos[0] + bz, pos[1] + bz), outer[0] - 2 * bz, light)
+    layer.save(path)
+
+
+def compose_frameless(name, spec, src, dst):
+    """A still of screens without the phone: each is its frame (cursors erased),
+    cut to `crop` (the part that has content, so no empty screen is left over),
+    scaled to the width a phone's screen has in the other figures, with rounded
+    corners and no edge, centred on the same lit background."""
+    iw = even(even(art.PHONE[0] * SCALE) - 2 * round(art.BEZEL * SCALE))
+    gap = round(spec.get('gap', 200) * SCALE)
+    # Rounder than the 20 px it was, but not the phones' silhouette (66 px here),
+    # which read as too round on a screen with no bezel: 40 px.
+    corner = round(spec.get('corner', 80) * SCALE)
+    tiles = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, sc in enumerate(spec['screens']):
+            f = src / sc['file']
+            png = Path(tmp) / f'f{i}.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{sc['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
+            if sc.get('erase'):
+                erase(png, sc['erase'])
+            x0, y0, x1, y1 = sc['crop']
+            img = Image.open(png).convert('RGB').crop((x0, y0, x1, y1))
+            img = img.resize((iw, round(img.height * iw / img.width)), Image.LANCZOS)
+            tiles.append(img)
+    total = sum(t.width for t in tiles) + gap * (len(tiles) - 1)
+    x = (CANVAS[0] - total) // 2
+    placed = []
+    for t in tiles:
+        placed.append((t, (x, (CANVAS[1] - t.height) // 2, t.width, t.height)))
+        x += t.width + gap
+    board = art.ambient(CANVAS, placed)
+    for t, (px, py, w, h) in placed:
+        mask = art.rounded_mask((w, h), corner)
+        board.paste(t, (px, py), mask)
+    board.save(dst / f'{name}.jpg', quality=93, optimize=True, subsampling=0)
+    print(name, CANVAS, 'still, no frames')
+
+
 def compose(name, spec, src, dst):
+    if spec.get('frameless'):
+        return compose_frameless(name, spec, src, dst)
     n = len(spec['screens'])
     width = even(art.PHONE[0] * SCALE)
     gap = round(spec.get('gap', art.GAP) * SCALE)
@@ -212,7 +314,7 @@ def compose(name, spec, src, dst):
                 png = tmp / f'frame{i}.png'
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['at']:.2f}", '-i', str(f), '-frames:v', '1', str(png)], check=True)
                 if s.get('erase'):
-                    erase(png, s['erase'])
+                    erase(png, s['erase'], f)
                 frames.append(png)
             files = frames
         # The background, from a frame of each recording at its middle.
@@ -224,7 +326,18 @@ def compose(name, spec, src, dst):
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
         art.ambient(CANVAS, placed).save(tmp / 'bg.png')
+        segs = [light_segments(f, d, s, still) for f, d, s in zip(files, durations, spec['screens'])]
+        print(name, 'light on screen at:', segs)
         frames_png(positions, outer, bz, tmp / 'frames.png')
+        glyphs = []  # (png, enable expression) for each phone and ink
+        for i, (pos, sg, d) in enumerate(zip(positions, segs, durations)):
+            for light in (True, False):
+                png = tmp / f'g{i}{"L" if light else "D"}.png'
+                glyph_layer(pos, outer, bz, light, png)
+                runs = sg if light else [(a, b) for a, b in zip([0] + [e for _, e in sg], [st for st, _ in sg] + [1e6]) if b > a]
+                if runs:
+                    t = f'mod(t,{d:.3f})' if not still and d < length - 0.05 else 't'
+                    glyphs.append((png, '+'.join(f'between({t},{a:.2f},{b:.2f})' for a, b in runs)))
         # The screen's own rounded corners: a square screen would poke out past
         # the phone's outer curve at each corner.
         k = outer[0] / art.PHONE[0]
@@ -238,6 +351,8 @@ def compose(name, spec, src, dst):
             else:
                 cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
         cmd += ['-loop', '1', '-i', str(tmp / 'frames.png'), '-loop', '1', '-i', str(tmp / 'mask.png')]
+        for png, _ in glyphs:
+            cmd += ['-loop', '1', '-i', str(png)]
 
         mask_in = n + 2
         graph = [f'[{mask_in}:v]format=gray,split={n}' + ''.join(f'[m{i}]' for i in range(n)) if n > 1 else f'[{mask_in}:v]format=gray[m0]']
@@ -247,7 +362,12 @@ def compose(name, spec, src, dst):
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
             last = f'o{i}'
-        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format={"rgb24" if still else "yuv420p"}[out]')
+        graph.append(f'[{last}][{n + 1}:v]overlay=0:0[fr]')
+        last = 'fr'
+        for j, (_, expr) in enumerate(glyphs):
+            graph.append(f"[{last}][{n + 3 + j}:v]overlay=0:0:enable='{expr}'[gl{j}]")
+            last = f'gl{j}'
+        graph.append(f'[{last}]format={"rgb24" if still else "yuv420p"}[out]')
 
         if still:
             png = tmp / 'still.png'
@@ -298,13 +418,32 @@ LAYOUTS = {
         # the "Minhas Vantagens" chevron in every frame) is erased in two bands,
         # top to bottom, that leave the chevron itself alone: the fingertip
         # beside it, then the rest of the hand.
+        # Without the phone: the screens alone, each cut to its content so no
+        # empty black is left under the savings panel.
         '01-benefits-and-savings': {
+            'frameless': True,
+            'screens': [
+                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 40, 669, 1343)},
+                {
+                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 0, 724, 1040),
+                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
+            ],
+        },
+        # The opening image: both directions at the moment the carousel on A
+        # passes from "Sala VIP" to "Grátis" (5.65 s), B resting on its cards;
+        # their mouse cursors painted out: A's hand is copied from where the page
+        # is the same at 2 s, B's arrow from the plain page above it.
+        '00-walkthroughs': {
             'still': True,
             'screens': [
-                {'file': '02-benefits-carousel.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 4.0},
                 {
-                    'file': '01-savings-calculator.mp4', 'box': (4, 0, 724, 1394), 'at': 1.5,
-                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                    'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW, 'at': 5.65,
+                    'erase': [{'rect': (506, 1484, 546, 1526), 'from_time': 2.0}],
+                },
+                {
+                    'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'at': 5.5,
+                    'erase': [{'rect': (648, 1186, 674, 1230), 'from_dy': -70}],
                 },
             ],
         },

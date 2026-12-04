@@ -22,7 +22,7 @@ export function readSavedPreset() {
 }
 
 /** Snapshot of everything the panel can change, in one flat object per group. */
-function snapshot({ tune, fieldDefaults, field, post, dust }) {
+export function snapshot({ tune, fieldDefaults, field, post, dust }) {
   const vu = field.velVar.material.uniforms;
   const pu = field.material.uniforms;
   return {
@@ -36,6 +36,12 @@ function snapshot({ tune, fieldDefaults, field, post, dust }) {
       fluidForce: vu.uFluidForce.value,
       dof: pu.uDof.value,
       size: pu.uSize.value,
+      sizeVar: pu.uSizeVar.value,
+      minSize: pu.uMinSize.value,
+      colorScale: pu.uColorScale.value,
+      colorSpread: pu.uColorSpread.value,
+      noiseScale: vu.uNoiseScale.value,
+      flow: vu.uFlow.value,
     },
     post: {
       bloom: post.bloom.strength,
@@ -64,6 +70,12 @@ export function applyPreset(preset, { tune, fieldDefaults, field, post, dust }) 
   if (f.fluidForce !== undefined) vu.uFluidForce.value = f.fluidForce;
   if (f.dof !== undefined) pu.uDof.value = f.dof;
   if (f.size !== undefined) pu.uSize.value = f.size;
+  if (f.sizeVar !== undefined) pu.uSizeVar.value = f.sizeVar;
+  if (f.minSize !== undefined) pu.uMinSize.value = f.minSize;
+  if (f.colorScale !== undefined) pu.uColorScale.value = f.colorScale;
+  if (f.colorSpread !== undefined) pu.uColorSpread.value = f.colorSpread;
+  if (f.noiseScale !== undefined) vu.uNoiseScale.value = f.noiseScale;
+  if (f.flow !== undefined) vu.uFlow.value = f.flow;
   const p = preset.post ?? {};
   if (p.bloom !== undefined) post.bloom.strength = p.bloom;
   if (p.bloomRadius !== undefined) post.bloom.radius = p.bloomRadius;
@@ -80,7 +92,7 @@ export async function attachTuning(ctx) {
   const pane = new Pane({ title: 'Ajuste' });
   pane.element.parentElement.style.zIndex = '50';
   // Taller than a laptop screen once folders open: it scrolls on its own.
-  Object.assign(pane.element.parentElement.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' });
+  Object.assign(pane.element.parentElement.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto', width: '340px' });
 
   const sync = () => applyPreset(state, ctx);
 
@@ -98,11 +110,34 @@ export async function attachTuning(ctx) {
 
   const field = pane.addFolder({ title: 'Partículas' });
   field.addBinding(state.field, 'opacity', { label: 'brilho', min: 0.1, max: 1 });
-  field.addBinding(state.field, 'size', { label: 'tamanho', min: 0.002, max: 0.03 });
+  // Size, by the numbers. `px` is the particle's diameter in device pixels at
+  // the phrase's own distance (type a value, or drag), the same quantity as the
+  // slider beneath it, which is in world units and what presets store.
+  const pu = ctx.field.material.uniforms;
+  const toPx = (w) => (w * pu.uPixelScale.value) / pu.uFocus.value;
+  const fromPx = (px) => (px * pu.uFocus.value) / pu.uPixelScale.value;
+  const sizing = { px: toPx(state.field.size) };
+  const pxRow = field.addBinding(sizing, 'px', { label: 'tamanho (px)', step: 0.05, min: 0.2 });
+  const worldRow = field.addBinding(state.field, 'size', { label: 'tamanho (mundo)', min: 0.002, max: 0.03 });
+  pxRow.on('change', (ev) => {
+    state.field.size = fromPx(sizing.px);
+    sync();
+    worldRow.refresh();
+  });
+  worldRow.on('change', () => {
+    sizing.px = toPx(state.field.size);
+    pxRow.refresh();
+  });
+  field.addBinding(state.field, 'sizeVar', { label: 'variação de tamanho', min: 0, max: 1, step: 0.01 });
+  field.addBinding(state.field, 'minSize', { label: 'tamanho mínimo (px)', min: 0.5, max: 4, step: 0.1 });
   field.addBinding(state.field, 'spring', { label: 'mola', min: 2, max: 30 });
   field.addBinding(state.field, 'damping', { label: 'amortecimento', min: 0.8, max: 0.99 });
   field.addBinding(state.field, 'turbulence', { label: 'turbulência', min: 0, max: 1 });
   field.addBinding(state.field, 'dof', { label: 'desfoque de profundidade', min: 0, max: 1.2 });
+  field.addBinding(state.field, 'noiseScale', { label: 'tamanho dos redemoinhos', min: 0.05, max: 1 });
+  field.addBinding(state.field, 'flow', { label: 'correnteza', min: 0, max: 0.3 });
+  field.addBinding(state.field, 'colorScale', { label: 'tamanho das manchas de cor', min: 0.2, max: 3 });
+  field.addBinding(state.field, 'colorSpread', { label: 'variação de cor', min: 0, max: 3 });
 
   const mouse = pane.addFolder({ title: 'Mouse e fluido' });
   mouse.addBinding(state.field, 'fluidForce', { label: 'força do fluido', min: 0, max: 30 });
@@ -122,7 +157,83 @@ export async function attachTuning(ctx) {
   post.addBinding(state.post, 'vignette', { label: 'vinheta', min: 0, max: 1 });
   post.addBinding(state.dust, 'shift', { label: 'poeira no fluido', min: 0, max: 0.2 });
 
-  pane.on('change', sync);
+  // Approval. `baseline` is what the page ships with right now; the form
+  // lists what differs from it, lets the visitor flip back to it to compare, and
+  // "Aprovar" produces only the changed values, ready to become the new defaults.
+  const baseline = structuredClone(ctx.baseline ?? snapshot(ctx));
+  const flat = (o) => Object.entries(o).flatMap(([g, v]) => Object.entries(v).map(([k, n]) => [`${g}.${k}`, n]));
+  const diff = () => flat(state).filter(([k, n]) => {
+    const [g, key] = k.split('.');
+    return Math.abs(n - baseline[g][key]) > 1e-9;
+  });
+  const review = pane.addFolder({ title: 'Aprovação', expanded: true });
+  const status = { mudou: '0 valores', estado: 'ajustado' };
+  const changed = review.addBinding(status, 'mudou', { readonly: true, label: 'diferente do atual' });
+  const lista = review.addBinding(status, 'estado', { readonly: true, label: 'mostrando' });
+  const refresh = () => {
+    const d = diff();
+    status.mudou = `${d.length} ${d.length === 1 ? 'valor' : 'valores'}`;
+    busy = true;
+    changed.refresh();
+    busy = false;
+  };
+  let busy = false;
+  let showing = 'ajustado';
+  let mine = null;
+  const show = (preset) => {
+    for (const [k, n] of flat(preset)) {
+      const [g, key] = k.split('.');
+      state[g][key] = n;
+    }
+    applyPreset(state, ctx);
+    busy = true;
+    pane.refresh();
+    busy = false;
+  };
+  review.addButton({ title: 'Comparar com o atual (alternar)' }).on('click', () => {
+    if (showing === 'ajustado') {
+      mine = structuredClone(state);
+      show(baseline);
+      showing = 'atual';
+    } else {
+      show(mine);
+      showing = 'ajustado';
+    }
+    status.estado = showing;
+    busy = true;
+    lista.refresh();
+    busy = false;
+    refresh();
+  });
+  const approve = review.addButton({ title: 'Aprovar para a próxima atualização' });
+  approve.on('click', async () => {
+    if (showing === 'atual') return;
+    const out = {};
+    for (const [k, n] of diff()) {
+      const [g, key] = k.split('.');
+      (out[g] ??= {})[key] = +n.toFixed(4);
+    }
+    const text = JSON.stringify(out, null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      approve.title = 'Aprovado: copiado, cole no chat';
+    } catch {
+      approve.title = 'Aprovado: copie do console';
+    }
+    console.log('Preset aprovado:\n' + text);
+    window.__approvedPreset = out;
+  });
+
+  // Refreshing a read-only row fires 'change' too, so ignore those and any
+  // re-entry.
+  pane.on('change', (ev) => {
+    if (busy || ev.target === changed || ev.target === lista) return;
+    busy = true;
+    sync();
+    refresh();
+    busy = false;
+  });
+
 
   pane.addButton({ title: 'Copiar preset' }).on('click', () => {
     navigator.clipboard?.writeText(JSON.stringify(state, null, 2));

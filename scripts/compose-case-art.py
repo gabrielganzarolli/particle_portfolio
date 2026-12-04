@@ -16,10 +16,15 @@ Measured off src/images/mercado-play-recommendations/:
 `<screens-dir>` holds the screens as exported from Figma (r02_1.png ...). Each
 figure's screens are in LAYOUTS below. Needs Pillow.
 """
+import importlib.util
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+_spec = importlib.util.spec_from_file_location('statusbar', Path(__file__).with_name('statusbar.py'))
+statusbar = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(statusbar)
 
 FIGURE = (3400, 2353)
 PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
@@ -168,7 +173,8 @@ def phone(screen, outer):
         (rim, rim),
         rounded_mask((ow - 2 * rim, oh - 2 * rim), round(R_RIM * k)),
     )
-    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(R_IN * k)))
+    shown = fit_screen(screen, inner) if screen.size != inner else screen
+    out.paste(statusbar.apply(shown), (bz, bz), rounded_mask(inner, round(R_IN * k)))
     il, it, iw_, ih_ = island_box(inner[0])
     out.paste((0, 0, 0, 255), (bz + il, bz + it), rounded_mask((iw_, ih_), ih_ // 2))
     return out
@@ -224,11 +230,15 @@ LAYOUTS = {
     'selecao-de-premios': {
         # The cover (01-main) stays the campaign's own banner, as it is.
         # The campaign home: the spin, the countdown, and the programme sheet.
-        # Three phones, so narrower than a pair, and tall enough that the
-        # programme sheet's "Ir para Minhas Vantagens" button is not cut.
+        # Three phones, so narrower than a pair. The height is where the left
+        # capture (the longest) ends cleanly after its card, so the shortest
+        # (the middle one, 1524 px at this width) does not leave a blank space
+        # under it; the programme sheet's "Ir para Minhas Vantagens" button is
+        # still whole. The middle capture is a scrolled crop with no status bar
+        # of its own, so it starts below the Dynamic Island.
         '02-campaign-home': {
-            'outer': (780, 1800), 'gap': 240,
-            'screens': [('r02_3.png', 0), ('r02_2.png', 0), ('r02_1.png', 0)],
+            'outer': (780, 1713), 'gap': 240,
+            'screens': [('r02_3.png', 0), ('r02_2.png', 0, {'bar': None}), ('r02_1.png', 0)],
         },
         # The spin, and the draws a customer is in.
         '03-spin-and-draws': {'screens': [('r03_1.png', 0), ('r03_2.png', 0)]},
