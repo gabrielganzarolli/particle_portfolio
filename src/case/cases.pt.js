@@ -365,7 +365,7 @@ export const CASES_PT = {
     notes: [
       {
         title: 'Reconhecimento',
-        body: 'A plataforma Minhas Vantagens foi vencedora do prêmio Itubers Transformam, no Itaú.',
+        body: 'A plataforma Minhas Vantagens ficou em primeiro lugar em impacto e design no prêmio Itubers Transformam, do Itaú.',
       },
     ],
 

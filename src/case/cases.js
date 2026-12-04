@@ -247,7 +247,7 @@ export const CASES = [
     notes: [
       {
         title: 'Recognition',
-        body: 'The Minhas Vantagens platform won the Itubers Transformam award at Itaú.',
+        body: 'The Minhas Vantagens platform won first place for impact and design at Itaú’s Itubers Transformam awards.',
       },
     ],
 
