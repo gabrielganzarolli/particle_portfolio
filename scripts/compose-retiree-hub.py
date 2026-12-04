@@ -75,9 +75,8 @@ def figure(old, shots, name):
 def hero(old):
     """The single large phone. The old capture has its own island, drawn over
     the screen, and its status bar sits under it (about 13% of the width from
-    the top); the island is painted out, and the clock and the icons are moved
-    up to where the status bar is on a phone, level with the island that
-    art.phone() draws."""
+    the top); the island and the status bar are painted out, and art.phone()
+    draws the island and the status bar of a phone."""
     shot = Image.open(old / '01-hero.jpg').convert('RGB')
     scr = shot.crop(HERO_SCREEN)
     w, h = scr.size
@@ -92,14 +91,11 @@ def hero(old):
             for x in range(x0, x1):
                 px[x, y] = c
 
-    clock, icons = (50, 140, 190, 186), (1020, 140, 1195, 186)
-    pieces = [(scr.crop(b), b) for b in (clock, icons)]
+    # Its clock and icons are painted out whole and redrawn by art.phone()
+    # (scripts/statusbar.py) where a phone has them.
     clear((455, 36, 807, 150))  # the island
-    clear(clock)
-    clear(icons)
-    shift = round(w * art.STATUS_BAR_AT) - (clock[1] + clock[3]) // 2
-    for piece, (x0, y0, _, _) in pieces:
-        scr.paste(piece, (x0, y0 + shift))
+    clear((30, 120, 230, 210))  # the clock
+    clear((990, 120, 1218, 210))  # the icons
 
     inner = (HERO_OUTER[0] - 2 * round(art.BEZEL * HERO_OUTER[0] / art.PHONE[0]), HERO_OUTER[1] - 2 * round(art.BEZEL * HERO_OUTER[0] / art.PHONE[0]))
     screen = art.fit_screen(scr, inner, 0, art.STATUS_BAR_AT)

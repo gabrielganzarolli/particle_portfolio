@@ -170,6 +170,10 @@ def screen_graph(i, sc, inner):
         e = lambda c: (f"if({out},{c}(X,{r + 2}),if({out_bl},{c}({r},{low}),if({out_br},{c}({far_x},{low}),"
                        f"if(lt(Y,3),{c}(X,3),if(gt(Y,{sh - 4}),{c}(X,{sh - 4}),{c}(X,Y))))))")
         chain += f",geq=g='{e('g')}':b='{e('b')}':r='{e('r')}'"
+    if sc.get('bar') is not None:
+        # The recording's own clock and icons, painted out frame by frame: at
+        # the screen's own height, the band cut away above it or not.
+        chain += ',' + art.statusbar.erase_filter(iw, round(iw * min(sc['bar'], art.STATUS_BAR_AT)))
     # Where to sample the page colour: at the top, below the corner's curve
     # and left of the clock; at the bottom, the last rows, just inside the
     # curve and clear of any button (the page can change a few rows up).
@@ -191,6 +195,50 @@ def screen_graph(i, sc, inner):
     stack = ''.join(parts)
     f.append(f'{stack}vstack=inputs={len(parts)},setsar=1,format=rgba[r{i}]' if len(parts) > 1 else f'{stack}setsar=1,format=rgba[r{i}]')
     return f
+
+
+def light_segments(f, d, sc, still):
+    """When the screen is light where the status bar is, as (from, to) seconds
+    (the clock and icons are dark then, white otherwise; a recording can turn
+    from one to the other). The page's colour is sampled five times a second
+    beside the clock, or in the first rows of a screen with no status bar."""
+    x0, y0, x1, y1 = trim_box(sc)
+    w = x1 - x0
+    bar = sc.get('bar')
+    if bar is not None:
+        sx, sy = x0 + round(w * 0.335), y0 + round(w * min(bar, art.STATUS_BAR_AT))
+    else:
+        # No status bar of its own: the band above the screen takes the colour
+        # of its corner (see screen_graph).
+        sx, sy = x0 + 12, y0 + (sc.get('corner', 0) + 2 if sc.get('corner') else 4)
+    if still:
+        img = Image.open(f).convert('RGB')
+        return [(0, 1e6)] if img.getpixel((sx, sy))[:3] and sum(img.getpixel((sx, sy))) / 3 > 150 else []
+    out = subprocess.run(
+        ['ffmpeg', '-v', 'error', '-i', str(f), '-vf', f'fps=5,crop=4:4:{sx}:{sy},scale=1:1:flags=area,format=gray',
+         '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    # A moving average over 1.4 s, so a photo passing behind the bar does not
+    # flip the ink back and forth.
+    vals = list(out)
+    out = [sum(vals[max(0, i - 3):i + 4]) / len(vals[max(0, i - 3):i + 4]) for i in range(len(vals))]
+    segs, start = [], None
+    for i, v in enumerate(out):
+        if v > 150 and start is None:
+            start = i / 5
+        if v <= 150 and start is not None:
+            segs.append((start, i / 5))
+            start = None
+    if start is not None:
+        segs.append((start, d + 1))
+    return segs
+
+
+def glyph_layer(pos, outer, bz, light, path):
+    """One phone's clock and icons, in dark or white ink, on a transparent layer
+    the size of the canvas (scripts/statusbar.py)."""
+    layer = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
+    art.statusbar.draw(layer, (pos[0] + bz, pos[1] + bz), outer[0] - 2 * bz, light)
+    layer.save(path)
 
 
 def compose_frameless(name, spec, src, dst):
@@ -278,7 +326,18 @@ def compose(name, spec, src, dst):
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
         art.ambient(CANVAS, placed).save(tmp / 'bg.png')
+        segs = [light_segments(f, d, s, still) for f, d, s in zip(files, durations, spec['screens'])]
+        print(name, 'light on screen at:', segs)
         frames_png(positions, outer, bz, tmp / 'frames.png')
+        glyphs = []  # (png, enable expression) for each phone and ink
+        for i, (pos, sg, d) in enumerate(zip(positions, segs, durations)):
+            for light in (True, False):
+                png = tmp / f'g{i}{"L" if light else "D"}.png'
+                glyph_layer(pos, outer, bz, light, png)
+                runs = sg if light else [(a, b) for a, b in zip([0] + [e for _, e in sg], [st for st, _ in sg] + [1e6]) if b > a]
+                if runs:
+                    t = f'mod(t,{d:.3f})' if not still and d < length - 0.05 else 't'
+                    glyphs.append((png, '+'.join(f'between({t},{a:.2f},{b:.2f})' for a, b in runs)))
         # The screen's own rounded corners: a square screen would poke out past
         # the phone's outer curve at each corner.
         k = outer[0] / art.PHONE[0]
@@ -292,6 +351,8 @@ def compose(name, spec, src, dst):
             else:
                 cmd += (['-stream_loop', '-1'] if d < length - 0.05 else []) + ['-i', str(f)]
         cmd += ['-loop', '1', '-i', str(tmp / 'frames.png'), '-loop', '1', '-i', str(tmp / 'mask.png')]
+        for png, _ in glyphs:
+            cmd += ['-loop', '1', '-i', str(png)]
 
         mask_in = n + 2
         graph = [f'[{mask_in}:v]format=gray,split={n}' + ''.join(f'[m{i}]' for i in range(n)) if n > 1 else f'[{mask_in}:v]format=gray[m0]']
@@ -301,7 +362,12 @@ def compose(name, spec, src, dst):
             graph.append(f'[r{i}][m{i}]alphamerge[s{i}]')
             graph.append(f'[{last}][s{i}]overlay={x + bz}:{y + bz}:shortest=0[o{i}]')
             last = f'o{i}'
-        graph.append(f'[{last}][{n + 1}:v]overlay=0:0,format={"rgb24" if still else "yuv420p"}[out]')
+        graph.append(f'[{last}][{n + 1}:v]overlay=0:0[fr]')
+        last = 'fr'
+        for j, (_, expr) in enumerate(glyphs):
+            graph.append(f"[{last}][{n + 3 + j}:v]overlay=0:0:enable='{expr}'[gl{j}]")
+            last = f'gl{j}'
+        graph.append(f'[{last}]format={"rgb24" if still else "yuv420p"}[out]')
 
         if still:
             png = tmp / 'still.png'

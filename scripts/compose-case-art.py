@@ -16,10 +16,15 @@ Measured off src/images/mercado-play-recommendations/:
 `<screens-dir>` holds the screens as exported from Figma (r02_1.png ...). Each
 figure's screens are in LAYOUTS below. Needs Pillow.
 """
+import importlib.util
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+_spec = importlib.util.spec_from_file_location('statusbar', Path(__file__).with_name('statusbar.py'))
+statusbar = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(statusbar)
 
 FIGURE = (3400, 2353)
 PHONE = (862, 1826)  # outer size of a phone in a two-phone figure
@@ -168,7 +173,8 @@ def phone(screen, outer):
         (rim, rim),
         rounded_mask((ow - 2 * rim, oh - 2 * rim), round(R_RIM * k)),
     )
-    out.paste(fit_screen(screen, inner) if screen.size != inner else screen, (bz, bz), rounded_mask(inner, round(R_IN * k)))
+    shown = fit_screen(screen, inner) if screen.size != inner else screen
+    out.paste(statusbar.apply(shown), (bz, bz), rounded_mask(inner, round(R_IN * k)))
     il, it, iw_, ih_ = island_box(inner[0])
     out.paste((0, 0, 0, 255), (bz + il, bz + it), rounded_mask((iw_, ih_), ih_ // 2))
     return out
