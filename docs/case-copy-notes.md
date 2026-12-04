@@ -25,7 +25,6 @@ was later removed outright.)
 | case | avg sentence | longest para | paras over 70w |
 |---|---|---|---|
 | selecao-de-premios | 30w → **17w** | 125w → **58w** | 3 → **0 of 10** |
-| atm-accessibility | 29w → **20w** | 96w → **70w** | 2 → **0 of 10** |
 | retiree-hub *(untouched)* | 22w | 68w | 0 of 5 |
 | minhas-vantagens-console *(untouched)* | 22w | 60w | 0 of 4 |
 
