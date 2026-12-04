@@ -70,11 +70,15 @@ def main():
 
     page = Image.open(src).convert('RGB')
     # The button's bar stays where it is while the page scrolls: it is cut from
-    # the divider line (row 3240 of the 4x export) to just under the button, and
-    # painted white below that, over the export's grey shading and shadow.
-    DIVIDER, FOOT_END, BUTTON_END = 3240, 3482, 3462
-    footer = page.crop((0, DIVIDER, page.width, FOOT_END))
-    footer.paste((255, 255, 255), (0, BUTTON_END - DIVIDER, footer.width, footer.height))
+    # the divider line (row 3240 of the 4x export) to just under the button; the
+    # export's own grey shading and shadow below it are left out.
+    # White is added under the button, as much as there is between the divider and
+    # the button plus the room the phone's rounded corners take, so the button is
+    # not squeezed against the bottom edge.
+    DIVIDER, BUTTON_END, AIR = 3240, 3462, 150
+    footer = Image.new('RGB', (page.width, BUTTON_END - DIVIDER + AIR), (255, 255, 255))
+    footer.paste(page.crop((0, DIVIDER, page.width, BUTTON_END)), (0, 0))
+    footer.paste((255, 255, 255), (0, 3456 - DIVIDER, footer.width, footer.height))  # under the button's border
     page = page.crop((0, 0, page.width, DIVIDER))
     scale = inner[0] / page.width
     page = page.resize((inner[0], round(page.height * scale)), Image.LANCZOS)
