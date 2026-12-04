@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
 The Retiree Hub step-by-step page scrolling up and down for ever inside a phone,
-in the style of the other composed clips (compose-case-video.py): the Mercado
-Play phone, its status bar held in place while the page moves under it, on a
-background made of the page itself, blurred and darkened. 1700 x 1176, a loop
-that ends where it starts, plus a poster.
+next to a second phone that stays still (the multi-select picker, the screen
+that comes after finding the number), in the style of the other composed clips
+(compose-case-video.py): the Mercado Play phones, the status bar held in place
+while the page moves under it, on a background made of the screens themselves,
+blurred and darkened. 1700 x 1176, a loop that ends where it starts, plus a
+poster.
 
-  python3 scripts/compose-retiree-scroll.py <page.png> <out-dir>
+  python3 scripts/compose-retiree-scroll.py <page.png> <old-figures-dir> <out-dir>
+
+`<old-figures-dir>` is the one scripts/compose-retiree-hub.py takes (the picker
+is cut from its 03-multi-select.jpg).
 
 `<page.png>` is the whole page, exported from Figma at 4x (1032 x 3544): the
 three steps and the button, not just the first screen. The bar with the button
@@ -39,7 +44,10 @@ CANVAS = vid.CANVAS  # 1700 x 1176
 FPS = 30
 PAUSE, SWEEP = 1.4, 4.6  # seconds held at each end, seconds per pass: 12 s loop
 LOOP = 2 * (PAUSE + SWEEP)
-OUTER = (502, 1100)  # the phone: as tall as the canvas allows, with air above and below
+OUTER = (431, 945)  # a phone of the two-phone figures (862 x 1890 at twice this canvas)
+GAP = 183  # and the gap between them (367 at twice this canvas)
+PICKER = (629, 194, 1505, 2141)  # the multi-select screen in the old 03-multi-select.jpg
+INSET = 3
 
 
 def ease(u):
@@ -61,12 +69,12 @@ def progress(t):
 
 
 def main():
-    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    src, old, dst = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     dst.mkdir(parents=True, exist_ok=True)
     k = OUTER[0] / art.PHONE[0]
     bz = round(art.BEZEL * k)
     inner = (OUTER[0] - 2 * bz, OUTER[1] - 2 * bz)
-    x, y = (CANVAS[0] - OUTER[0]) // 2, (CANVAS[1] - OUTER[1]) // 2
+    (x, y), (x2, _) = vid.layout(2, OUTER, GAP)
 
     page = Image.open(src).convert('RGB')
     # The button's bar stays where it is while the page scrolls: it is cut from
@@ -92,12 +100,21 @@ def main():
     top = Image.new('RGB', inner, (255, 255, 255))
     top.paste(page.crop((0, 0, inner[0], window)), (0, 0))
     top.paste(footer, (0, window))
-    # Made at twice the canvas, as the stills are (art.ambient is tuned for 3400 px).
-    big = (OUTER[0] * 2, OUTER[1] * 2)
+    # The still phone: its screen cut from the old figure and fitted like the
+    # stills' screens, drawn complete with its bezel, island and status bar.
+    picker = Image.open(old / '03-multi-select.jpg').convert('RGB')
+    picker = picker.crop((PICKER[0] + INSET, PICKER[1] + INSET, PICKER[2] - INSET, PICKER[3] - INSET))
+    still_screen = art.fit_screen(picker, inner, 0, art.FIGMA_BAR)
+    still = art.phone(still_screen, OUTER)
+
+    # The background, made at twice the canvas as the stills' is (art.ambient is
+    # tuned for 3400 px).
     board = art.ambient((CANVAS[0] * 2, CANVAS[1] * 2), [
-        (top, ((CANVAS[0] * 2 - big[0]) // 2, (CANVAS[1] * 2 - big[1]) // 2, big[0], big[1])),
+        (top, (x * 2, y * 2, OUTER[0] * 2, OUTER[1] * 2)),
+        (still_screen, (x2 * 2, y * 2, OUTER[0] * 2, OUTER[1] * 2)),
     ])
     board = board.resize(CANVAS, Image.LANCZOS)
+    board.paste(still, (x2, y), still)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

@@ -223,20 +223,16 @@ export const CASES_PT = {
     media: {
       '01-hero.png': { alt: 'O hub de benefícios do INSS dentro do app do Itaú' },
       '06-why-bother.png': {
-        alt: 'Os benefícios de vincular um benefício à conta Itaú',
-        caption: 'Por que vincular um benefício.',
+        alt: 'Por que vincular um benefício à conta Itaú, e o campo que pede o número do benefício',
+        caption: 'Por que vincular um benefício, e onde vai o número.',
       },
       'step-by-step-scroll.mp4': {
-        alt: 'A página do passo a passo rolando do título até o botão que abre o app Meu INSS, pelos três passos para achar o número do benefício',
-        caption: 'O passo a passo para achar o número, do primeiro passo até o botão.',
-      },
-      '03-multi-select.png': {
-        alt: 'Seletor de múltiplos benefícios e a tela de detalhe de um benefício',
-        caption: 'Escolhendo vários benefícios, e o detalhe de um deles.',
+        alt: 'A página do passo a passo rolando pelos três passos para achar o número do benefício, ao lado da tela seguinte, em que o aposentado escolhe quais benefícios receber',
+        caption: 'Achando o número, e o seletor que vem depois.',
       },
       '07-status-timeline.png': {
-        alt: 'A linha do tempo do status da solicitação',
-        caption: 'A linha do tempo do status.',
+        alt: 'A tela de detalhe de um benefício e o status do pedido de vinculação',
+        caption: 'O detalhe de um benefício, e em que pé está o pedido.',
       },
     },
   },

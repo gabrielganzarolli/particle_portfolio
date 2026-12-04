@@ -49,18 +49,16 @@ HERO_SCREEN = (1082, 389, 2300, 2789)
 
 
 # The figures, each as the screens it shows, (old figure, 0 = left / 1 = right):
-# regrouped so every figure shows what its chapter is about.
-#   02  the field that asks for the benefit number + the step-by-step for finding
-#       it (chapter 1, "A number nobody has memorised")
-#   03  the multi-select picker + a benefit's details, with the last payment and
-#       the beneficiary (chapter 2, "Nobody has exactly one benefit")
-#   06  why link a benefit (before the chapters, after the overview)
-#   07  the status timeline (chapter 3, "Saying 'wait' without losing anyone")
+# always two phones, in the order a person goes through the flow.
+#   06  why link a benefit + the field that asks for its number (the start,
+#       after the overview)
+#   07  a benefit's detail + the status of its request (the end: it is the same
+#       benefit, 012.xxxx.x78-9, on both)
+# The middle of the flow, the step-by-step for finding the number and the picker
+# that follows it, is a clip: scripts/compose-retiree-scroll.py.
 FIGURES = {
-    '02-step-by-step': [('06-why-bother', 1), ('02-step-by-step', 1)],
-    '03-multi-select': [('03-multi-select', 0), ('02-step-by-step', 0)],
-    '06-why-bother': [('06-why-bother', 0)],
-    '07-status-timeline': [('03-multi-select', 1)],
+    '06-why-bother': [('06-why-bother', 0), ('06-why-bother', 1)],
+    '07-status-timeline': [('02-step-by-step', 0), ('03-multi-select', 1)],
 }
 
 
