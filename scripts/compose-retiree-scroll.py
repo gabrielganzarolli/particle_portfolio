@@ -72,10 +72,9 @@ def main():
     # The button's bar stays where it is while the page scrolls: it is cut from
     # the divider line (row 3240 of the 4x export) to just under the button; the
     # export's own grey shading and shadow below it are left out.
-    # White is added under the button, as much as there is between the divider and
-    # the button plus the room the phone's rounded corners take, so the button is
-    # not squeezed against the bottom edge.
-    DIVIDER, BUTTON_END, AIR = 3240, 3462, 150
+    # White is added under the button: the gap the "Vincular meu benefício" button
+    # has to the bottom of the screen on 06-why-bother, 7.4% of the screen's width.
+    DIVIDER, BUTTON_END, AIR = 3240, 3462, 65
     footer = Image.new('RGB', (page.width, BUTTON_END - DIVIDER + AIR), (255, 255, 255))
     footer.paste(page.crop((0, DIVIDER, page.width, BUTTON_END)), (0, 0))
     footer.paste((255, 255, 255), (0, 3456 - DIVIDER, footer.width, footer.height))  # under the button's border
