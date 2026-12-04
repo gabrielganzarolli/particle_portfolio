@@ -81,10 +81,10 @@ export const CASES = [
     ],
 
     whatWeDid: [
-       'Game mechanic design with product, engineering and the sweepstake partner',
-       'Interaction and content design for the spin, missions and prizes',
-       'Coordination with legal, marketing and engineering',
-     ],
+      'Game mechanic design with product, engineering and the sweepstake partner',
+      'Interaction and content design for the spin, missions and prizes',
+      'Coordination with legal, marketing and engineering',
+    ],
 
     // MM = millions, matching the convention used in the source brief.
     outcomes: [
@@ -101,15 +101,15 @@ export const CASES = [
     ],
 
     overview: [
-       'For the 2026 World Cup, Itaú ran a campaign inside Minhas Vantagens with Ronaldo as its face. Weekly missions earned lucky numbers and spins, which entered customers into instant prizes and draws, up to a million reais in gold bars.',
-       'A spinning wheel with a gold jackpot looks like gambling. This had to look like a bank rewarding its own customers, so nothing was ever staked, every client got a lucky number just for being a client, and the look stayed close to the bank’s own voice.',
-     ],
+      'For the 2026 World Cup, Itaú ran a campaign inside Minhas Vantagens with Ronaldo as its face. Weekly missions earned lucky numbers and spins, which entered customers into instant prizes and draws, up to a million reais in gold bars.',
+      'A spinning wheel with a gold jackpot looks like gambling. This had to look like a bank rewarding its own customers, so nothing was ever staked, every client got a lucky number just for being a client, and the look stayed close to the bank’s own voice.',
+    ],
 
     whatMadeItWork: [
-       'Reused the LE3 solution built for partner campaigns',
-       'Near-real-time mission data over Kafka',
-       'A resilience programme ahead of launch',
-     ],
+      'Reused the LE3 solution built for partner campaigns',
+      'Near-real-time mission data over Kafka',
+      'A resilience programme ahead of launch',
+    ],
 
     takeaways: [
       {
@@ -166,25 +166,25 @@ export const CASES = [
     discipline: 'Product design',
     role: 'Senior product designer',
 
-    // A looping walkthrough rather than stills. The three frames this replaced
-    // were all pulled from this same recording.
-    gif: {
-      src: 'console.gif',
-      // Shown instead of the animation under prefers-reduced-motion.
-      still: '01-client-overview.png',
-      width: 999,
-      height: 737,
-      alt: 'A walkthrough of the console: the client overview, the step history, and the history filtered by event type and date',
-      caption:
-        'The console end to end: the client overview, then the step history filtered.',
-      placement: 'after-overview',
-    },
+    // A looping walkthrough in a laptop, composed by
+    // scripts/compose-console-laptop.py from the original recording.
+    videos: [
+      {
+        src: 'console-laptop.mp4',
+        poster: 'console-laptop.jpg',
+        w: 1700,
+        h: 1176,
+        alt: 'A walkthrough of the console on a laptop: the client overview, the step history, and the history filtered by event type and date',
+        caption: 'The console end to end: the client overview, then the step history filtered.',
+        placement: 'after-overview',
+      },
+    ],
 
     whatWeDid: [
-       'Discovery with branch managers',
-       'Information architecture and interaction design',
-       'Content design for the reasons behind a lost or gained step',
-     ],
+      'Discovery with branch managers',
+      'Information architecture and interaction design',
+      'Content design for the reasons behind a lost or gained step',
+    ],
 
     // Live at last: read off the internal results deck for the platform.
     //
@@ -202,8 +202,8 @@ export const CASES = [
     ],
 
     overview: [
-       'An internal console that shows a branch manager where a client stands in Minhas Vantagens. Before it, managers couldn’t see the programme and had to ask the client why a benefit was gone.',
-     ],
+      'An internal console that shows a branch manager where a client stands in Minhas Vantagens. Before it, managers couldn’t see the programme and had to ask the client why a benefit was gone.',
+    ],
 
     takeaways: [
       {
@@ -318,18 +318,18 @@ export const CASES = [
     ],
 
     whatWeDid: [
-       'Research with retired customers',
-       'Information architecture and interaction design',
-       'Content design for the request and its waiting states',
-     ],
+      'Research with retired customers',
+      'Information architecture and interaction design',
+      'Content design for the request and its waiting states',
+    ],
 
     // No outcomes block, by request. The renderer drops the whole section when
     // there are none rather than printing a label over empty space.
 
     overview: [
-       'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. Not knowing what arrives and when is a constant worry.',
-       'We put it all in one clear view, with an easy way to add, check and update each benefit.',
-     ],
+      'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. Not knowing what arrives and when is a constant worry.',
+      'We put it all in one clear view, with an easy way to add, check and update each benefit.',
+    ],
 
     takeaways: [
       {
@@ -463,10 +463,10 @@ export const CASES = [
     ],
 
     whatWeDid: [
-       'Field research and lab sessions with older and disabled customers',
-       'Redesign of the terminal’s screens, with a design system built for it',
-       'Accessibility specification, voice journeys and handoff',
-     ],
+      'Field research and lab sessions with older and disabled customers',
+      'Redesign of the terminal’s screens, with a design system built for it',
+      'Accessibility specification, voice journeys and handoff',
+    ],
 
     outcomes: [
       { prefix: '+', value: '50', unit: '%', caption: 'Increase in NPS for the ATM experience' },
@@ -479,9 +479,9 @@ export const CASES = [
     ],
 
     overview: [
-       'A redesign of Itaú’s ATMs, with a new design system built for them. People use an ATM standing up, often outdoors and in a hurry: customers with low vision or limited mobility, people who can’t read, older customers with a queue behind them.',
-       'The old terminal was a wall of equal options with the important detail in the smallest type, and it couldn’t run a screen reader. Research showed that people don’t read at an ATM. They go by shape, colour, position and touch. So we cut options per screen, enlarged targets and contrast, added icons beside words and kept the same three exits in the same place. The bank also built its own audio layer, and every journey was designed twice: on screen and in voice.',
-     ],
+      'A redesign of Itaú’s ATMs, with a new design system built for them. People use an ATM standing up, often outdoors and in a hurry: customers with low vision or limited mobility, people who can’t read, older customers with a queue behind them.',
+      'The old terminal was a wall of equal options with the important detail in the smallest type, and it couldn’t run a screen reader. Research showed that people don’t read at an ATM. They go by shape, colour, position and touch. So we cut options per screen, enlarged targets and contrast, added icons beside words and kept the same three exits in the same place. The bank also built its own audio layer, and every journey was designed twice: on screen and in voice.',
+    ],
 
     takeaways: [
       {
@@ -522,9 +522,9 @@ export const CASES = [
     ],
 
     whatMadeItWork: [
-       'No screen reader could run on the machines, so the bank built its own audio layer',
-       'Developers got two specifications per journey, screens and voice',
-     ],
+      'No screen reader could run on the machines, so the bank built its own audio layer',
+      'Developers got two specifications per journey, screens and voice',
+    ],
   },
 
 
@@ -624,19 +624,19 @@ export const CASES = [
     ],
 
     whatWeDid: [
-       'Journey audit and analysis of real sessions in FullStory',
-       'A workshop on pain points and hypotheses',
-       'Interaction and content design, including an alternative offer for declined profiles',
-     ],
+      'Journey audit and analysis of real sessions in FullStory',
+      'A workshop on pain points and hypotheses',
+      'Interaction and content design, including an alternative offer for declined profiles',
+    ],
 
     // No outcomes block. The lift figures this case used to show were removed
     // by request; the renderer drops the whole section when there are none,
     // rather than printing a label over empty space.
 
     overview: [
-       'The brief was to raise account-opening conversion for Uniclass, Itaú’s mid-income segment. We entered through the credit card, which is what people shop for, and the account came with it, with a fallback offer for anyone who didn’t clear the premium tier.',
-       'Session recordings and funnel data showed three drop-offs: the landing page, the final offer screen and the in-app resumption screen. Each described the bank’s process instead of the customer’s reason for being there.',
-     ],
+      'The brief was to raise account-opening conversion for Uniclass, Itaú’s mid-income segment. We entered through the credit card, which is what people shop for, and the account came with it, with a fallback offer for anyone who didn’t clear the premium tier.',
+      'Session recordings and funnel data showed three drop-offs: the landing page, the final offer screen and the in-app resumption screen. Each described the bank’s process instead of the customer’s reason for being there.',
+    ],
 
     takeaways: [
       {
@@ -772,15 +772,15 @@ export const CASES = [
     ],
 
     whatWeDid: [
-       'Problem framing, benchmark and critique of the current app',
-       'Information architecture and high-fidelity design in Figma',
-       'Navigable prototype and validation plan',
-     ],
+      'Problem framing, benchmark and critique of the current app',
+      'Information architecture and high-fidelity design in Figma',
+      'Navigable prototype and validation plan',
+    ],
 
     overview: [
-       'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. The question: how could the app use the recommendations people already trade with friends and family?',
-       'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way. The project fits in one line: no recommendation from someone you trust gets lost.',
-     ],
+      'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. The question: how could the app use the recommendations people already trade with friends and family?',
+      'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way. The project fits in one line: no recommendation from someone you trust gets lost.',
+    ],
 
     takeaways: [
       {

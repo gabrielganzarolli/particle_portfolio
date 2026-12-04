@@ -26,17 +26,17 @@ export const CASES_PT = {
     duration: '3 semanas',
 
     whatWeDid: [
-       'Auditoria da jornada e análise de sessões reais no FullStory',
-       'Workshop de dores e hipóteses',
-       'Design de interação e conteúdo, com uma oferta alternativa para perfis recusados',
-     ],
+      'Auditoria da jornada e análise de sessões reais no FullStory',
+      'Workshop de dores e hipóteses',
+      'Design de interação e conteúdo, com uma oferta alternativa para perfis recusados',
+    ],
 
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-       'O briefing era aumentar a conversão de abertura de conta no Uniclass, o segmento de renda média do Itaú. Entramos pelo cartão de crédito, que é o que as pessoas procuram, e a conta vinha junto, com uma oferta reserva para quem não passasse no premium.',
-       'Gravações de sessão e dados de funil mostraram três quedas: a landing page, a tela final de oferta e a de retomada no app. Todas descreviam o processo do banco em vez do motivo que levou o cliente até ali.',
-     ],
+      'O briefing era aumentar a conversão de abertura de conta no Uniclass, o segmento de renda média do Itaú. Entramos pelo cartão de crédito, que é o que as pessoas procuram, e a conta vinha junto, com uma oferta reserva para quem não passasse no premium.',
+      'Gravações de sessão e dados de funil mostraram três quedas: a landing page, a tela final de oferta e a de retomada no app. Todas descreviam o processo do banco em vez do motivo que levou o cliente até ali.',
+    ],
 
     takeaways: [
       {
@@ -113,10 +113,10 @@ export const CASES_PT = {
     duration: 'Campanha de 12 semanas',
 
     whatWeDid: [
-       'Design da mecânica do jogo, com produto, engenharia e a empresa parceira dos sorteios',
-       'Design de interação e de conteúdo do giro, das missões e dos prêmios',
-       'Coordenação com jurídico, marketing e engenharia',
-     ],
+      'Design da mecânica do jogo, com produto, engenharia e a empresa parceira dos sorteios',
+      'Design de interação e de conteúdo do giro, das missões e dos prêmios',
+      'Coordenação com jurídico, marketing e engenharia',
+    ],
 
     outcomes: [
       'Clientes inscritos na campanha',
@@ -128,9 +128,9 @@ export const CASES_PT = {
     ],
 
     overview: [
-       'Para a Copa de 2026, o Itaú fez uma campanha dentro do Minhas Vantagens, com o Ronaldo como cara dela. Missões semanais davam números da sorte e giros, que colocavam o cliente em prêmios instantâneos e sorteios, até um milhão de reais em barras de ouro.',
-       'Uma roleta com prêmio dourado parece jogo de azar. Aqui ela tinha que parecer um banco recompensando os próprios clientes: ninguém apostava nada, todo cliente ganhava um número da sorte só por ser cliente, e o visual ficou perto da voz do banco.',
-     ],
+      'Para a Copa de 2026, o Itaú fez uma campanha dentro do Minhas Vantagens, com o Ronaldo como cara dela. Missões semanais davam números da sorte e giros, que colocavam o cliente em prêmios instantâneos e sorteios, até um milhão de reais em barras de ouro.',
+      'Uma roleta com prêmio dourado parece jogo de azar. Aqui ela tinha que parecer um banco recompensando os próprios clientes: ninguém apostava nada, todo cliente ganhava um número da sorte só por ser cliente, e o visual ficou perto da voz do banco.',
+    ],
 
     takeaways: [
       {
@@ -149,10 +149,10 @@ export const CASES_PT = {
     ],
 
     whatMadeItWork: [
-       'Reaproveitamos a solução LE3, feita para campanhas de parceiros',
-       'Dados de missão quase em tempo real via Kafka',
-       'Um programa de resiliência da plataforma antes do lançamento',
-     ],
+      'Reaproveitamos a solução LE3, feita para campanhas de parceiros',
+      'Dados de missão quase em tempo real via Kafka',
+      'Um programa de resiliência da plataforma antes do lançamento',
+    ],
 
     media: {
       '01-main.png': {
@@ -187,17 +187,17 @@ export const CASES_PT = {
     role: 'Product designer',
 
     whatWeDid: [
-       'Pesquisa com clientes aposentados',
-       'Arquitetura de informação e design de interação',
-       'Design de conteúdo da solicitação e dos estados de espera',
-     ],
+      'Pesquisa com clientes aposentados',
+      'Arquitetura de informação e design de interação',
+      'Design de conteúdo da solicitação e dos estados de espera',
+    ],
 
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-       'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Não saber o que entra e quando é uma preocupação constante.',
-       'Juntamos tudo numa visão clara, com um caminho fácil para adicionar, consultar e atualizar cada benefício.',
-     ],
+      'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Não saber o que entra e quando é uma preocupação constante.',
+      'Juntamos tudo numa visão clara, com um caminho fácil para adicionar, consultar e atualizar cada benefício.',
+    ],
 
     takeaways: [
       {
@@ -252,10 +252,10 @@ export const CASES_PT = {
     duration: 'Mais de um ano',
 
     whatWeDid: [
-       'Pesquisa de campo e sessões de laboratório com clientes idosos e com deficiência',
-       'Redesenho das telas do terminal, com um design system construído para ele',
-       'Especificação de acessibilidade, jornadas de voz e handoff',
-     ],
+      'Pesquisa de campo e sessões de laboratório com clientes idosos e com deficiência',
+      'Redesenho das telas do terminal, com um design system construído para ele',
+      'Especificação de acessibilidade, jornadas de voz e handoff',
+    ],
 
     outcomes: [
       'De aumento no NPS da experiência no caixa eletrônico',
@@ -264,9 +264,9 @@ export const CASES_PT = {
     ],
 
     overview: [
-       'O redesenho dos caixas eletrônicos do Itaú, com um design system novo feito para eles. O caixa é usado em pé, muitas vezes na rua e com pressa: por pessoas com baixa visão ou mobilidade reduzida, pessoas que não sabem ler e clientes idosos com fila atrás.',
-       'O terminal antigo era uma parede de opções de mesmo peso, com a informação importante no menor texto, e não rodava leitor de tela. A pesquisa mostrou que ninguém lê num caixa: as pessoas se orientam por forma, cor, posição e tato. Cortamos opções por tela, aumentamos alvos e contraste, pusemos ícones junto das palavras e deixamos as mesmas três saídas sempre no mesmo lugar. O banco também construiu a própria camada de áudio, e cada jornada foi desenhada duas vezes: na tela e em voz.',
-     ],
+      'O redesenho dos caixas eletrônicos do Itaú, com um design system novo feito para eles. O caixa é usado em pé, muitas vezes na rua e com pressa: por pessoas com baixa visão ou mobilidade reduzida, pessoas que não sabem ler e clientes idosos com fila atrás.',
+      'O terminal antigo era uma parede de opções de mesmo peso, com a informação importante no menor texto, e não rodava leitor de tela. A pesquisa mostrou que ninguém lê num caixa: as pessoas se orientam por forma, cor, posição e tato. Cortamos opções por tela, aumentamos alvos e contraste, pusemos ícones junto das palavras e deixamos as mesmas três saídas sempre no mesmo lugar. O banco também construiu a própria camada de áudio, e cada jornada foi desenhada duas vezes: na tela e em voz.',
+    ],
 
     takeaways: [
       {
@@ -292,9 +292,9 @@ export const CASES_PT = {
     ],
 
     whatMadeItWork: [
-       'Nenhum leitor de tela rodava nas máquinas, então o banco construiu a própria camada de áudio',
-       'Os desenvolvedores receberam duas especificações por jornada, telas e voz',
-     ],
+      'Nenhum leitor de tela rodava nas máquinas, então o banco construiu a própria camada de áudio',
+      'Os desenvolvedores receberam duas especificações por jornada, telas e voz',
+    ],
 
     media: {
       '02-payment-input.png': {
@@ -326,10 +326,10 @@ export const CASES_PT = {
     role: 'Product designer sênior',
 
     whatWeDid: [
-       'Discovery com gerentes de agência',
-       'Arquitetura de informação e design de interação',
-       'Design de conteúdo para os motivos de um passo perdido ou ganho',
-     ],
+      'Discovery com gerentes de agência',
+      'Arquitetura de informação e design de interação',
+      'Design de conteúdo para os motivos de um passo perdido ou ganho',
+    ],
 
     outcomes: [
       'Acessos ao histórico de passos, cerca de 2,3 mil por dia',
@@ -338,8 +338,8 @@ export const CASES_PT = {
     ],
 
     overview: [
-       'Um console interno que mostra ao gerente de agência onde o cliente está no Minhas Vantagens. Antes dele, o gerente não via o programa e precisava pedir ao cliente que explicasse por que um benefício sumiu.',
-     ],
+      'Um console interno que mostra ao gerente de agência onde o cliente está no Minhas Vantagens. Antes dele, o gerente não via o programa e precisava pedir ao cliente que explicasse por que um benefício sumiu.',
+    ],
 
     takeaways: [
       {
@@ -393,15 +393,15 @@ export const CASES_PT = {
     },
 
     whatWeDid: [
-       'Recorte do problema, benchmark e crítica do app atual',
-       'Arquitetura de informação e design em alta fidelidade no Figma',
-       'Protótipo navegável e plano de validação',
-     ],
+      'Recorte do problema, benchmark e crítica do app atual',
+      'Arquitetura de informação e design em alta fidelidade no Figma',
+      'Protótipo navegável e plano de validação',
+    ],
 
     overview: [
-       'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. A pergunta: como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família?',
-       'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho. O projeto cabe numa frase: nenhuma indicação de quem você confia se perde.',
-     ],
+      'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. A pergunta: como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família?',
+      'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho. O projeto cabe numa frase: nenhuma indicação de quem você confia se perde.',
+    ],
 
     takeaways: [
       {
