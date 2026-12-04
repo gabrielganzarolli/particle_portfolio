@@ -9,7 +9,8 @@ that ends where it starts, plus a poster.
   python3 scripts/compose-retiree-scroll.py <page.png> <out-dir>
 
 `<page.png>` is the whole page, exported from Figma at 4x (1032 x 3544): the
-three steps and the button, not just the first screen. Needs Pillow, numpy and
+three steps and the button, not just the first screen. The bar with the button
+stays at the bottom of the screen while the steps scroll above it. Needs Pillow, numpy and
 ffmpeg.
 """
 import importlib.util
@@ -68,15 +69,26 @@ def main():
     x, y = (CANVAS[0] - OUTER[0]) // 2, (CANVAS[1] - OUTER[1]) // 2
 
     page = Image.open(src).convert('RGB')
-    page = page.crop((0, 0, page.width, page.height - 28))  # the export's grey shadow under the page
-    page = page.resize((inner[0], round(page.height * inner[0] / page.width)), Image.LANCZOS)
-    travel = page.height - inner[1]
+    # The button's bar stays where it is while the page scrolls: it is cut from
+    # the divider line (row 3240 of the 4x export) to just under the button, and
+    # painted white below that, over the export's grey shading and shadow.
+    DIVIDER, FOOT_END, BUTTON_END = 3240, 3482, 3462
+    footer = page.crop((0, DIVIDER, page.width, FOOT_END))
+    footer.paste((255, 255, 255), (0, BUTTON_END - DIVIDER, footer.width, footer.height))
+    page = page.crop((0, 0, page.width, DIVIDER))
+    scale = inner[0] / page.width
+    page = page.resize((inner[0], round(page.height * scale)), Image.LANCZOS)
+    footer = footer.resize((inner[0], round(footer.height * scale)), Image.LANCZOS)
+    window = inner[1] - footer.height  # the part of the screen the page scrolls in
+    travel = page.height - window
     # The band the fixed status bar sits in: white, like the page behind it.
     band = round(inner[0] * (art.statusbar.TOP + art.statusbar.HALF + 0.012))
     screen_mask = art.rounded_mask(inner, round(art.R_IN * k))
 
     # The background: the page's top screen and its end, large and blurred.
-    top = page.crop((0, 0, inner[0], inner[1]))
+    top = Image.new('RGB', inner, (255, 255, 255))
+    top.paste(page.crop((0, 0, inner[0], window)), (0, 0))
+    top.paste(footer, (0, window))
     # Made at twice the canvas, as the stills are (art.ambient is tuned for 3400 px).
     big = (OUTER[0] * 2, OUTER[1] * 2)
     board = art.ambient((CANVAS[0] * 2, CANVAS[1] * 2), [
@@ -93,7 +105,9 @@ def main():
         n = round(LOOP * FPS)
         for i in range(n):
             off = round(progress(i / FPS) * travel)
-            scr = page.crop((0, off, inner[0], off + inner[1]))
+            scr = Image.new('RGB', inner, (255, 255, 255))
+            scr.paste(page.crop((0, off, inner[0], off + window)), (0, 0))
+            scr.paste(footer, (0, window))
             scr.paste((255, 255, 255), (0, 0, inner[0], band))
             f = board.copy()
             f.paste(scr, (x + bz, y + bz), screen_mask)
