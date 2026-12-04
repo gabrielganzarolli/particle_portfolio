@@ -226,9 +226,9 @@ export const CASES_PT = {
         alt: 'Os benefícios de vincular um benefício à conta Itaú',
         caption: 'Por que vincular um benefício.',
       },
-      '02-step-by-step.png': {
-        alt: 'O campo que pede o número do benefício e o passo a passo para encontrá-lo',
-        caption: 'O campo do número e o passo a passo para achá-lo.',
+      'step-by-step-scroll.mp4': {
+        alt: 'A página do passo a passo rolando do título até o botão que abre o app Meu INSS, pelos três passos para achar o número do benefício',
+        caption: 'O passo a passo para achar o número, do primeiro passo até o botão.',
       },
       '03-multi-select.png': {
         alt: 'Seletor de múltiplos benefícios e a tela de detalhe de um benefício',

@@ -293,14 +293,6 @@ export const CASES = [
         width: 'full',
       },
       {
-        src: '02-step-by-step.png',
-        alt: 'The field that asks for the benefit number and the step-by-step for finding it',
-        caption:
-          'The number field, and the step-by-step for finding it.',
-        placement: 'after-takeaway-01',
-        width: 'full',
-      },
-      {
         src: '03-multi-select.png',
         alt: 'Multi-select benefit picker and a benefit’s detail screen',
         caption:
@@ -314,6 +306,18 @@ export const CASES = [
         caption: 'The status timeline.',
         placement: 'after-takeaway-03',
         width: 'full',
+      },
+    ],
+
+    videos: [
+      {
+        src: 'step-by-step-scroll.mp4',
+        poster: 'step-by-step-scroll.jpg',
+        w: 1700,
+        h: 1176,
+        alt: 'The step-by-step page scrolling from the title to the button that opens the Meu INSS app, through the three steps for finding the benefit number',
+        caption: 'The step-by-step for finding the number, from the first step to the button.',
+        placement: 'after-takeaway-01',
       },
     ],
 
