@@ -260,27 +260,7 @@ export const CASES_PT = {
 
     overview: [
       'Um console interno que mostra ao gerente de agência onde o cliente está no Minhas Vantagens. Antes dele, o gerente não via o programa e precisava pedir ao cliente que explicasse por que um benefício sumiu.',
-    ],
-
-    takeaways: [
-      {
-        title: 'A pergunta estava apontada para o lado errado',
-        body: [
-          'Um cliente pergunta o que aconteceu com o nível dele, e o gerente só tem o que o cliente lembra. O console dá ao gerente a mesma imagem que o cliente vê, mais os motivos.',
-        ],
-      },
-      {
-        title: 'Perda é a parte sobre a qual se pergunta',
-        body: [
-          'Ele começa pelo risco: passos perdidos e um aviso quando o cliente está perto de cair de nível. O histórico filtra passos perdidos, mudanças de regra e de segmento, os eventos pelos quais o cliente chega irritado.',
-        ],
-      },
-      {
-        title: 'Um programa abstrato precificado em passos',
-        body: [
-          'Cada produto mostra quanto vale, e os de acúmulo mostram um número contra um limite. O programa vira uma conversa concreta na mesa.',
-        ],
-      },
+      'Ele dá ao gerente a mesma imagem que o cliente vê, mais os motivos. Começa pelo risco, com um aviso quando o cliente está perto de cair de nível, e cada produto mostra quanto vale em passos.',
     ],
 
     notes: [

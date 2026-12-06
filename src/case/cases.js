@@ -203,42 +203,7 @@ export const CASES = [
 
     overview: [
       'An internal console that shows a branch manager where a client stands in Minhas Vantagens. Before it, managers couldn’t see the programme and had to ask the client why a benefit was gone.',
-    ],
-
-    takeaways: [
-      {
-        index: '01',
-        title: 'The question was pointed the wrong way',
-        sections: [
-          {
-            body: [
-              'A client asks what happened to their level, and the manager can only go by what the client remembers. The console gives the manager the same picture the client sees, plus the reasons.',
-            ],
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'Loss is the part people ask about',
-        sections: [
-          {
-            body: [
-              'It leads with risk: steps lost, and a warning when a client is close to a downgrade. The history filters to lost steps, rule changes and segment changes, the events clients come in angry about.',
-            ],
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'An abstract programme priced in steps',
-        sections: [
-          {
-            body: [
-              'Each product shows what it is worth, and accumulation products show a figure against a threshold. The programme becomes a concrete conversation at the desk.',
-            ],
-          },
-        ],
-      },
+      'It gives the manager the same picture the client sees, plus the reasons. It leads with risk, with a warning when a client is close to a downgrade, and each product shows what it is worth in steps.',
     ],
 
     // Stated plainly and no further: the award's name is known, its categories
