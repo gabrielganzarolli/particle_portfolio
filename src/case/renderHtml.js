@@ -574,11 +574,12 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
   confidential = Boolean(c.confidential);
   allCases = all.filter((x) => !x.hidden);
 
+  // The two bullet lists (what we did, what made it work) are not rendered:
+  // they repeat the overview and the chapters. The data stays in cases.js.
   // Page order is fixed by the brief; images sit between sections rather than
   // inside them, so they run the full width of the container.
   const body = [
     compare(c, resolve),
-    listRow(ui.whatWeDid, c.whatWeDid),
     outcomes(c),
     media(c, 'before-overview', resolve),
     row(ui.overview, prose(c.overview)),
@@ -588,7 +589,6 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
     notes(c, resolve),
     media(c, 'closing', resolve),
     group(c, resolve),
-    listRow(ui.whatMadeItWork, c.whatMadeItWork),
     getInTouch(c),
     more(c),
   ].join('');
