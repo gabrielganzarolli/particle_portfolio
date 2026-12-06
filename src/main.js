@@ -16,6 +16,7 @@ import { createDust } from './dust.js';
 import { FIELD_DEFAULTS } from './ParticleField.js';
 import { readSavedPreset, applyPreset, snapshot } from './tuning.js';
 import shippedPreset from './preset.json';
+import { attachScrollStops } from './scrollStops.js';
 import { clickAction } from './game/clickRules.js';
 import { exitLabel } from './game/text.js';
 
@@ -706,6 +707,9 @@ async function boot() {
   document.body.style.background = background;
   hidePreloader();
   field.buildRemaining();
+
+  // One strong scroll stops at each section instead of running through the page.
+  attachScrollStops();
 
   // Tuning panel, only with #ajuste in the address.
   const tuningCtx = {
