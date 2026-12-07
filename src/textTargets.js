@@ -106,6 +106,48 @@ function rasterizeRows(phrase) {
   return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H };
 }
 
+// The page's words (the name, PRODUCT DESIGNER, WORK, ABOUT ME and their
+// Portuguese versions) share one letter size and one particle density. The
+// game's digits and shapes are left as they were.
+export const SIZE_REF = 'GABRIEL GANZAROLLI';
+const isWord = (phrase) => /^[A-ZÀ-Ý ]+$/.test(phrase);
+let refSize = 0;
+let refInk = 0;
+
+function wordSize(ctx) {
+  if (refSize) return refSize;
+  const ref = 200;
+  const saved = ctx.font;
+  ctx.font = `${FONT_WEIGHT} ${ref}px ${FONT_FAMILY}`;
+  const m = ctx.measureText(SIZE_REF);
+  const refH = (m.actualBoundingBoxAscent || ref * 0.72) + (m.actualBoundingBoxDescent || 0);
+  const maxW = RASTER_W * 0.92;
+  const maxH = RASTER_H * 0.62;
+  refSize = Math.min((maxW / m.width) * ref, (maxH / refH) * ref);
+  ctx.font = saved;
+  return refSize;
+}
+
+/** Ink of the reference phrase, in the same units as job.acc. */
+function referenceInk() {
+  if (refInk) return refInk;
+  const { data } = rasterize(SIZE_REF);
+  let acc = 0;
+  for (let i = 3; i < data.length; i += 4) acc += data[i] / 255;
+  refInk = acc;
+  return refInk;
+}
+
+/**
+ * Share of the field drawn for this phrase, so every word has the particle
+ * density of the name: a word with less ink shows fewer particles (the rest
+ * sit on the letters, undrawn) instead of piling them up.
+ */
+function keepOf(phrase, ink) {
+  if (!isWord(phrase)) return 1;
+  return Math.min(1, ink / referenceInk());
+}
+
 function rasterize(phrase) {
   if (/[\n\f]/.test(phrase)) return rasterizeRows(phrase);
   const canvas = document.createElement('canvas');
@@ -123,7 +165,11 @@ function rasterize(phrase) {
   ctx.font = `${FONT_WEIGHT} ${ref}px ${FONT_FAMILY}`;
   const m = ctx.measureText(phrase);
   const refH = (m.actualBoundingBoxAscent || ref * 0.72) + (m.actualBoundingBoxDescent || 0);
-  const size = Math.min((maxW / m.width) * ref, (maxH / refH) * ref);
+  let size = Math.min((maxW / m.width) * ref, (maxH / refH) * ref);
+  // Every word of the page is set at one size: the size at which the longest
+  // (the name) fits. Short words used to fill the width instead, so their
+  // letters were several times larger and the same particles were spread thin.
+  if (isWord(phrase)) size = Math.min(size, wordSize(ctx));
 
   ctx.font = `${FONT_WEIGHT} ${size}px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
@@ -150,7 +196,7 @@ function gaussian() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
 }
 
-function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0 }) {
+function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.04, strayRatio = 0 }) {
   return {
     pixels,
     height,
@@ -244,7 +290,7 @@ function sampleRange(job, from, to) {
 
     // Speckle comes from luminance variance; the squared random biases toward
     // dim so the bright ones read as sparks rather than as a flat wash.
-    const brightness = 0.5 + Math.random() * Math.random() * 0.85;
+    const brightness = 0.85 + Math.random() * 0.2;
     jitter[p] = stray ? brightness * 0.55 : brightness; // strays read as atmosphere
   }
 }
@@ -260,6 +306,7 @@ function sampleRange(job, from, to) {
 export function buildTarget(phrase, opts) {
   const job = prepare(phrase, opts);
   sampleRange(job, 0, job.count);
+  job.keep = keepOf(phrase, job.acc);
   return job;
 }
 
@@ -298,6 +345,7 @@ export async function buildTargetInSlices(phrase, opts) {
   await sliced(job.n, 65536, (from, to) => accumulate(job, from, to));
   checkInk(job, phrase);
   await sliced(job.count, 4096, (from, to) => sampleRange(job, from, to));
+  job.keep = keepOf(phrase, job.acc);
   return job;
 }
 
