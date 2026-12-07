@@ -41,7 +41,7 @@ const DEFAULTS = {
   // Lower than the 0.62 this ran at before the bloom pass: the field now
   // renders in linear light and is encoded on output, which lifts mid-tones,
   // and the bloom adds its own glow on top.
-  opacity: 0.34,
+  opacity: 0.24,
   // Feature size of the hue field, in world units of ~1/colorScale. At 0.34 the
   // whole phrase fell inside one or two patches and read as flat tinting.
   colorScale: 1.1,

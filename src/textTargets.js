@@ -150,7 +150,7 @@ function gaussian() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
 }
 
-function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0.14 }) {
+function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0 }) {
   return {
     pixels,
     height,

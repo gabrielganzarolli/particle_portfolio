@@ -185,6 +185,8 @@ async function boot() {
   const dust = createDust(L.dust, { fieldWidth: FIELD_WIDTH, reducedMotion });
   dust.material.uniforms.uFluid.value = fluid.texture;
   field.scene.add(dust);
+  // The background motes are switched off: the word stands alone on black.
+  dust.visible = false;
 
   const post = createPost(renderer, field.scene, camera, { background, bloomScale: L.bloom });
 
@@ -406,7 +408,6 @@ async function boot() {
     if (back && back !== document.body && back.isConnected && !back.disabled && !back.closest('[inert]')) {
       back.focus({ preventScroll: true });
     }
-    dust.visible = true;
     // The probe gets back what the game took, unless a stepDown already
     // reached level 1. Samples taken before the game do not count.
     probing = probingBefore && level > 1;

@@ -24,10 +24,10 @@ void main() {
   float diff = clamp(dot(n, l), 0.0, 1.0);
   float spec = pow(clamp(dot(reflect(-l, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 18.0);
   float edge = 1.0 - smoothstep(0.86, 1.0, length(uv));
-  float lit = 0.35 + 0.85 * diff;
+  float lit = 0.3 + 0.7 * diff;
 
   float a = mix(flat_a, edge, uVolume);
-  vec3 base = vColor * mix(1.0, lit, uVolume) + vec3(spec * 0.55 * uVolume);
+  vec3 base = vColor * mix(1.0, lit, uVolume) + vec3(spec * 0.3 * uVolume);
 
   // Moving particles spark, so a transition visibly flares.
   vec3 col = base * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
