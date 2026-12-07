@@ -21,9 +21,9 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 // the screen edges measure the page colour exactly.
 // Tuned by Gabriel in the #ajuste panel (2026-11-23).
 export const POST_DEFAULTS = {
-  bloom: 0.7,
+  bloom: 0.3,
   radius: 0.054,
-  threshold: 0.36,
+  threshold: 0.5,
   grain: 0.022,
   vignette: 0.28,
 };
