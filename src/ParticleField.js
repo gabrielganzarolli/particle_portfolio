@@ -37,11 +37,11 @@ const DEFAULTS = {
   radius: 1.27,
   // ~2 device pixels per particle. Larger than that and 262k additive sprites
   // overdraw each other into a solid white slab with no letterforms left.
-  pointSize: 0.0075,
+  pointSize: 0.0135,
   // Lower than the 0.62 this ran at before the bloom pass: the field now
   // renders in linear light and is encoded on output, which lifts mid-tones,
   // and the bloom adds its own glow on top.
-  opacity: 0.52,
+  opacity: 0.34,
   // Feature size of the hue field, in world units of ~1/colorScale. At 0.34 the
   // whole phrase fell inside one or two patches and read as flat tinting.
   colorScale: 1.1,
@@ -377,6 +377,7 @@ export class ParticleField {
         uGlow: { value: this.glow },
         uSizeVar: { value: 0 },
         uMinSize: { value: 1 },
+        uVolume: { value: 0.7 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },

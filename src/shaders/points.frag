@@ -1,19 +1,36 @@
 uniform float uOpacity;
+uniform float uVolume;   // 0 = flat soft disc, 1 = fully shaded sphere
 
 varying vec3  vColor;
 varying float vSpeed;
 varying float vFocus;
 
 void main() {
-  // Squared falloff: a bright core and a soft edge, which bloom then picks up
-  // as glow instead of as a hard disc.
-  float d = length(gl_PointCoord - vec2(0.5));
+  vec2 c = gl_PointCoord - vec2(0.5);
+  float d = length(c);
   if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.12, d);
-  a *= a;
+
+  // Flat look: bright core, soft edge (what bloom turns into glow).
+  float flat_a = smoothstep(0.5, 0.12, d);
+  flat_a *= flat_a;
+
+  // Volume: treat the point as a small sphere. The normal comes from the
+  // point coordinate, lit from the upper left, with a soft specular glint.
+  // The edge stays crisp, so each particle reads as an object, not as grain.
+  vec2 uv = c * 2.0;
+  float z = sqrt(max(1.0 - dot(uv, uv), 0.0));
+  vec3 n = vec3(uv.x, -uv.y, z);
+  vec3 l = normalize(vec3(-0.45, 0.6, 0.65));
+  float diff = clamp(dot(n, l), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-l, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 18.0);
+  float edge = 1.0 - smoothstep(0.86, 1.0, length(uv));
+  float lit = 0.35 + 0.85 * diff;
+
+  float a = mix(flat_a, edge, uVolume);
+  vec3 base = vColor * mix(1.0, lit, uVolume) + vec3(spec * 0.55 * uVolume);
 
   // Moving particles spark, so a transition visibly flares.
-  vec3 col = vColor * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
+  vec3 col = base * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
 
   gl_FragColor = vec4(min(col, vec3(1.6)), a * uOpacity * vFocus);
 }
