@@ -53,7 +53,7 @@ const DEFAULTS = {
   fluidForce: 7.2,
   // Depth of field. Particles away from the phrase's plane grow and dim, so
   // anything flying in depth during a morph reads as out-of-focus light.
-  dof: 0,
+  dof: 0.33,
 };
 
 /**
@@ -107,7 +107,6 @@ export class ParticleField {
   #buildTargets() {
     this.targets = new Array(this.phrases.length).fill(null);
     this.bounds = new Array(this.phrases.length).fill(null);
-    this.keep = new Array(this.phrases.length).fill(1);
     this.jitter = null;
 
     this.#target(0);
@@ -123,11 +122,11 @@ export class ParticleField {
       this.bounds[i] = { halfW: 0, halfH: 0 };
       return this.targets[i];
     }
-    const { positions, jitter, bounds, keep } = buildTarget(this.phrases[i], {
+    const { positions, jitter, bounds } = buildTarget(this.phrases[i], {
       count: this.count,
       fieldWidth: this.fieldWidth,
     });
-    this.#store(i, positions, jitter, bounds, keep);
+    this.#store(i, positions, jitter, bounds);
     return this.targets[i];
   }
 
@@ -138,20 +137,12 @@ export class ParticleField {
     return this.gameTexture;
   }
 
-  #store(i, positions, jitter, bounds, keep = 1) {
+  #store(i, positions, jitter, bounds) {
     // Brightness is assigned once and travels with the particle. Re-rolling it
     // per phrase would make the whole field flicker on every transition.
     if (!this.jitter) this.jitter = jitter;
     this.targets[i] = toDataTexture(positions, this.size);
     this.bounds[i] = bounds;
-    this.keep[i] = keep;
-    if (this.material && (i === this.indexA || i === this.indexB)) this.#applyKeep();
-  }
-
-  #applyKeep() {
-    const u = this.material.uniforms;
-    u.uKeepA.value = this.keep[this.indexA] ?? 1;
-    u.uKeepB.value = this.keep[this.indexB] ?? 1;
   }
 
   /**
@@ -164,13 +155,13 @@ export class ParticleField {
     for (let i = 0; i < phrases.length; i++) {
       // The game has no texture to build; the score is built by setPhrase.
       if (this.targets[i] || phrases[i]?.game === true || i === this.scoreIndex) continue;
-      const { positions, jitter, bounds, keep } = await buildTargetInSlices(phrases[i], {
+      const { positions, jitter, bounds } = await buildTargetInSlices(phrases[i], {
         count: this.count,
         fieldWidth: this.fieldWidth,
       });
       // A language switch mid-build replaces the phrase set; drop the stale one.
       if (this.phrases !== phrases) return;
-      if (!this.targets[i]) this.#store(i, positions, jitter, bounds, keep);
+      if (!this.targets[i]) this.#store(i, positions, jitter, bounds);
     }
   }
 
@@ -184,7 +175,6 @@ export class ParticleField {
   async preparePhrases(phrases, indices) {
     const targets = new Array(phrases.length).fill(null);
     const bounds = new Array(phrases.length).fill(null);
-    const keep = new Array(phrases.length).fill(1);
     // A phrase that reads the same in both languages (the name) keeps its
     // texture. Resampling it would give every particle a new random spot in
     // the same word, and the whole field would shuffle sideways for nothing.
@@ -192,7 +182,6 @@ export class ParticleField {
       if (phrases[i] === this.phrases[i] && this.targets[i]) {
         targets[i] = this.targets[i];
         bounds[i] = this.bounds[i];
-        keep[i] = this.keep[i];
       }
     }
     for (const i of new Set(indices)) {
@@ -200,9 +189,8 @@ export class ParticleField {
       const job = await buildTargetInSlices(phrases[i], { count: this.count, fieldWidth: this.fieldWidth });
       targets[i] = toDataTexture(job.positions, this.size);
       bounds[i] = job.bounds;
-      keep[i] = job.keep ?? 1;
     }
-    this.pending = { phrases, targets, bounds, keep };
+    this.pending = { phrases, targets, bounds };
   }
 
   /**
@@ -215,19 +203,16 @@ export class ParticleField {
     u.uTargetA.value = this.#target(index);
     u.uTargetB.value = this.pending.targets[index];
     this.gameEnds.uGameA.value = this.gameEnds.uGameB.value = 0;
-    this.material.uniforms.uKeepA.value = this.keep[index] ?? 1;
-    this.material.uniforms.uKeepB.value = this.pending.keep[index] ?? 1;
     this.setMorph(0);
   }
 
   /** Step 3: the new set becomes the field's own; the old textures go. */
   endSwap() {
-    const { phrases, targets, bounds, keep } = this.pending;
+    const { phrases, targets, bounds } = this.pending;
     for (const t of this.targets) if (t && !targets.includes(t)) t.dispose();
     this.phrases = phrases;
     this.targets = targets;
     this.bounds = bounds;
-    this.keep = keep;
     this.pending = null;
     this.#applyTargets();
     this.buildRemaining();
@@ -393,9 +378,6 @@ export class ParticleField {
         uSizeVar: { value: 0 },
         uMinSize: { value: 1 },
         uVolume: { value: 0.7 },
-        uKeepA: { value: 1 },
-        uKeepB: { value: 1 },
-        uMorph: { value: 0 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },
@@ -421,7 +403,6 @@ export class ParticleField {
     u.uTargetB.value = this.#target(this.indexB);
     this.gameEnds.uGameA.value = this.phrases[this.indexA]?.game === true ? 1 : 0;
     this.gameEnds.uGameB.value = this.phrases[this.indexB]?.game === true ? 1 : 0;
-    if (this.material) this.#applyKeep();
   }
 
   /**
@@ -467,7 +448,6 @@ export class ParticleField {
   setMorph(t) {
     this.morph = t;
     this.velVar.material.uniforms.uMorph.value = t;
-    if (this.material) this.material.uniforms.uMorph.value = t;
   }
 
   setPointer({ position, velocity, active }) {
@@ -627,7 +607,7 @@ export class ParticleField {
   async setPhrase(index, text) {
     const token = {};
     (this.phraseJobs ??= new Map()).set(index, token);
-    const { positions, jitter, bounds, keep } = await buildTargetInSlices(text, {
+    const { positions, jitter, bounds } = await buildTargetInSlices(text, {
       count: this.count,
       fieldWidth: this.fieldWidth,
     });
@@ -636,7 +616,7 @@ export class ParticleField {
     this.phraseJobs.delete(index);
     const old = this.targets[index];
     this.phrases[index] = text;
-    this.#store(index, positions, jitter, bounds, keep);
+    this.#store(index, positions, jitter, bounds);
     old?.dispose();
     this.#applyTargets();
   }

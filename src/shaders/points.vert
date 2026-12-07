@@ -11,9 +11,6 @@ uniform float uDof;        // how fast particles off that plane defocus
 uniform float uGlow;       // the level's light per particle (finer fields carry more of them)
 uniform float uSizeVar;    // random size spread per particle, 0 = all the same, 0.5 = +-50%
 uniform float uMinSize;    // smallest point drawn, in device pixels
-uniform float uKeepA;      // share of the field drawn for each end of the morph,
-uniform float uKeepB;      // so every word has the same particle density
-uniform float uMorph;
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -55,13 +52,5 @@ void main() {
   float size = uSize * (1.0 + (rnd - 0.5) * 2.0 * uSizeVar) * uPixelScale / depth * grow;
   vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
   gl_PointSize = max(size, uMinSize);
-
-  // Particles beyond this word's share are not drawn; they fade over a short
-  // band so a morph between two densities thins out instead of popping.
-  float rank = fract(sin(dot(aRef, vec2(39.3468, 11.1351))) * 24634.6345);
-  float keep = mix(uKeepA, uKeepB, uMorph);
-  float shown = 1.0 - smoothstep(keep - 0.03, keep, rank);
-  vFocus *= shown;
-  if (shown <= 0.0) gl_PointSize = 0.0;
   gl_Position = projectionMatrix * mv;
 }
