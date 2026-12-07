@@ -11,6 +11,7 @@ uniform float uDof;        // how fast particles off that plane defocus
 uniform float uGlow;       // the level's light per particle (finer fields carry more of them)
 uniform float uSizeVar;    // random size spread per particle, 0 = all the same, 0.5 = +-50%
 uniform float uMinSize;    // smallest point drawn, in device pixels
+uniform float uLines;      // 0 = round particles, 1 = short strokes
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -18,6 +19,7 @@ attribute float aJitter;
 varying vec3  vColor;
 varying float vSpeed;
 varying float vFocus;
+varying float vAngle;
 
 void main() {
   vec4 p = texture2D(uPositions, aRef);
@@ -52,5 +54,11 @@ void main() {
   float size = uSize * (1.0 + (rnd - 0.5) * 2.0 * uSizeVar) * uPixelScale / depth * grow;
   vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
   gl_PointSize = max(size, uMinSize);
+
+  // Strokes: the sprite grows to hold a short line, turned by a slow noise
+  // field so neighbours run in the same direction, like hatching, with a
+  // little scatter per particle.
+  vAngle = snoise(p.xyz * 0.35 + 7.0) * 3.14159 + (rnd - 0.5) * 0.5;
+  gl_PointSize *= mix(1.0, 2.2, uLines);
   gl_Position = projectionMatrix * mv;
 }

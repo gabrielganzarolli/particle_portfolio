@@ -1,9 +1,11 @@
 uniform float uOpacity;
 uniform float uVolume;   // 0 = flat soft disc, 1 = fully shaded sphere
+uniform float uLines;    // 0 = round particles, 1 = short strokes
 
 varying vec3  vColor;
 varying float vSpeed;
 varying float vFocus;
+varying float vAngle;
 
 void main() {
   vec2 c = gl_PointCoord - vec2(0.5);
@@ -28,6 +30,15 @@ void main() {
 
   float a = mix(flat_a, edge, uVolume);
   vec3 base = vColor * mix(1.0, lit, uVolume) + vec3(spec * 0.3 * uVolume);
+
+  // Stroke: a thin line through the sprite's centre, along vAngle, with soft
+  // ends. It replaces the round shape as uLines goes to 1.
+  float cs = cos(vAngle);
+  float sn = sin(vAngle);
+  vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
+  float line = (1.0 - smoothstep(0.035, 0.075, abs(r.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
+  a = mix(a, line, uLines);
+  base = mix(base, vColor * 0.9, uLines);
 
   // Moving particles spark, so a transition visibly flares.
   vec3 col = base * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
