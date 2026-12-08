@@ -32,9 +32,9 @@ export const UI = {
     compareValue: (a, b) => `50% ${a}, 50% ${b}`,
 
     // Chrome
-    allWork: 'Selected work',
+    allWork: 'Work',
     backToWork: 'Back to the work',
-    home: 'Gabriel Ganzarolli',
+    home: 'Home',
     footer: 'Gabriel Ganzarolli — São Paulo',
 
     // The toggle names the language it switches *to*, not the current one.

@@ -338,8 +338,8 @@ export const CASES = [
   //                    test. The caption says only that both were tested.
   {
     slug: 'uniclass-card-first-acquisition',
-    // Shown in the clear: `confidential: true` would put every figure behind the
-    // frosted pane again.
+    // Shown in the clear: `confidential: true` would put every figure behind an
+    // opaque cover.
     confidential: false,
     description:
       'Raising account-opening conversion at Itaú Uniclass by leading with the credit card people came for, and keeping customers a premium decline would have lost.',
