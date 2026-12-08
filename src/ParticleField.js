@@ -22,8 +22,8 @@ const POINTS_VERT = `${simplex}\n${pointsVert}`;
 // Tuned by Gabriel in the #ajuste panel (2026-11-23).
 // Share of the particles drawn as strokes, unless the level sets its own
 // (quality.js). Only these are put in the geometry, so the tuning panel can
-// lower it live (uLineKeep, where 0.15 means all of them) but not raise it.
-const STROKE_KEEP = 0.15;
+// lower it live (uLineKeep, where STROKE_KEEP means all of them) but not raise it.
+const STROKE_KEEP = 0.075;
 
 const DEFAULTS = {
   spring: 8.1,
@@ -349,8 +349,31 @@ export class ParticleField {
     this.gpu = gpu;
   }
 
-  #buildPoints() {
+  #geometryFor(indices, picks) {
     const geometry = new THREE.BufferGeometry();
+    const n = indices.length;
+    const refs = new Float32Array(n * 2);
+    const basePositions = new Float32Array(n * 3);
+    const jitter = new Float32Array(n);
+    indices.forEach((i, k) => {
+      jitter[k] = this.jitter[i];
+      const x = i % this.size;
+      const y = (i / this.size) | 0;
+      refs[k * 2 + 0] = (x + 0.5) / this.size;
+      refs[k * 2 + 1] = (y + 0.5) / this.size;
+
+      basePositions[k * 3 + 0] = this.firstPositions[i * 4 + 0];
+      basePositions[k * 3 + 1] = this.firstPositions[i * 4 + 1];
+      basePositions[k * 3 + 2] = this.firstPositions[i * 4 + 2];
+    });
+    geometry.setAttribute('position', new THREE.BufferAttribute(basePositions, 3));
+    geometry.setAttribute('aRef', new THREE.BufferAttribute(refs, 2));
+    geometry.setAttribute('aJitter', new THREE.BufferAttribute(jitter, 1));
+    geometry.setAttribute('aPick', new THREE.BufferAttribute(new Float32Array(picks), 1));
+    return geometry;
+  }
+
+  #buildPoints() {
 
     // Only the particles drawn as strokes go into the geometry. points.vert
     // keeps a fixed random subset (uLineKeep) and hides the rest; handing the
@@ -368,30 +391,19 @@ export class ParticleField {
       if (pick <= this.keep) {
         kept.push(i);
         // Rescaled so uLineKeep always reads as a share of the field the look
-        // was tuned on (0.15 = every stroke), whatever this level keeps; a
+        // was tuned on (STROKE_KEEP = every stroke), whatever this level keeps; a
         // saved tuning preset then means the same on every level.
         picks.push((pick * STROKE_KEEP) / this.keep);
       }
     }
-    const refs = new Float32Array(kept.length * 2);
-    const basePositions = new Float32Array(kept.length * 3);
-    const jitter = new Float32Array(kept.length);
-    kept.forEach((i, k) => {
-      jitter[k] = this.jitter[i];
-      const x = i % this.size;
-      const y = (i / this.size) | 0;
-      refs[k * 2 + 0] = (x + 0.5) / this.size;
-      refs[k * 2 + 1] = (y + 0.5) / this.size;
-
-      basePositions[k * 3 + 0] = this.firstPositions[i * 4 + 0];
-      basePositions[k * 3 + 1] = this.firstPositions[i * 4 + 1];
-      basePositions[k * 3 + 2] = this.firstPositions[i * 4 + 2];
-    });
-
-    geometry.setAttribute('position', new THREE.BufferAttribute(basePositions, 3));
-    geometry.setAttribute('aRef', new THREE.BufferAttribute(refs, 2));
-    geometry.setAttribute('aJitter', new THREE.BufferAttribute(jitter, 1));
-    geometry.setAttribute('aPick', new THREE.BufferAttribute(new Float32Array(picks), 1));
+    const geometry = this.#geometryFor(kept, picks);
+    // The game draws round particles, not strokes, and needs all of them: its
+    // ship, ring and meteors are made of particles and were budgeted on the
+    // whole field. It gets a geometry with every particle (useGameShaders).
+    const all = Array.from({ length: this.count }, (_, i) => i);
+    this.fullGeometry = this.#geometryFor(all, new Float32Array(this.count));
+    // Round-particle size for this grid, as the game was tuned on it.
+    this.dotSize = DEFAULTS.pointSize * (512 / this.size);
 
     this.palette = createPaletteTexture(this.paletteName);
 
@@ -412,7 +424,7 @@ export class ParticleField {
         uMinSize: { value: 1 },
         uVolume: { value: 0.7 },
         uLines: { value: 1 },
-        uLineLen: { value: 11 },
+        uLineLen: { value: 22 },
         uLineKeep: { value: STROKE_KEEP },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
@@ -629,6 +641,8 @@ export class ParticleField {
     this.velVar.material = p.velocity;
     this.posVar.material = p.position;
     this.points.material = p.points;
+    this.heroGeometry ??= this.points.geometry;
+    this.points.geometry = on ? this.fullGeometry : this.heroGeometry;
   }
 
   /** Kick the ship, flame and ring outward on the next frame. */
@@ -669,7 +683,8 @@ export class ParticleField {
     this.useGameShaders(false);
     if (this.gamePrograms) for (const m of Object.values(this.gamePrograms)) m.dispose();
     this.gpu.dispose();
-    this.points.geometry.dispose();
+    (this.heroGeometry ?? this.points.geometry).dispose();
+    this.fullGeometry?.dispose();
     this.material.dispose();
     for (const t of this.targets) t?.dispose();
     this.gameUniforms.uGameLocal.value?.dispose();

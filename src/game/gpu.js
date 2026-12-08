@@ -68,6 +68,11 @@ export async function buildGamePrograms(field) {
       ...gameUniforms,
       uPixelRatio: { value: renderer.getPixelRatio() },
       uGameLift: { value: 1 },
+      // Round particles, every one of them, at the size the game was tuned
+      // on: the hero's strokes are long and sparse, and the ship, ring and
+      // meteors drawn with them were hard to see.
+      uLines: { value: 0 },
+      uSize: { value: field.dotSize },
     },
     vertexShader: POINTS_VERT,
     fragmentShader: pointsFrag,
@@ -96,7 +101,7 @@ export async function buildGamePrograms(field) {
   const ready = [
     renderer.compileAsync(new THREE.Mesh(quad, velocity), camera),
     renderer.compileAsync(new THREE.Mesh(quad, position), camera),
-    renderer.compileAsync(new THREE.Points(field.points.geometry, points), camera, field.scene),
+    renderer.compileAsync(new THREE.Points(field.fullGeometry, points), camera, field.scene),
   ];
   renderer.setRenderTarget(previous);
   await Promise.all(ready);

@@ -19,10 +19,10 @@ export const LEVELS = {
   // buffer dropped the hero to ~50fps; at 1.5 it holds 60 and the difference
   // in the particles is not visible.
   //
-  // Only 15% of a 704² field is drawn as strokes (~74k), so simulating all of
+  // Only 7.5% of a 704² field is drawn as strokes (~37k), so simulating all of
   // it was mostly waste. Level 3 simulates 448² and draws 37% of it: the same
   // ~74k strokes, sized as on the 704² field, for about 40% of the work.
-  3: { grid: 448, keep: 0.37, lookSize: 704, glow: 0.75, dprCap: 1.5, bloom: 1, fluidRes: 128, fluidIter: 14, dust: 4200 },
+  3: { grid: 448, keep: 0.185, lookSize: 704, glow: 0.75, dprCap: 1.5, bloom: 1, fluidRes: 128, fluidIter: 14, dust: 4200 },
 };
 
 export function detectLevel(renderer) {

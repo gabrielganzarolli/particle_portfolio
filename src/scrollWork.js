@@ -3,10 +3,11 @@ const smooth01 = (v) => {
   const t = clamp01(v);
   return t * t * (3 - 2 * t);
 };
-// Share of the viewport a full-fade section covers when the word behind it is
-// gone. Well before the section fills the screen, which is when main.js stops
-// drawing the canvas, so the last frame drawn is already blank.
-const FULL_FADE_AT = 0.6;
+// A backdrop-free section (data-fade="soft") dims the word behind it only
+// this far, reached when the section covers SOFT_FADE_AT of the viewport, so
+// the list stays legible and WORK stays visible under it.
+const SOFT_DIM = 0.5;
+const SOFT_FADE_AT = 0.6;
 
 // One dial for how fast everything scroll-linked feels. Every duration below is
 // a fraction of viewport height, so raising this spreads each motion over more
@@ -106,10 +107,9 @@ export function createScrollWork() {
     parseFloat(el.dataset.opaqueTo ?? '1'),
   ]);
 
-  // A section marked data-fade="full" has no backdrop of its own: the word
-  // behind it fades out completely as it comes in, instead of being dimmed
-  // and covered.
-  const fullFade = solids.map((el) => el.dataset.fade === 'full');
+  // A section marked data-fade="soft" has no backdrop of its own: the word
+  // behind it stays on screen, dimmed by SOFT_DIM, and keeps being drawn.
+  const softFade = solids.map((el) => el.dataset.fade === 'soft');
 
   const solidTops = new Float64Array(solids.length);
   const solidBottoms = new Float64Array(solids.length);
@@ -157,12 +157,12 @@ export function createScrollWork() {
         const visible = Math.min(solidBottoms[i], viewH) - Math.max(top, 0);
         if (visible > 0) {
           const share = clamp01(visible / viewH);
-          if (fullFade[i]) fade = Math.max(fade, smooth01(share / FULL_FADE_AT));
+          if (softFade[i]) fade = Math.max(fade, SOFT_DIM * smooth01(share / SOFT_FADE_AT));
           else coverage = Math.max(coverage, share);
         }
 
         const [from, to] = opaque[i];
-        if (top + h * from <= 0 && top + h * to >= viewH) hidden = true;
+        if (!softFade[i] && top + h * from <= 0 && top + h * to >= viewH) hidden = true;
       }
 
       // Document positions of the two section titles. offsetTop, not the

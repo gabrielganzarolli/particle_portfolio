@@ -63,6 +63,9 @@ void main() {
   // little scatter per particle.
   vAngle = snoise(p.xyz * 0.3 + 7.0) * 3.14159 + (rnd - 0.5) * 0.18;
   gl_PointSize *= mix(1.0, uLineLen, uLines);
+  // Long strokes flung off the plane mid-morph grow several times over; past
+  // this the square sprite costs far more to fill than the line is worth.
+  gl_PointSize = min(gl_PointSize, 256.0);
 
   // Fewer strokes than dots: a fixed random subset is drawn, the same
   // particles every frame, so nothing flickers.
