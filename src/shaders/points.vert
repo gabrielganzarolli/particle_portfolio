@@ -60,7 +60,7 @@ void main() {
   // Strokes: the sprite grows to hold a short line, turned by a slow noise
   // field so neighbours run in the same direction, like hatching, with a
   // little scatter per particle.
-  vAngle = snoise(p.xyz * 0.35 + 7.0) * 3.14159 + (rnd - 0.5) * 0.5;
+  vAngle = snoise(p.xyz * 0.3 + 7.0) * 3.14159 + (rnd - 0.5) * 0.18;
   gl_PointSize *= mix(1.0, uLineLen, uLines);
 
   // Fewer strokes than dots: a fixed random subset is drawn, the same

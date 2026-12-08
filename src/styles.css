@@ -71,6 +71,7 @@ body {
    from running through the name. It sits inside the overlay's stacking
    context, so it is above the scrolling content and below the name. */
 .overlay::before {
+  display: none; /* nothing is pinned at the top any more */
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -166,14 +167,22 @@ main {
 
 .about-title,
 .work-title {
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  /* Kept for screen readers and as the scroll anchors (scrollStops.js,
+     scrollWork.js), but not shown: the particle word is the heading. */
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0 0 clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Text-only case list — no thumbnails. The titles carry the section, so they

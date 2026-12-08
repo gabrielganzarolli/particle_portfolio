@@ -7,7 +7,7 @@ import { readyFonts } from './textTargets.js';
 import { backgroundOf } from './palette.js';
 import { hidePreloader, showFatal } from './overlay.js';
 import { createScrollWork } from './scrollWork.js';
-import { storedLang, applyHomeLang, attachHomeToggle, onHomeSwitch } from './homeI18n.js';
+import { applyHomeLang, attachHomeToggle, onHomeSwitch } from './homeI18n.js';
 import { PHRASES as ALL_PHRASES } from './home.pt.js';
 import { LEVELS, detectLevel } from './quality.js';
 import { createFluid } from './fluid.js';
@@ -78,7 +78,8 @@ const ABOUT = 3;
 // phrase into a texture at construction, so picking the wrong set here would
 // mean rebuilding it later; reading the stored choice first avoids that
 // entirely, and a returning visitor never sees the other language flash past.
-const lang = storedLang() ?? 'en';
+// The site is English only; the Portuguese switch was removed.
+const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 

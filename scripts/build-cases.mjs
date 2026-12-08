@@ -201,7 +201,7 @@ for (const c of CASES) {
       }
     : null;
 
-  writeFileSync(resolvePath(root, 'work', `${c.slug}.html`), page(c, content, pt), 'utf8');
+  writeFileSync(resolvePath(root, 'work', `${c.slug}.html`), page(c, content, null) /* English only */, 'utf8');
   written++;
 }
 
