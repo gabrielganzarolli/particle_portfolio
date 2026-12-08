@@ -113,11 +113,6 @@ function rasterizeRows(phrase) {
 // The game's digits and shapes keep their own sizing.
 const LONGEST_WORD = 'GANZAROLLI';
 const WORD_LINE = 1.1; // line height, in font sizes
-// Words are laid out 10% wider than the field the camera frames (86% of the
-// viewport), so GANZAROLLI can run to ~94% of the screen and the shared
-// letter size is as large as the name allows.
-const WORD_SCALE = 1.1;
-const WORD_FIT = 0.99; // share of the raster width the longest word takes
 const isWord = (phrase) => /^[A-ZÀ-Ý ]+$/.test(phrase);
 let wordSize = 0;
 
@@ -128,8 +123,17 @@ function sizeForWords(ctx) {
   ctx.letterSpacing = `${ref * 0.02}px`;
   const m = ctx.measureText(LONGEST_WORD);
   const refH = (m.actualBoundingBoxAscent || ref * 0.72) + (m.actualBoundingBoxDescent || 0);
-  wordSize = Math.min(((RASTER_W * WORD_FIT) / m.width) * ref, ((RASTER_H * 0.62) / refH) * ref);
+  wordSize = Math.min(((RASTER_W * 0.92) / m.width) * ref, ((RASTER_H * 0.62) / refH) * ref);
   return wordSize;
+}
+
+function singleLineSize(phrase) {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const ref = 200;
+  ctx.font = `${FONT_WEIGHT} ${ref}px ${FONT_FAMILY}`;
+  const m = ctx.measureText(phrase);
+  const refH = (m.actualBoundingBoxAscent || ref * 0.72) + (m.actualBoundingBoxDescent || 0);
+  return Math.min(((RASTER_W * 0.92) / m.width) * ref, ((RASTER_H * 0.62) / refH) * ref);
 }
 
 function rasterizeWord(phrase) {
@@ -139,7 +143,7 @@ function rasterizeWord(phrase) {
   probe.letterSpacing = `${size * 0.02}px`;
 
   // Greedy wrap at spaces, so a line never runs past the width.
-  const maxW = RASTER_W * WORD_FIT;
+  const maxW = RASTER_W * 0.92;
   const lines = [];
   for (const word of phrase.split(' ')) {
     const last = lines[lines.length - 1];
@@ -161,14 +165,17 @@ function rasterizeWord(phrase) {
   lines.forEach((line, i) => {
     ctx.fillText(line, RASTER_W / 2, H / 2 + (i - (lines.length - 1) / 2) * step);
   });
-  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H, scale: WORD_SCALE };
+  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H };
 }
 
 function rasterize(phrase) {
   if (/[\n\f]/.test(phrase)) return rasterizeRows(phrase);
-  // Every word phrase (the name, PRODUCT DESIGNER, WORK, ABOUT ME) shares one
-  // letter size, the largest at which GANZAROLLI fits; longer phrases stack.
-  if (isWord(phrase)) return rasterizeWord(phrase);
+  // A word that already fits one line larger than the shared size (WORK,
+  // ABOUT ME) keeps its own, larger size; only the long phrases are lifted to
+  // the shared size and stacked.
+  if (isWord(phrase) && singleLineSize(phrase) < sizeForWords(document.createElement('canvas').getContext('2d'))) {
+    return rasterizeWord(phrase);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = RASTER_W;
   canvas.height = RASTER_H;
@@ -211,8 +218,7 @@ function gaussian() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
 }
 
-function newJob({ data: pixels, height, scale = 1 }, { count, fieldWidth: baseWidth, depth = 0.32, strayRatio = 0 }) {
-  const fieldWidth = baseWidth * scale;
+function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0 }) {
   return {
     pixels,
     height,
