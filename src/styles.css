@@ -211,10 +211,6 @@ main {
 /* Sits below the last row, sharing its rule so it reads as the end of the
    list rather than as a separate block. */
 /* The rule that closes the list, which the note below it used to draw. */
-.case:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
 .case + .case {
   border-top: 1px solid var(--line);
 }
