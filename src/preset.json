@@ -1,1 +1,46 @@
-{}
+{
+  "field": {
+    "opacity": 0.18,
+    "spring": 8.1,
+    "damping": 0.91,
+    "turbulence": 0.28,
+    "repel": 4.8,
+    "radius": 1.27,
+    "fluidForce": 7.2,
+    "dof": 0.33,
+    "sizeVar": 0,
+    "minSize": 1,
+    "volume": 0.7,
+    "lines": 1,
+    "lineLen": 29.4348,
+    "lineKeep": 0.0824,
+    "lenVar": 1.2913,
+    "thick": 1.587,
+    "taper": 0,
+    "curve": 0,
+    "scatter": 0,
+    "flowScale": 0.5228,
+    "flowSeed": 0,
+    "fur": 0.4674,
+    "furSens": 0.1587,
+    "colorScale": 1.1,
+    "colorSpread": 1.3,
+    "noiseScale": 0.28,
+    "flow": 0.055
+  },
+  "post": {
+    "bloom": 0.0217,
+    "bloomRadius": 0,
+    "threshold": 0,
+    "grain": 0,
+    "vignette": 0
+  },
+  "motion": {
+    "fluidPointer": 7.5,
+    "fluidScroll": 0.22,
+    "dissipation": 0.927
+  },
+  "dust": {
+    "shift": 0
+  }
+}

@@ -103,7 +103,7 @@ function rasterizeRows(phrase) {
       y += h;
     }
   });
-  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H };
+  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H, letter: size };
 }
 
 // The long phrases (the name, PRODUCT DESIGNER) are set as large as the
@@ -165,7 +165,7 @@ function rasterizeWord(phrase) {
   lines.forEach((line, i) => {
     ctx.fillText(line, RASTER_W / 2, H / 2 + (i - (lines.length - 1) / 2) * step);
   });
-  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H };
+  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H, letter: size };
 }
 
 function rasterize(phrase) {
@@ -200,7 +200,7 @@ function rasterize(phrase) {
   ctx.fillStyle = '#fff';
   ctx.fillText(phrase, RASTER_W / 2, RASTER_H / 2);
 
-  return { data: ctx.getImageData(0, 0, RASTER_W, RASTER_H).data, height: RASTER_H };
+  return { data: ctx.getImageData(0, 0, RASTER_W, RASTER_H).data, height: RASTER_H, letter: size };
 }
 
 /**
@@ -218,7 +218,7 @@ function gaussian() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
 }
 
-function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, strayRatio = 0 }) {
+function newJob({ data: pixels, height, letter = 0 }, { count, fieldWidth, depth = 0.32, strayRatio = 0 }) {
   return {
     pixels,
     height,
@@ -237,7 +237,9 @@ function newJob({ data: pixels, height }, { count, fieldWidth, depth = 0.32, str
     // Extent of the glyphs themselves, strays excluded. Callers use this to
     // hit-test against the word rather than against the raster box, which is
     // much larger than the letterforms.
-    bounds: { halfW: 0, halfH: 0 },
+    // `letter` is the phrase's font size in world units, so the strokes can
+    // be scaled to the size of its letters (ParticleField, uScaleA/B).
+    bounds: { halfW: 0, halfH: 0, letter: (letter * fieldWidth) / RASTER_W },
   };
 }
 

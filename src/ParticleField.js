@@ -191,6 +191,7 @@ export class ParticleField {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(index);
     u.uTargetB.value = this.pending.targets[index];
+    this.#applyScales(index, index);
     this.setMorph(0);
   }
 
@@ -377,6 +378,11 @@ export class ParticleField {
         uLineLen: { value: 22 },
         uLineKeep: { value: STROKE_KEEP },
         uFluid: { value: null },
+        // Stroke scale of each end of the morph: its letters' size relative
+        // to the name's, so a tuned look carries over to WORK and ABOUT ME.
+        uScaleA: { value: 1 },
+        uScaleB: { value: 1 },
+        uMorph: this.velVar.material.uniforms.uMorph,
         uFur: { value: 1 },
         uFlowScale: { value: 0.3 },
         uFlowSeed: { value: 0 },
@@ -405,10 +411,25 @@ export class ParticleField {
     this.scene.add(this.points);
   }
 
+  /** Stroke scale of phrase i: its letter size over the name's. */
+  scaleOf(i) {
+    const ref = this.bounds[0]?.letter;
+    const own = this.bounds[i]?.letter;
+    return ref && own ? own / ref : 1;
+  }
+
+  #applyScales(a, b) {
+    const pu = this.material?.uniforms;
+    if (!pu) return;
+    pu.uScaleA.value = this.scaleOf(a);
+    pu.uScaleB.value = this.scaleOf(b);
+  }
+
   #applyTargets() {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(this.indexA);
     u.uTargetB.value = this.#target(this.indexB);
+    this.#applyScales(this.indexA, this.indexB);
   }
 
   /**

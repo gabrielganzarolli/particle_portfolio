@@ -22,6 +22,9 @@ uniform float uFlowSeed;   // picks another direction field
 uniform float uScatter;    // per-hair randomness of direction, radians
 uniform float uLenVar;     // spread of hair lengths, 0 = all equal, 1 = 0.5x..1.5x
 uniform float uCurve;      // how much hairs bend
+uniform float uScaleA;     // stroke scale of each end of the morph (letter size vs the name's)
+uniform float uScaleB;
+uniform float uMorph;
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -71,10 +74,15 @@ void main() {
   // Strokes: the sprite grows to hold a short line, turned by a slow noise
   // field so neighbours run in the same direction, like hatching, with a
   // little scatter per particle.
-  vAngle = snoise(p.xyz * uFlowScale + 7.0 + uFlowSeed) * 3.14159 + (rnd - 0.5) * 2.0 * uScatter;
+  // Strokes scale with the letters of the phrase on screen, so the look tuned
+  // on the name holds on the larger WORK and ABOUT ME: longer, thicker hairs
+  // and broader regions of shared direction.
+  float letterK = mix(uScaleA, uScaleB, uMorph);
+  float fs = uFlowScale / max(letterK, 0.2);
+  vAngle = snoise(p.xyz * fs + 7.0 + uFlowSeed) * 3.14159 + (rnd - 0.5) * 2.0 * uScatter;
   // Neighbouring hairs bend mostly the same way, with some of their own.
   float rnd2 = fract(rnd * 91.7 + 0.37);
-  vCurve = uCurve * (snoise(p.xyz * uFlowScale + 31.0 + uFlowSeed) * 0.7 + (rnd2 - 0.5) * 0.6);
+  vCurve = uCurve * (snoise(p.xyz * fs + 31.0 + uFlowSeed) * 0.7 + (rnd2 - 0.5) * 0.6);
 
   // Fur: where the pointer has stirred the fluid, each stroke is combed
   // towards the flow, and as the fluid settles it springs back to its rest
@@ -99,7 +107,10 @@ void main() {
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
   vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
-  gl_PointSize *= mix(1.0, uLineLen * vLenK, uLines);
+  gl_PointSize *= mix(1.0, uLineLen * vLenK * letterK, uLines);
+  // A stroke k times longer and thicker covers k² the area; its light is
+  // spread over it, so larger words are not brighter than the name.
+  vFocus *= mix(1.0, 1.0 / (letterK * letterK), uLines);
   // Long strokes flung off the plane mid-morph grow several times over; past
   // this the square sprite costs far more to fill than the line is worth.
   gl_PointSize = min(gl_PointSize, 256.0);
