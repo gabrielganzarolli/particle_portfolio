@@ -371,6 +371,7 @@ export class ParticleField {
         uSize: { value: DEFAULTS.pointSize * (512 / this.lookSize) },
         uPixelScale: { value: 1 },
         uViewport: { value: new THREE.Vector2(1, 1) },
+        uLenScale: { value: 1 },
         uOpacity: { value: DEFAULTS.opacity },
         // Each level's own light per particle: the finer levels draw more of
         // them, so each carries less (see quality.js).
@@ -495,6 +496,16 @@ export class ParticleField {
   setPixelScale(scale, width, height) {
     this.material.uniforms.uPixelScale.value = scale;
     if (width && height) this.material.uniforms.uViewport.value.set(width, height);
+  }
+
+  /**
+   * Stroke length for a viewport this many CSS pixels wide. The look was tuned
+   * on a desktop; on a phone the letters are a few dozen pixels tall and
+   * strokes of the same share of a letter turn the words into fur. Under
+   * 1000px the strokes shorten with the width, down to 40% on a phone.
+   */
+  setViewportWidth(cssWidth) {
+    this.material.uniforms.uLenScale.value = THREE.MathUtils.clamp(cssWidth / 1000, 0.4, 1);
   }
 
   /** Multiplies the cursor's push. */

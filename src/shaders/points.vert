@@ -27,6 +27,7 @@ uniform float uScaleB;
 uniform float uMorph;
 uniform float uThick;      // stroke thickness, as in points.frag
 uniform vec2  uViewport;   // drawing buffer size in pixels
+uniform float uLenScale;   // shorter strokes on narrow screens, where the letters are small (1 = as tuned)
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -110,10 +111,13 @@ void main() {
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
   vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
-  ps *= mix(1.0, uLineLen * vLenK * letterK, uLines);
+  ps *= mix(1.0, uLineLen * uLenScale * vLenK * letterK, uLines);
   // A stroke k times longer and thicker covers k² the area; its light is
   // spread over it, so larger words are not brighter than the name.
   vFocus *= mix(1.0, 1.0 / (letterK * letterK), uLines);
+  // A shorter stroke covers less, so it carries more light: a phone's words
+  // are as bright as a desktop's.
+  vFocus *= mix(1.0, 1.0 / uLenScale, uLines);
   // Long strokes flung off the plane mid-morph grow several times over; the
   // cap keeps the look these were tuned with.
   ps = min(ps, 256.0);
@@ -133,7 +137,7 @@ void main() {
   // same pixel, so the fragment shader draws exactly the same hair.
   float wq = ps;
   if (uLines > 0.999) {
-    float thinMax = uThick * 2.2 / max(uLineLen * vLenK, 1.0);
+    float thinMax = uThick * 2.2 / max(uLineLen * uLenScale * vLenK, 1.0);
     wq = min(ps, 2.0 * ((0.075 * thinMax + 0.34 * abs(vCurve)) * ps + 1.5));
   }
   vec2 ax = vec2(cos(vAngle), sin(vAngle));

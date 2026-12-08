@@ -9,12 +9,18 @@
  * `#nivel1`, `#nivel2` or `#nivel3` in the address forces a level, for testing.
  */
 
+// Every level draws the same ~37k strokes at the length they were tuned at on
+// level 3 (lookSize 704), so the words read the same on a phone as on a
+// desktop. Drawing a stroke is cheap since they became thin quads; what a lower
+// level saves is the simulation (a smaller grid, more of it drawn), bloom and
+// the fluid. Before this, level 1 drew 5k strokes 2.75x longer, and the words
+// dissolved into loose fur.
 export const LEVELS = {
-  1: { grid: 256, glow: 1, dprCap: 1, bloom: 0, fluidRes: 64, fluidIter: 6, dust: 900 },
+  1: { grid: 256, keep: 0.56, lookSize: 704, glow: 0.75, dprCap: 1, bloom: 0, fluidRes: 64, fluidIter: 6, dust: 900 },
   // `glow` is the light each particle carries: with more of them, finer, the
   // name would come out brighter and whiter than the 512² look it was tuned on,
   // so each carries less (measured: the same mean brightness as before).
-  2: { grid: 448, glow: 0.76, dprCap: 1.25, bloom: 0.75, fluidRes: 96, fluidIter: 10, dust: 2200 },
+  2: { grid: 448, keep: 0.185, lookSize: 704, glow: 0.75, dprCap: 1.25, bloom: 0.75, fluidRes: 96, fluidIter: 10, dust: 2200 },
   // 1.5, not 2: measured on an M-series MacBook, the bloom at a full retina
   // buffer dropped the hero to ~50fps; at 1.5 it holds 60 and the difference
   // in the particles is not visible.
