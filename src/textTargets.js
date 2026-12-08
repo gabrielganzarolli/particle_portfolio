@@ -110,7 +110,7 @@ function rasterizeRows(phrase) {
 // longest single word, GANZAROLLI, allows, broken onto lines at their spaces
 // and stacked, so they come close to the size of WORK and ABOUT ME instead of
 // being squeezed onto one line.
-// The game's digits and shapes keep their own sizing.
+// Rows (\n-separated phrases) keep their own sizing.
 const LONGEST_WORD = 'GANZAROLLI';
 const WORD_LINE = 1.1; // line height, in font sizes
 const isWord = (phrase) => /^[A-ZÀ-Ý ]+$/.test(phrase);

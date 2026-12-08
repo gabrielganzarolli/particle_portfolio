@@ -7,6 +7,7 @@ varying vec3  vColor;
 varying float vSpeed;
 varying float vFocus;
 varying float vAngle;
+varying float vLenK;
 
 void main() {
   vec2 c = gl_PointCoord - vec2(0.5);
@@ -20,7 +21,7 @@ void main() {
     float cs0 = cos(vAngle);
     float sn0 = sin(vAngle);
     vec2 r0 = vec2(cs0 * c.x + sn0 * c.y, -sn0 * c.x + cs0 * c.y);
-    float thin0 = 2.2 / max(uLineLen, 1.0);
+    float thin0 = 2.2 / max(uLineLen * vLenK, 1.0);
     float line0 = (1.0 - smoothstep(0.035 * thin0, 0.075 * thin0, abs(r0.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r0.x)));
     if (line0 < 0.004) discard;
     vec3 col0 = vColor * 0.9 * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
@@ -52,7 +53,7 @@ void main() {
   float cs = cos(vAngle);
   float sn = sin(vAngle);
   vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
-  float thin = 2.2 / max(uLineLen, 1.0);
+  float thin = 2.2 / max(uLineLen * vLenK, 1.0);
   float line = (1.0 - smoothstep(0.035 * thin, 0.075 * thin, abs(r.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
   a = mix(a, line, uLines);
   base = mix(base, vColor * 0.9, uLines);

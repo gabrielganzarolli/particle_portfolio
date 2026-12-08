@@ -14,6 +14,9 @@ uniform float uMinSize;    // smallest point drawn, in device pixels
 uniform float uLines;      // 0 = round particles, 1 = short strokes
 uniform float uLineLen;    // stroke length, as a multiple of the round sprite
 uniform float uLineKeep;   // share of the particles drawn as strokes (fewer, longer)
+uniform sampler2D uFluid;  // screen-space velocity the pointer and scroll stir (fluid.js)
+uniform float uFur;        // how far a stroke turns into that flow, 0..1
+uniform float uFurSens;    // flow speed at which a stroke is fully combed
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -23,6 +26,7 @@ varying vec3  vColor;
 varying float vSpeed;
 varying float vFocus;
 varying float vAngle;
+varying float vLenK;   // this stroke's length, as a share of uLineLen
 
 void main() {
   vec4 p = texture2D(uPositions, aRef);
@@ -62,7 +66,31 @@ void main() {
   // field so neighbours run in the same direction, like hatching, with a
   // little scatter per particle.
   vAngle = snoise(p.xyz * 0.3 + 7.0) * 3.14159 + (rnd - 0.5) * 0.18;
-  gl_PointSize *= mix(1.0, uLineLen, uLines);
+
+  // Fur: where the pointer has stirred the fluid, each stroke is combed
+  // towards the flow, and as the fluid settles it springs back to its rest
+  // direction. Each hair gives a little differently, so it ruffles rather
+  // than turning as one sheet. Strokes have no head or tail, so the flow
+  // direction closest to the rest one is used and nothing flips 180°.
+  vec4 clipF = projectionMatrix * mv;
+  vec2 fuv = clipF.xy / max(clipF.w, 1e-3) * 0.5 + 0.5;
+  vec2 inF = step(vec2(0.0), fuv) * step(fuv, vec2(1.0));
+  vec2 flow = texture2D(uFluid, fuv).xy * inF.x * inF.y;
+  float fm = length(flow);
+  float give = 0.65 + 0.7 * fract(rnd * 7.13);
+  float bend = clamp(smoothstep(0.0, uFurSens, fm) * uFur * give, 0.0, 1.0);
+  // gl_PointCoord runs downwards, the fluid's v upwards.
+  vec2 fd = vec2(flow.x, -flow.y) / max(fm, 1e-6);
+  vec2 rest = vec2(cos(vAngle), sin(vAngle));
+  if (dot(rest, fd) < 0.0) fd = -fd;
+  vec2 dir = normalize(mix(rest, fd, bend) + vec2(1e-5, 0.0));
+  vAngle = atan(dir.y, dir.x);
+  // Each stroke has its own length, from half to one and a half times
+  // uLineLen, so the fur is not uniform. The fragment shader keeps the line
+  // equally thin whatever its length (vLenK).
+  float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
+  vLenK = 0.5 + lenRnd;
+  gl_PointSize *= mix(1.0, uLineLen * vLenK, uLines);
   // Long strokes flung off the plane mid-morph grow several times over; past
   // this the square sprite costs far more to fill than the line is worth.
   gl_PointSize = min(gl_PointSize, 256.0);

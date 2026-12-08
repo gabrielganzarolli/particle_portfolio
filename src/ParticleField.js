@@ -61,14 +61,6 @@ const DEFAULTS = {
   dof: 0.33,
 };
 
-/**
- * The game's virtual phrase. Its destinations are not a texture but are
- * computed in the game's sim programs from the game uniforms
- * (src/game/shaders/game.glsl).
- */
-export const GAME_PHRASE = Object.freeze({ game: true });
-
-const SLOTS = 10;
 
 export class ParticleField {
   /**
@@ -102,9 +94,6 @@ export class ParticleField {
     this.morph = 0;
     this.indexA = 0;
     this.indexB = 0;
-    this.gameIndex = -1;
-    this.scoreIndex = -1;
-    this.gameBudget = null;
     this.#applyTargets();
   }
 
@@ -126,24 +115,12 @@ export class ParticleField {
 
   #target(i) {
     if (this.targets[i]) return this.targets[i];
-    if (this.phrases[i]?.game === true) {
-      this.targets[i] = this.#gameTarget();
-      this.bounds[i] = { halfW: 0, halfH: 0 };
-      return this.targets[i];
-    }
     const { positions, jitter, bounds } = buildTarget(this.phrases[i], {
       count: this.count,
       fieldWidth: this.fieldWidth,
     });
     this.#store(i, positions, jitter, bounds);
     return this.targets[i];
-  }
-
-  // The sim reads the game's destinations from its uniforms; the texture only
-  // fills the uTargetA/B slot on that end of the morph.
-  #gameTarget() {
-    if (!this.gameTexture) this.gameTexture = toDataTexture(new Float32Array(4), 1);
-    return this.gameTexture;
   }
 
   #store(i, positions, jitter, bounds) {
@@ -162,8 +139,7 @@ export class ParticleField {
   async buildRemaining() {
     const phrases = this.phrases;
     for (let i = 0; i < phrases.length; i++) {
-      // The game has no texture to build; the score is built by setPhrase.
-      if (this.targets[i] || phrases[i]?.game === true || i === this.scoreIndex) continue;
+      if (this.targets[i]) continue;
       const { positions, jitter, bounds } = await buildTargetInSlices(phrases[i], {
         count: this.count,
         fieldWidth: this.fieldWidth,
@@ -211,7 +187,6 @@ export class ParticleField {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(index);
     u.uTargetB.value = this.pending.targets[index];
-    this.gameEnds.uGameA.value = this.gameEnds.uGameB.value = 0;
     this.setMorph(0);
   }
 
@@ -283,28 +258,6 @@ export class ParticleField {
     this.posVar.material.uniforms.uDt = { value: 0 };
 
     const uTime = { value: 0 };
-    // Game uniforms (src/game/shaders/game.glsl). The hero's programs have none
-    // of them: they only reach the game's variants of the velocity, position
-    // and points programs (src/game/gpu.js), which share these objects.
-    this.gameUniforms = {
-      uGameLocal: { value: null },
-      uGameEnds: { value: new THREE.Vector4() },
-      uGameActive: { value: 0 },
-      uShip: { value: new Float32Array(4) },
-      uShipRot: { value: new Float32Array([1, 0]) },
-      uMeteor: { value: new Float32Array(SLOTS * 4) },
-      uMeteorRot: { value: new Float32Array(SLOTS * 2) },
-      uGameSpeed: { value: 0 },
-      uGameDist: { value: 0 },
-      uGameAlive: { value: 1 },
-      uDeadFor: { value: 0 },
-      uBurst: { value: 0 },
-      uGameTime: uTime,
-    };
-    // Which end of the morph is the game.
-    this.gameEnds = { uGameA: { value: 0 }, uGameB: { value: 0 } };
-    // The points' blend from the hero's look to the game's.
-    this.gameLook = { value: 0 };
 
     Object.assign(this.velVar.material.uniforms, {
       uTime,
@@ -397,13 +350,6 @@ export class ParticleField {
       }
     }
     const geometry = this.#geometryFor(kept, picks);
-    // The game draws round particles, not strokes, and needs all of them: its
-    // ship, ring and meteors are made of particles and were budgeted on the
-    // whole field. It gets a geometry with every particle (useGameShaders).
-    const all = Array.from({ length: this.count }, (_, i) => i);
-    this.fullGeometry = this.#geometryFor(all, new Float32Array(this.count));
-    // Round-particle size for this grid, as the game was tuned on it.
-    this.dotSize = DEFAULTS.pointSize * (512 / this.size);
 
     this.palette = createPaletteTexture(this.paletteName);
 
@@ -426,6 +372,9 @@ export class ParticleField {
         uLines: { value: 1 },
         uLineLen: { value: 22 },
         uLineKeep: { value: STROKE_KEEP },
+        uFluid: { value: null },
+        uFur: { value: 1 },
+        uFurSens: { value: 0.12 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },
@@ -449,8 +398,6 @@ export class ParticleField {
     const u = this.velVar.material.uniforms;
     u.uTargetA.value = this.#target(this.indexA);
     u.uTargetB.value = this.#target(this.indexB);
-    this.gameEnds.uGameA.value = this.phrases[this.indexA]?.game === true ? 1 : 0;
-    this.gameEnds.uGameB.value = this.phrases[this.indexB]?.game === true ? 1 : 0;
   }
 
   /**
@@ -492,7 +439,7 @@ export class ParticleField {
     return this.morph >= 0.5 ? this.indexB : this.indexA;
   }
 
-  /** Sets the morph; the game's position program shares the same uniform. */
+  /** Sets the morph. */
   setMorph(t) {
     this.morph = t;
     this.velVar.material.uniforms.uMorph.value = t;
@@ -529,7 +476,6 @@ export class ParticleField {
       camera.projectionMatrix,
       camera.matrixWorldInverse
     );
-    // The game's chase camera is not looking at the origin; it passes its own.
     this.material.uniforms.uFocus.value = focus ?? camera.position.length();
   }
 
@@ -545,130 +491,14 @@ export class ParticleField {
     pu.uDt.value = dt;
     vu.uDt.value = dt;
     vu.uTime.value = elapsed;
-    if (this.fluid) vu.uFluid.value = this.fluid.texture;
-
-    const g = this.gameUniforms;
-    g.uDeadFor.value = g.uGameAlive.value > 0.5 ? 0 : g.uDeadFor.value + dt;
+    if (this.fluid) {
+      vu.uFluid.value = this.fluid.texture;
+      this.material.uniforms.uFluid.value = this.fluid.texture;
+    }
 
     this.gpu.compute();
     this.material.uniforms.uPositions.value =
       this.gpu.getCurrentRenderTarget(this.posVar).texture;
-    // The burst is a one-frame impulse.
-    g.uBurst.value = 0;
-  }
-
-  // ---------------------------------------------------------------- game
-
-  /**
-   * Mark which phrase indices are the game and its score. An index at or past
-   * the end of the set appends GAME_PHRASE (or a placeholder score) to it.
-   */
-  setGame(gameIndex, scoreIndex) {
-    const extend = (i, phrase) => {
-      if (i < this.phrases.length) return;
-      this.phrases[i] = phrase;
-      this.targets[i] = null;
-      this.bounds[i] = null;
-    };
-    extend(gameIndex, GAME_PHRASE);
-    extend(scoreIndex, '0,0 s');
-    this.gameIndex = gameIndex;
-    this.scoreIndex = scoreIndex;
-    this.#applyTargets();
-  }
-
-  /**
-   * The game's particle budget (src/game/budget.js) and each particle's local
-   * offset and base brightness (src/game/shapes.js, size×size RGBA).
-   */
-  setGameBudget(budget, local) {
-    this.gameBudget = budget;
-    const g = this.gameUniforms;
-    g.uGameLocal.value?.dispose();
-    g.uGameLocal.value = toDataTexture(local, this.size);
-    g.uGameEnds.value.set(budget.flame, budget.shipEnd, budget.ringEnd, budget.meteorEnd);
-    g.uGameActive.value = budget.active;
-  }
-
-  /** This frame's world, as gameUniforms() in src/game/world.js returns it. */
-  setGameState(u) {
-    const g = this.gameUniforms;
-    g.uShip.value.set(u.ship);
-    g.uShipRot.value.set(u.shipRot);
-    g.uMeteor.value.set(u.meteors);
-    g.uMeteorRot.value.set(u.meteorRot);
-    g.uGameSpeed.value = u.speed;
-    g.uGameDist.value = u.distance;
-    g.uGameAlive.value = u.alive;
-  }
-
-  /**
-   * 0..1: how far the points take the game's look (per-role size and
-   * brightness, white, weak depth of field, parked particles hidden) rather
-   * than the hero's. Only the game's points program reads it.
-   */
-  setGameLook(amount) {
-    this.gameLook.value = Math.min(1, Math.max(0, amount));
-  }
-
-  /**
-   * Build the game's programs once, with `build` (buildGamePrograms from
-   * src/game/gpu.js, which lives in the game chunk). Resolves when they are
-   * compiled; useGameShaders() needs that.
-   */
-  loadGameShaders(build) {
-    this.gameShaders ??= build(this).then(
-      (programs) => {
-        this.gamePrograms = programs;
-      },
-      (err) => {
-        this.gameShaders = null;
-        throw err;
-      }
-    );
-    return this.gameShaders;
-  }
-
-  /**
-   * Bind the game's programs (true) or the hero's (false). The game binds its
-   * own while a run is on and hands the hero's back before the hero resumes.
-   */
-  useGameShaders(on) {
-    if (on && !this.gamePrograms) throw new Error('useGameShaders: the game shaders are not loaded');
-    const p = on ? this.gamePrograms : this.heroPrograms;
-    if (!p || this.velVar.material === p.velocity) return;
-    this.heroPrograms ??= { velocity: this.velVar.material, position: this.posVar.material, points: this.material };
-    this.velVar.material = p.velocity;
-    this.posVar.material = p.position;
-    this.points.material = p.points;
-    this.heroGeometry ??= this.points.geometry;
-    this.points.geometry = on ? this.fullGeometry : this.heroGeometry;
-  }
-
-  /** Kick the ship, flame and ring outward on the next frame. */
-  pulseBurst() {
-    this.gameUniforms.uBurst.value = 1;
-  }
-
-  /**
-   * Replace phrase `index` with `text`, sampled in slices between frames. The
-   * old destinations stay in use until the new ones are ready.
-   */
-  async setPhrase(index, text) {
-    const token = {};
-    (this.phraseJobs ??= new Map()).set(index, token);
-    const { positions, jitter, bounds } = await buildTargetInSlices(text, {
-      count: this.count,
-      fieldWidth: this.fieldWidth,
-    });
-    // A newer call for the same index won; this result is stale.
-    if (this.phraseJobs.get(index) !== token) return;
-    this.phraseJobs.delete(index);
-    const old = this.targets[index];
-    this.phrases[index] = text;
-    this.#store(index, positions, jitter, bounds);
-    old?.dispose();
-    this.#applyTargets();
   }
 
   /** The current particle positions (xyzw per particle). For checks only. */
@@ -680,15 +510,10 @@ export class ParticleField {
   }
 
   dispose() {
-    this.useGameShaders(false);
-    if (this.gamePrograms) for (const m of Object.values(this.gamePrograms)) m.dispose();
     this.gpu.dispose();
-    (this.heroGeometry ?? this.points.geometry).dispose();
-    this.fullGeometry?.dispose();
+    this.points.geometry.dispose();
     this.material.dispose();
     for (const t of this.targets) t?.dispose();
-    this.gameUniforms.uGameLocal.value?.dispose();
-    this.gameTexture?.dispose();
     this.palette.dispose();
   }
 }

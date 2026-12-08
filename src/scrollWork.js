@@ -3,10 +3,11 @@ const smooth01 = (v) => {
   const t = clamp01(v);
   return t * t * (3 - 2 * t);
 };
-// A backdrop-free section (data-fade="soft") dims the word behind it only
-// this far, reached when the section covers SOFT_FADE_AT of the viewport, so
-// the list stays legible and WORK stays visible under it.
-const SOFT_DIM = 0.5;
+// A backdrop-free section (data-fade="soft") dims the word behind it by this
+// much, reached when the section covers SOFT_FADE_AT of the viewport, so the
+// text stays legible and the word stays visible under it. (0.5 read as only
+// ~20% darker: overlapping strokes saturate.)
+const SOFT_DIM = 0.8;
 const SOFT_FADE_AT = 0.6;
 
 // One dial for how fast everything scroll-linked feels. Every duration below is
