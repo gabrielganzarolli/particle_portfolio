@@ -22,13 +22,6 @@ const FOV = 50;
 const FIELD_WIDTH = 10;
 const FILL = 0.86; // fraction of the viewport width the phrase spans
 
-// Margin around the phrase's own letterforms, in world units — the hover box is
-// measured from the glyphs at build time, not from the raster box, which is far
-// taller and wider than the word and made the hover trigger from empty space.
-const HOVER_MARGIN = 0.12;
-// Hysteresis, so a cursor resting on the boundary doesn't chatter.
-const HOVER_SLACK = 0.18;
-
 // Scroll-triggered morph. Scroll decides which phrase should be showing; the
 // change itself runs on its own clock. A morph that tracked the scroll
 // position finished only when the scroll did, and the particles need about a
@@ -182,8 +175,8 @@ async function boot() {
 
   const post = createPost(renderer, field.scene, camera, { background, bloomScale: L.bloom });
 
-  // At the top of the page the morph runs REST -> PRODUCT DESIGNER under hover;
-  // once scrolling starts it hands over to the scroll chain.
+  // At the top of the page the field rests on the name (the REST/HOVER pair at
+  // zero); once scrolling starts it hands over to the scroll chain.
   let pairA = REST;
   let pairB = HOVER;
   field.setPair(pairA, pairB);
@@ -258,31 +251,10 @@ async function boot() {
     { passive: true }
   );
 
-  // Hover ---------------------------------------------------------------
-  let hovering = false;
-  let morphT = 0; // raw 0..1 ramp for hover; ease() is applied on the way to the shader
-
-  /** Is the cursor on the word itself? Tested against its measured ink extent. */
-  function pointerOverText() {
-    if (!pointer.targetActive || !pointer.hasSample) return false;
-    // Widen the box slightly once already inside, so resting on the edge
-    // doesn't flip the state every frame.
-    const slack = HOVER_MARGIN + (hovering ? HOVER_SLACK : 0);
-    const p = pointer.target;
-    const restBounds = field.boundsOf(REST);
-    return (
-      Math.abs(p.x) < restBounds.halfW + slack && Math.abs(p.y) < restBounds.halfH + slack
-    );
-  }
-
-  // Touch devices have no hover, so a tap on the hero toggles PRODUCT DESIGNER.
-  let tapped = false;
-  window.addEventListener('click', (e) => {
-    if (window.scrollY > 4 || chainShown > 0 || swap) return;
-    if (e.target.closest?.('a, button, section, footer')) return;
-    if (coarsePointer && !reducedMotion) tapped = !tapped;
-  });
-
+  // The name holds at the top of the page: no hover or tap turns it into
+  // PRODUCT DESIGNER any more. morphT is the raw 0..1 ramp of the current
+  // pair; ease() is applied on the way to the shader.
+  let morphT = 0;
 
   // Scroll morph state (see CHAIN_MS above) --------------------------------
   let chainShown = 0; // what the field displays, 0..CHAIN_MAX
@@ -467,7 +439,6 @@ async function boot() {
         const link = Math.min(Math.floor(chainShown), CHAIN_MAX - 1);
         usePair(CHAIN[link], CHAIN[link + 1]);
         morphT = chainShown - link;
-        hovering = false;
         transitioning = moving;
       } else if (pairB !== HOVER) {
         // Leaving the chain for hover mode. Both show REST at zero, so this
@@ -477,14 +448,12 @@ async function boot() {
         morphT = Math.max(morphT - rate, 0);
         if (morphT === 0) usePair(REST, HOVER);
         if (morphT === 0 && was > 0) landedAt = now;
-        hovering = false;
         transitioning = morphT > 0;
       } else {
-        hovering = coarsePointer ? tapped : pointerOverText();
         const was = morphT;
-        morphT = THREE.MathUtils.clamp(morphT + (hovering ? rate : -rate), 0, 1);
-        if (morphT !== was && (morphT === 0 || morphT === 1)) landedAt = now;
-        transitioning = morphT > 0 && morphT < 1;
+        morphT = Math.max(morphT - rate, 0);
+        if (morphT === 0 && was > 0) landedAt = now;
+        transitioning = morphT > 0;
       }
 
       field.setMorph(ease(morphT));
@@ -548,7 +517,6 @@ async function boot() {
       frames,
       level,
       paused,
-      hovering,
       morphT: +morphT.toFixed(3),
       chainShown: +chainShown.toFixed(3),
       pair: `${label(pairA)} -> ${label(pairB)}`,
