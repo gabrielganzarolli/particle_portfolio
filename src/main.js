@@ -17,6 +17,7 @@ import { FIELD_DEFAULTS } from './ParticleField.js';
 import { readSavedPreset, applyPreset, snapshot } from './tuning.js';
 import shippedPreset from './preset.json';
 import { attachScrollStops } from './scrollStops.js';
+import { WORK_V, CASE_MODE, CASE_PHRASES, setupWorkVariant } from './workVariants.js';
 
 const FOV = 50;
 const FIELD_WIDTH = 10;
@@ -73,8 +74,10 @@ const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
-let PHRASES = ALL_PHRASES[lang] ?? ALL_PHRASES.en;
+// SPIKE (workVariants.js): with ?v=b or ?v=c the field also spells the cases.
+const CASE_BASE = 4;
+const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en), ...(CASE_MODE ? CASE_PHRASES : [])];
+let PHRASES = phrasesFor(lang);
 
 // The phrases scroll walks through, in order. Scroll position maps to a single
 // scalar over this chain: 0..1 is REST -> WORK, 1..2 is WORK -> ABOUT. Because
@@ -188,6 +191,7 @@ async function boot() {
     field.setPair(a, b);
   }
 
+  const activeCase = setupWorkVariant({ coarsePointer });
   const scrollWork = createScrollWork();
 
   const pointer = new Pointer(canvas, camera);
@@ -258,6 +262,12 @@ async function boot() {
 
   // Scroll morph state (see CHAIN_MS above) --------------------------------
   let chainShown = 0; // what the field displays, 0..CHAIN_MAX
+  // SPIKE: while the chain rests on WORK, the field can spell a case instead
+  // (caseShown), morphing to caseTo over caseT. The chain's middle phrase is
+  // whatever caseShown is, so leaving for ABOUT ME needs no detour via WORK.
+  let caseShown = WORK;
+  let caseTo = WORK;
+  let caseT = 0;
   let lastScrollY = window.scrollY;
   let scrollDir = 1;
   let landedAt = -Infinity; // when the field last arrived on a phrase
@@ -424,7 +434,9 @@ async function boot() {
       // each particle over smoothstep(s, s + 0.45, uMorph) with s up to 0.55, so
       // the last particles only land when uMorph reaches exactly 1. An
       // asymptotic approach would leave the phrase permanently half-formed.
-      const target = chainTarget(mapped);
+      let target = chainTarget(mapped);
+      // A case morph in progress finishes before the chain moves on.
+      if (CASE_MODE && caseTo !== caseShown) target = 1;
       const before = chainShown;
       const diff = target - chainShown;
       chainShown += Math.sign(diff) * Math.min(Math.abs(diff), rate);
@@ -435,15 +447,41 @@ async function boot() {
       if (chainShown > 1 || (formed && chainShown === 1)) release('work');
       if (chainShown === 2 && formed) release('about');
 
-      if (chainShown > 0.0005) {
+      const chain = [REST, caseShown, ABOUT];
+      if (CASE_MODE && chainShown === 1 && target === 1) {
+        const c = activeCase(vh);
+        const want = c === null ? WORK : CASE_BASE + c;
+        if (caseTo === caseShown && want !== caseShown) {
+          caseTo = want;
+          caseT = 0;
+        }
+        if (caseTo !== caseShown) {
+          caseT = Math.min(1, caseT + rate);
+          usePair(caseShown, caseTo);
+          morphT = caseT;
+          transitioning = true;
+          if (caseT === 1) {
+            caseShown = caseTo;
+            caseT = 0;
+            landedAt = now;
+            usePair(caseShown, ABOUT);
+            morphT = 0;
+          }
+        } else {
+          usePair(caseShown, ABOUT);
+          morphT = 0;
+        }
+      } else if (chainShown > 0.0005) {
         const link = Math.min(Math.floor(chainShown), CHAIN_MAX - 1);
-        usePair(CHAIN[link], CHAIN[link + 1]);
+        usePair(chain[link], chain[link + 1]);
         morphT = chainShown - link;
         transitioning = moving;
       } else if (pairB !== HOVER) {
         // Leaving the chain for hover mode. Both show REST at zero, so this
         // only has to wait out any residual blend before swapping.
         chainShown = 0;
+        caseShown = caseTo = WORK;
+        caseT = 0;
         const was = morphT;
         morphT = Math.max(morphT - rate, 0);
         if (morphT === 0) usePair(REST, HOVER);

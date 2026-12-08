@@ -443,3 +443,137 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   opacity: 0 !important;
   transition: opacity var(--dur-out) var(--ease-in);
 }
+
+/* ------------------------------------------------------------------------
+   SPIKE: Work section prototypes (?v=a|b|c, src/workVariants.js).
+   Throwaway; the one kept gets rebuilt properly.
+   ------------------------------------------------------------------------ */
+
+.workv-switch {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 18, 27, 0.92);
+  border: 1px solid rgba(244, 236, 220, 0.14);
+  font-size: 0.8125rem;
+  pointer-events: auto;
+}
+
+.workv-switch a {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  color: rgba(244, 236, 220, 0.6);
+  text-decoration: none;
+}
+
+.workv-switch a[aria-current='page'] {
+  background: rgba(244, 236, 220, 0.92);
+  color: #0b0a10;
+}
+
+/* A and B: the titles in the fur words' own type. */
+html[data-workv='a'] .case + .case,
+html[data-workv='b'] .case + .case,
+html[data-workv='c'] .case + .case {
+  border-top: 0;
+}
+
+html[data-workv='a'] .case a,
+html[data-workv='b'] .case a {
+  display: block;
+  padding: clamp(1.75rem, 5vh, 3.5rem) 0;
+}
+
+html[data-workv='a'] .case:nth-child(even) a,
+html[data-workv='b'] .case:nth-child(even) a {
+  text-align: right;
+}
+
+html[data-workv='a'] .case-title,
+html[data-workv='b'] .case-title {
+  font-weight: 800;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  font-size: clamp(2.4rem, 8.4vw, 8.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  color: rgba(244, 236, 220, 0.94);
+  filter: url(#fur-warp);
+  text-shadow: 0 0 18px rgba(214, 220, 240, 0.18);
+  transition:
+    opacity var(--dur-move) var(--ease-out),
+    transform var(--dur-move) var(--ease-out);
+}
+
+html[data-workv='a'] .case a:hover .case-title,
+html[data-workv='a'] .case a:focus-visible .case-title,
+html[data-workv='b'] .case a:hover .case-title,
+html[data-workv='b'] .case a:focus-visible .case-title {
+  filter: url(#fur-warp-hot);
+  transform: none;
+}
+
+html[data-workv='a'] .case-year,
+html[data-workv='b'] .case-year {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+}
+
+/* B: the case under the pointer is the one the fur spells; the rest step back
+   so the field shows through. */
+html[data-workv='b'] .cases:has(a:hover) .case-title,
+html[data-workv='b'] .cases:has(a:focus-visible) .case-title {
+  opacity: 0.22;
+}
+
+html[data-workv='b'] .cases .case a:hover .case-title,
+html[data-workv='b'] .cases .case a:focus-visible .case-title {
+  opacity: 1;
+}
+
+/* C: each case is a screen; the fur spells the title, the HTML keeps the
+   year and the way in. */
+html[data-workv='c'] .case a {
+  min-height: 100vh;
+  min-height: 100lvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0 18vh;
+}
+
+html[data-workv='c'] .case-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html[data-workv='c'] .case-year {
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+}
+
+html[data-workv='c'] .case-open {
+  font-size: 0.9375rem;
+  color: var(--ink);
+  border-bottom: 1px solid rgba(244, 236, 220, 0.35);
+  padding-bottom: 0.2rem;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+html[data-workv='c'] .case a:hover .case-open,
+html[data-workv='c'] .case a:focus-visible .case-open {
+  border-color: var(--ink);
+}

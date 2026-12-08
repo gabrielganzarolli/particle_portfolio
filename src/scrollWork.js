@@ -111,6 +111,8 @@ export function createScrollWork() {
   // A section marked data-fade="soft" has no backdrop of its own: the word
   // behind it stays on screen, dimmed by SOFT_DIM, and keeps being drawn.
   const softFade = solids.map((el) => el.dataset.fade === 'soft');
+  // SPIKE (workVariants.js): a section may ask for its own dim.
+  const softDim = solids.map((el) => parseFloat(el.dataset.softDim ?? String(SOFT_DIM)));
 
   const solidTops = new Float64Array(solids.length);
   const solidBottoms = new Float64Array(solids.length);
@@ -158,7 +160,7 @@ export function createScrollWork() {
         const visible = Math.min(solidBottoms[i], viewH) - Math.max(top, 0);
         if (visible > 0) {
           const share = clamp01(visible / viewH);
-          if (softFade[i]) fade = Math.max(fade, SOFT_DIM * smooth01(share / SOFT_FADE_AT));
+          if (softFade[i]) fade = Math.max(fade, softDim[i] * smooth01(share / SOFT_FADE_AT));
           else coverage = Math.max(coverage, share);
         }
 
