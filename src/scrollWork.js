@@ -1,4 +1,14 @@
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth01 = (v) => {
+  const t = clamp01(v);
+  return t * t * (3 - 2 * t);
+};
+// A backdrop-free section (data-fade="soft") dims the word behind it by this
+// much, reached when the section covers SOFT_FADE_AT of the viewport, so the
+// text stays legible and the word stays visible under it. (0.5 read as only
+// ~20% darker: overlapping strokes saturate.)
+const SOFT_DIM = 0.8;
+const SOFT_FADE_AT = 0.6;
 
 // One dial for how fast everything scroll-linked feels. Every duration below is
 // a fraction of viewport height, so raising this spreads each motion over more
@@ -98,6 +108,10 @@ export function createScrollWork() {
     parseFloat(el.dataset.opaqueTo ?? '1'),
   ]);
 
+  // A section marked data-fade="soft" has no backdrop of its own: the word
+  // behind it stays on screen, dimmed by SOFT_DIM, and keeps being drawn.
+  const softFade = solids.map((el) => el.dataset.fade === 'soft');
+
   const solidTops = new Float64Array(solids.length);
   const solidBottoms = new Float64Array(solids.length);
   let lastChrome = -1;
@@ -112,7 +126,7 @@ export function createScrollWork() {
       if (open) reveals.flush(name);
     },
 
-    /** @returns {{ workProgress:number, aboutProgress:number, coverage:number, hidden:boolean }} */
+    /** @returns {{ workProgress:number, aboutProgress:number, coverage:number, fade:number, hidden:boolean }} */
     update(vh) {
       const scrollY = window.scrollY;
 
@@ -136,15 +150,20 @@ export function createScrollWork() {
       // Drives the particle dim, and correctly drops back to 0 in the gap
       // between the sections where the field is meant to be visible again.
       let coverage = 0;
+      let fade = 0;
       let hidden = false;
       for (let i = 0; i < solids.length; i++) {
         const top = solidTops[i];
         const h = solidBottoms[i] - top;
         const visible = Math.min(solidBottoms[i], viewH) - Math.max(top, 0);
-        if (visible > 0) coverage = Math.max(coverage, clamp01(visible / viewH));
+        if (visible > 0) {
+          const share = clamp01(visible / viewH);
+          if (softFade[i]) fade = Math.max(fade, SOFT_DIM * smooth01(share / SOFT_FADE_AT));
+          else coverage = Math.max(coverage, share);
+        }
 
         const [from, to] = opaque[i];
-        if (top + h * from <= 0 && top + h * to >= viewH) hidden = true;
+        if (!softFade[i] && top + h * from <= 0 && top + h * to >= viewH) hidden = true;
       }
 
       // Document positions of the two section titles. offsetTop, not the
@@ -164,6 +183,7 @@ export function createScrollWork() {
         workProgress: clamp01(scrollY / workEnd),
         aboutProgress: clamp01((scrollY - aboutStart) / (aboutEnd - aboutStart)),
         coverage,
+        fade,
         hidden,
       };
     },

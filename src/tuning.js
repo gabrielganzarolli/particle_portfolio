@@ -10,6 +10,8 @@
  * #ajuste on this browser only.
  */
 
+import { STROKE_KEEP } from './ParticleField.js';
+
 const STORE_KEY = 'gg-preset-v1';
 
 export function readSavedPreset() {
@@ -38,6 +40,19 @@ export function snapshot({ tune, fieldDefaults, field, post, dust }) {
       size: pu.uSize.value,
       sizeVar: pu.uSizeVar.value,
       minSize: pu.uMinSize.value,
+      volume: pu.uVolume.value,
+      lines: pu.uLines.value,
+      lineLen: pu.uLineLen.value,
+      lineKeep: pu.uLineKeep.value,
+      lenVar: pu.uLenVar.value,
+      thick: pu.uThick.value,
+      taper: pu.uTaper.value,
+      curve: pu.uCurve.value,
+      scatter: pu.uScatter.value,
+      flowScale: pu.uFlowScale.value,
+      flowSeed: pu.uFlowSeed.value,
+      fur: pu.uFur.value,
+      furSens: pu.uFurSens.value,
       colorScale: pu.uColorScale.value,
       colorSpread: pu.uColorSpread.value,
       noiseScale: vu.uNoiseScale.value,
@@ -72,6 +87,17 @@ export function applyPreset(preset, { tune, fieldDefaults, field, post, dust }) 
   if (f.size !== undefined) pu.uSize.value = f.size;
   if (f.sizeVar !== undefined) pu.uSizeVar.value = f.sizeVar;
   if (f.minSize !== undefined) pu.uMinSize.value = f.minSize;
+  if (f.volume !== undefined) pu.uVolume.value = f.volume;
+  if (f.lines !== undefined) pu.uLines.value = f.lines;
+  if (f.lineLen !== undefined) pu.uLineLen.value = f.lineLen;
+  if (f.lineKeep !== undefined) pu.uLineKeep.value = f.lineKeep;
+  for (const [key, u] of [
+    ['lenVar', 'uLenVar'], ['thick', 'uThick'], ['taper', 'uTaper'], ['curve', 'uCurve'],
+    ['scatter', 'uScatter'], ['flowScale', 'uFlowScale'], ['flowSeed', 'uFlowSeed'],
+    ['fur', 'uFur'], ['furSens', 'uFurSens'],
+  ]) {
+    if (f[key] !== undefined) pu[u].value = f[key];
+  }
   if (f.colorScale !== undefined) pu.uColorScale.value = f.colorScale;
   if (f.colorSpread !== undefined) pu.uColorSpread.value = f.colorSpread;
   if (f.noiseScale !== undefined) vu.uNoiseScale.value = f.noiseScale;
@@ -108,7 +134,50 @@ export async function attachTuning(ctx) {
   };
   requestAnimationFrame(tick);
 
-  const field = pane.addFolder({ title: 'Partículas' });
+  // The hairs that make up the words. Every control is live; "Gerar
+  // variação" rolls a new combination inside ranges that still read as
+  // letters, and the approval below works for these values like any other.
+  const KEEP_MAX = STROKE_KEEP * 3;
+  const LINE_RANGES = {
+    lineLen: { label: 'comprimento', min: 4, max: 40, gen: [10, 30] },
+    lenVar: { label: 'variação de comprimento', min: 0, max: 1.8, gen: [0.2, 1.4] },
+    lineKeep: { label: 'quantidade', min: 0.01, max: KEEP_MAX, gen: [STROKE_KEEP * 0.5, STROKE_KEEP * 2] },
+    thick: { label: 'espessura', min: 0.3, max: 4, gen: [0.6, 2] },
+    taper: { label: 'afinar a ponta', min: 0, max: 1, gen: [0, 0.9] },
+    curve: { label: 'curvatura', min: 0, max: 1.5, gen: [0, 0.9] },
+    scatter: { label: 'desalinhamento', min: 0, max: 1.6, gen: [0.03, 0.5] },
+    flowScale: { label: 'tamanho dos redemoinhos (menor = maiores)', min: 0.05, max: 1.5, gen: [0.12, 0.7] },
+    flowSeed: { label: 'padrão', min: 0, max: 100, step: 0.01, gen: [0, 100] },
+    fur: { label: 'reação ao mouse', min: 0, max: 1, gen: [0.6, 1] },
+    furSens: { label: 'sensibilidade (menor = mais sensível)', min: 0.02, max: 0.6, gen: [0.06, 0.25] },
+  };
+  const lines = pane.addFolder({ title: 'Linhas (gerativo)', expanded: true });
+  const lineRows = Object.entries(LINE_RANGES).map(([key, r]) =>
+    lines.addBinding(state.field, key, { label: r.label, min: r.min, max: r.max, ...(r.step ? { step: r.step } : {}) })
+  );
+  const locks = Object.fromEntries(Object.keys(LINE_RANGES).map((k) => [k, false]));
+  const lockFolder = lines.addFolder({ title: 'Travar ao gerar', expanded: false });
+  for (const [key, r] of Object.entries(LINE_RANGES)) lockFolder.addBinding(locks, key, { label: r.label });
+  const history = [];
+  lines.addButton({ title: 'Gerar variação' }).on('click', () => {
+    history.push(structuredClone(state.field));
+    for (const [key, r] of Object.entries(LINE_RANGES)) {
+      if (locks[key]) continue;
+      const [a, b] = r.gen;
+      state.field[key] = +(a + Math.random() * (b - a)).toFixed(3);
+    }
+    sync();
+    for (const row of lineRows) row.refresh();
+  });
+  lines.addButton({ title: 'Desfazer geração' }).on('click', () => {
+    const prev = history.pop();
+    if (!prev) return;
+    Object.assign(state.field, prev);
+    sync();
+    for (const row of lineRows) row.refresh();
+  });
+
+  const field = pane.addFolder({ title: 'Partículas', expanded: false });
   field.addBinding(state.field, 'opacity', { label: 'brilho', min: 0.1, max: 1 });
   // Size, by the numbers. `px` is the particle's diameter in device pixels at
   // the phrase's own distance (type a value, or drag), the same quantity as the
@@ -129,6 +198,8 @@ export async function attachTuning(ctx) {
     pxRow.refresh();
   });
   field.addBinding(state.field, 'sizeVar', { label: 'variação de tamanho', min: 0, max: 1, step: 0.01 });
+  field.addBinding(state.field, 'lines', { label: 'linhas (0 = pontos)', min: 0, max: 1, step: 0.05 });
+  field.addBinding(state.field, 'volume', { label: 'volume (esfera)', min: 0, max: 1, step: 0.05 });
   field.addBinding(state.field, 'minSize', { label: 'tamanho mínimo (px)', min: 0.5, max: 4, step: 0.1 });
   field.addBinding(state.field, 'spring', { label: 'mola', min: 2, max: 30 });
   field.addBinding(state.field, 'damping', { label: 'amortecimento', min: 0.8, max: 0.99 });
@@ -146,8 +217,6 @@ export async function attachTuning(ctx) {
   mouse.addBinding(state.motion, 'dissipation', { label: 'dissipação', min: 0.9, max: 0.995 });
   mouse.addBinding(state.field, 'repel', { label: 'afastar', min: 0, max: 20 });
   mouse.addBinding(state.field, 'radius', { label: 'raio de afastar', min: 0.2, max: 4 });
-  mouse.addBinding(state.motion, 'parallaxX', { label: 'parallax horizontal', min: 0, max: 2 });
-  mouse.addBinding(state.motion, 'parallaxY', { label: 'parallax vertical', min: 0, max: 2 });
 
   const post = pane.addFolder({ title: 'Luz' });
   post.addBinding(state.post, 'bloom', { label: 'brilho difuso', min: 0, max: 2 });

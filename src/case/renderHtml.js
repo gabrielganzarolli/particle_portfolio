@@ -47,9 +47,9 @@ let allCases = PUBLISHED_CASES;
 const fig = (base) => (confidential ? `${base} is-confidential` : base);
 
 /**
- * Wraps one media element in the pane that frosts it.
+ * Wraps one media element in the opaque cover that hides it.
  *
- * A pseudo-element cannot be attached to <img> or <video>, so the glass needs
+ * A pseudo-element cannot be attached to <img> or <video>, so the cover needs
  * something of its own to sit in. The wrapper only appears on a confidential
  * case: every other page renders exactly the markup it did before, so this
  * cannot disturb a layout it is not needed in.
@@ -294,7 +294,6 @@ function hero(c, resolve) {
   return (
     `<header class="case-hero${cover ? '' : ' is-textonly'}">` +
     `<div class="case-eyebrow">` +
-    `<span class="case-index">${esc(c.index)}</span>` +
     (c.tag ? `<span class="case-tag">${esc(c.tag)}</span>` : '') +
     `</div>` +
     `<h1 class="case-title">${esc(c.title)}</h1>` +
@@ -461,7 +460,6 @@ function takeaways(c, resolve) {
     out +=
       `<section class="chapter">` +
       `<div class="chapter-head reveal">` +
-      `<p class="chapter-num">${esc(t.index)}</p>` +
       `<h2 class="chapter-title">${esc(t.title)}</h2>` +
       `</div>` +
       sections +
@@ -552,7 +550,6 @@ function more(current) {
       (c) =>
         `<li class="more-item reveal">` +
         `<a href="./${esc(c.slug)}.html">` +
-        `<span class="more-num">${esc(c.index)}</span>` +
         `<span class="more-title">${esc(c.title)}</span>` +
         `<span class="more-meta">${esc(c.discipline)}</span>` +
         `</a></li>`

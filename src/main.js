@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 
 import './styles.css';
-import { ParticleField, GAME_PHRASE } from './ParticleField.js';
+import { ParticleField } from './ParticleField.js';
 import { Pointer } from './pointer.js';
 import { readyFonts } from './textTargets.js';
 import { backgroundOf } from './palette.js';
 import { hidePreloader, showFatal } from './overlay.js';
 import { createScrollWork } from './scrollWork.js';
-import { storedLang, applyHomeLang, attachHomeToggle, onHomeSwitch } from './homeI18n.js';
+import { applyHomeLang, attachHomeToggle, onHomeSwitch } from './homeI18n.js';
 import { PHRASES as ALL_PHRASES } from './home.pt.js';
 import { LEVELS, detectLevel } from './quality.js';
 import { createFluid } from './fluid.js';
@@ -17,8 +17,6 @@ import { FIELD_DEFAULTS } from './ParticleField.js';
 import { readSavedPreset, applyPreset, snapshot } from './tuning.js';
 import shippedPreset from './preset.json';
 import { attachScrollStops } from './scrollStops.js';
-import { clickAction } from './game/clickRules.js';
-import { exitLabel } from './game/text.js';
 
 const FOV = 50;
 const FIELD_WIDTH = 10;
@@ -57,11 +55,8 @@ const SNAP_HOLD_MS = 1000;
 const FORMED_MS = 400;
 
 // Values the tuning panel (#ajuste) can change live, as Gabriel tuned them
-// (2026-11-23). Parallax is how far the camera drifts with the cursor, in
-// world units.
+// (2026-11-23). The camera no longer drifts with the cursor (parallax removed).
 const tune = {
-  parallaxX: 0.46,
-  parallaxY: 0.5,
   fluidPointer: 7.5,
   fluidScroll: 0.22,
   dissipation: 0.927,
@@ -78,15 +73,12 @@ const ABOUT = 3;
 // phrase into a texture at construction, so picking the wrong set here would
 // mean rebuilding it later; reading the stored choice first avoids that
 // entirely, and a returning visitor never sees the other language flash past.
-const lang = storedLang() ?? 'en';
+// The site is English only; the Portuguese switch was removed.
+const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-// After the name's phrases come the game's two virtual phrases: the game itself and the
-// space its score text is built into (src/game). Both are the same in either
-// language, so a language switch keeps their destinations.
-const SCORE_PLACEHOLDER = '0,0 s';
-const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en), GAME_PHRASE, SCORE_PLACEHOLDER];
+const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
 let PHRASES = ALL_PHRASES[lang] ?? ALL_PHRASES.en;
 
 // The phrases scroll walks through, in order. Scroll position maps to a single
@@ -164,14 +156,14 @@ async function boot() {
 
   await readyFonts();
   PHRASES = phrasesFor(lang);
-  // The game's phrase indices, after the name's phrases.
-  const GAME = (ALL_PHRASES[lang] ?? ALL_PHRASES.en).length;
-  const SCORE = GAME + 1;
 
   const fluid = createFluid(renderer, { res: L.fluidRes, iterations: L.fluidIter });
 
   const field = new ParticleField(renderer, {
     size: L.grid,
+    keep: L.keep,
+    headroom: /ajuste/.test(location.hash) ? 3 : 1,
+    lookSize: L.lookSize,
     glow: L.glow,
     fieldWidth: FIELD_WIDTH,
     phrases: PHRASES,
@@ -180,11 +172,11 @@ async function boot() {
     fluid,
   });
   field.scene.background = new THREE.Color(background);
-  // The field was built with both game phrases already; this only marks them.
-  field.setGame(GAME, SCORE);
   const dust = createDust(L.dust, { fieldWidth: FIELD_WIDTH, reducedMotion });
   dust.material.uniforms.uFluid.value = fluid.texture;
   field.scene.add(dust);
+  // The background motes are switched off: the word stands alone on black.
+  dust.visible = false;
 
   const post = createPost(renderer, field.scene, camera, { background, bloomScale: L.bloom });
 
@@ -231,7 +223,7 @@ async function boot() {
   }
 
   // gl_PointSize is in device pixels; convert world-space size to pixels. From
-  // the camera's current fov, which the game widens while it runs.
+  // the camera's fov.
   function applyPixelScale() {
     const pixelScale = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     field.setPixelScale(pixelScale);
@@ -268,7 +260,6 @@ async function boot() {
   let hovering = false;
   let morphT = 0; // raw 0..1 ramp for hover; ease() is applied on the way to the shader
 
-
   /** Is the cursor on the word itself? Tested against its measured ink extent. */
   function pointerOverText() {
     if (!pointer.targetActive || !pointer.hasSample) return false;
@@ -282,171 +273,14 @@ async function boot() {
     );
   }
 
-  const onName = (p) => {
-    const b = field.boundsOf(REST);
-    return Math.abs(p.x) < b.halfW + HOVER_MARGIN && Math.abs(p.y) < b.halfH + HOVER_MARGIN;
-  };
-
-  // Where a click lands on the plane the field lives on. Taken from the click
-  // itself: on a touch screen the pointer has already lifted and left by the
-  // time the click arrives, so the tracked pointer no longer has a position.
-  const clickRay = new THREE.Vector3();
-  const clickPoint = new THREE.Vector3();
-  function worldAt(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    clickRay
-      .set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1, 0.5)
-      .unproject(camera)
-      .sub(camera.position)
-      .normalize();
-    const t = -camera.position.z / clickRay.z;
-    return clickPoint.copy(camera.position).addScaledVector(clickRay, t);
-  }
-
-  // Clicking the name starts the game. Touch devices have no hover, so a tap
-  // anywhere else on the hero still toggles PRODUCT DESIGNER.
+  // Touch devices have no hover, so a tap on the hero toggles PRODUCT DESIGNER.
   let tapped = false;
   window.addEventListener('click', (e) => {
-    // The game handles its own clicks.
-    if (game?.active) return;
     if (window.scrollY > 4 || chainShown > 0 || swap) return;
     if (e.target.closest?.('a, button, section, footer')) return;
-    const at = worldAt(e.clientX, e.clientY);
-    const action = clickAction({ onName: onName(at), reducedMotion, gameActive: false });
-    if (action === 'startGame') {
-      startGame(REST);
-      return;
-    }
     if (coarsePointer && !reducedMotion) tapped = !tapped;
   });
 
-  // The game (src/game), loaded on the first click that starts it. Visitors
-  // who never click the name never download it.
-  let game = null;
-  let gameLoad = null;
-  let curLang = lang;
-  const exitButton = document.querySelector('[data-game-exit]');
-  // Disabled while the game runs: CSS only hides it, and a programmatic or
-  // assistive-tech click would still switch the page's language mid-game.
-  const langToggle = document.querySelector('[data-lang-toggle]');
-  // Made inert while the game runs: the keyboard cannot reach the page's links
-  // (focusing one would scroll the locked page under the game).
-  const pageParts = [document.querySelector('main'), document.querySelector('.overlay')].filter(Boolean);
-  let focusBefore = null; // what had the keyboard focus when the game entered
-  // Bumped by Esc: a start still loading the game module is dropped.
-  let startToken = 0;
-
-  /** Can the game start right now? */
-  function canStart() {
-    return !(reducedMotion || swap || chainShown > 0 || window.scrollY > 4);
-  }
-
-  function startGame(from) {
-    if (!canStart()) return;
-    const token = ++startToken;
-    const wanted = () => token === startToken && canStart();
-    gameLoad ??= import('./game/index.js').then(({ createGame }) => {
-      game = createGame({
-        field,
-        camera,
-        renderer,
-        indices: { REST, GAME, SCORE },
-        level: () => level,
-        lang: () => curLang,
-        // The pose the hero's next frame would set (see step()), read live:
-        // cameraZ follows a resize made mid-game.
-        heroPose: () => ({ px: camX * tune.parallaxX, py: camY * tune.parallaxY, pz: cameraZ }),
-        hooks: { onEnter: onGameEnter, onExited: onGameExited, onRunEnd: onGameRunEnd },
-      });
-      // From here on CSS alone shows it, while html.game-on is set.
-      if (exitButton) exitButton.hidden = false;
-      return game;
-    });
-    gameLoad.then(
-      (g) => {
-        // The visitor may have moved on while the module (and, on the first
-        // start, the game's programs) loaded.
-        if (!g.active && wanted()) g.start(from, wanted).catch((err) => console.warn(err));
-      },
-      (err) => {
-        gameLoad = null;
-        console.warn(err);
-      }
-    );
-  }
-
-  function onGameEnter() {
-    focusBefore = document.activeElement;
-    document.documentElement.classList.add('game-on');
-    if (langToggle) langToggle.disabled = true;
-    for (const el of pageParts) el.inert = true;
-    exitButton?.setAttribute('aria-label', exitLabel(curLang));
-    // The keyboard starts on the "×": the way out, and nothing to scroll to.
-    exitButton?.focus({ preventScroll: true });
-    document.body.style.cursor = '';
-    cursorHint = false;
-    dust.visible = false;
-    probingBefore = probing;
-    probing = false;
-    field.setDim(0);
-    field.setSnap(0);
-    field.setRepelScale(0);
-    post.setBloomScale(L.bloom);
-  }
-
-  function onGameExited() {
-    document.documentElement.classList.remove('game-on');
-    if (langToggle) langToggle.disabled = false;
-    for (const el of pageParts) el.inert = false;
-    // The focus goes back where it was (the language toggle too, which the
-    // game disabled), if that is still in the page; else it rests on body.
-    const back = focusBefore;
-    focusBefore = null;
-    if (document.activeElement === exitButton) exitButton.blur();
-    if (back && back !== document.body && back.isConnected && !back.disabled && !back.closest('[inert]')) {
-      back.focus({ preventScroll: true });
-    }
-    dust.visible = true;
-    // The probe gets back what the game took, unless a stepDown already
-    // reached level 1. Samples taken before the game do not count.
-    probing = probingBefore && level > 1;
-    probe.length = 0;
-    camera.fov = FOV;
-    camera.updateProjectionMatrix();
-    applyPixelScale();
-    // Back on the name. Set the pair directly: usePair's cache may already
-    // say REST -> HOVER (a game started from the name) while the field is on
-    // the game's own pair.
-    field.setPair(REST, HOVER);
-    pairA = REST;
-    pairB = HOVER;
-    field.setMorph(0);
-    morphT = 0;
-    chainShown = 0;
-    tapped = false;
-  }
-
-  // A run that ran slow steps the quality down; the next run's budget follows.
-  function onGameRunEnd({ slow }) {
-    if (slow && level > 1) stepDown();
-  }
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    startToken++; // drops a start still loading the module
-    // While starting, requestExit cancels the start (the hero was never left).
-    if (game?.active || game?.starting) game.requestExit();
-  });
-  exitButton?.addEventListener('click', () => game?.requestExit());
-
-  // The name reads as clickable: the cursor says so.
-  let cursorHint = false;
-  function updateCursor(atTop) {
-    const want = !reducedMotion && atTop && pointerOverText();
-    if (want === cursorHint) return;
-    cursorHint = want;
-    document.body.style.cursor = want ? 'pointer' : '';
-  }
 
   // Scroll morph state (see CHAIN_MS above) --------------------------------
   let chainShown = 0; // what the field displays, 0..CHAIN_MAX
@@ -460,9 +294,7 @@ async function boot() {
   // with the same landing as every other phrase change.
   let swap = null;
   onHomeSwitch(async (next) => {
-    // The toggle is hidden during the game; the field's phrases stay put.
-    if (swap || game?.active) return;
-    curLang = next;
+    if (swap) return;
     const phrases = phrasesFor(next);
     swap = { phase: 'preparing' };
     const index = field.currentIndex;
@@ -510,7 +342,6 @@ async function boot() {
   // Frame probe: steps the quality level down if frames run long ----------
   const probe = [];
   let probing = level > 1 && !/nivel/.test(location.hash);
-  let probingBefore = probing; // whether the probe was on when a game entered
 
   function stepDown() {
     level -= 1;
@@ -526,37 +357,16 @@ async function boot() {
   // Frame loop ----------------------------------------------------------
   let elapsed = 0;
   let frames = 0;
-  let camX = 0;
-  let camY = 0;
   let paused = false;
 
   function step(dt, now) {
-    const { workProgress, aboutProgress, coverage, hidden } = scrollWork.update(vh);
+    const { workProgress, aboutProgress, coverage, fade, hidden } = scrollWork.update(vh);
 
     // Track scroll direction and idleness for the morph, even while paused.
     const sy = window.scrollY;
     const dS = sy - lastScrollY;
     if (Math.abs(dS) > 0.5) scrollDir = Math.sign(dS);
     lastScrollY = sy;
-
-    // While the game runs it drives the field and the camera; the hero's own
-    // per-frame logic waits. Ahead of the pause below: the page is locked at
-    // the top while the game runs, but if anything scrolled it (a focused
-    // link, find in page) an opaque section would pause the frame and freeze
-    // the game with Esc unable to finish. Back to the top, and play on.
-    if (game?.active) {
-      paused = false;
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
-      elapsed += dt;
-      frames++;
-      game.update(dt, now);
-      field.update(dt, elapsed);
-      post.render(dt, elapsed);
-      // As while paused: the pointer's travel during the game is not a stir.
-      lastPx = px;
-      lastPy = py;
-      return;
-    }
 
     // Nothing of the canvas shows while an opaque section fills the screen, so
     // neither simulate nor draw it. The particles hold their shape and pick up
@@ -602,13 +412,8 @@ async function boot() {
     }
     fluid.step(dt, tune.dissipation);
 
-    // Camera parallax with the pointer.
-    if (!reducedMotion && px !== null) {
-      const k = 1 - Math.exp(-dt * 2.2);
-      camX += ((px / vw) * 2 - 1 - camX) * k;
-      camY += (-((py / vh) * 2 - 1) - camY) * k;
-    }
-    camera.position.set(camX * tune.parallaxX, camY * tune.parallaxY, cameraZ);
+    // The camera stays centred: no parallax with the pointer.
+    camera.position.set(0, 0, cameraZ);
     camera.lookAt(0, 0, 0);
 
     camera.updateMatrixWorld();
@@ -617,8 +422,9 @@ async function boot() {
     pointer.update(dt);
     field.setPointer(pointer);
 
-    field.setDim(coverage * MAX_DIM);
-    dust.material.uniforms.uOpacity.value = 1 - coverage * MAX_DIM;
+    const dim = Math.max(coverage * MAX_DIM, fade);
+    field.setDim(dim);
+    dust.material.uniforms.uOpacity.value = 1 - dim;
 
     // One clock for every phrase change (CHAIN_MS).
     const rate = dt / (CHAIN_MS / 1000);
@@ -682,7 +488,6 @@ async function boot() {
       field.setMorph(ease(morphT));
     }
 
-    updateCursor(!swap && chainShown === 0 && window.scrollY <= 4);
 
     field.setRepelScale(1);
 
@@ -729,14 +534,9 @@ async function boot() {
     import('./tuning.js').then(({ attachTuning }) => attachTuning(tuningCtx)).catch(console.warn);
   }
 
-  // #jogo in the address starts the game from the name, after the first frame.
-  if (/jogo/.test(location.hash) && !reducedMotion) {
-    requestAnimationFrame(() => requestAnimationFrame(() => startGame(REST)));
-  }
-
   if (import.meta.env.DEV) {
     const label = (i) =>
-      typeof PHRASES[i] === 'string' ? PHRASES[i] : i === GAME ? 'GAME' : String(i);
+      typeof PHRASES[i] === 'string' ? PHRASES[i] : String(i);
     const snapshot = () => ({
       frames,
       level,
@@ -759,9 +559,6 @@ async function boot() {
       post,
       dust,
       state: snapshot,
-      get game() {
-        return game;
-      },
     };
   }
 }
