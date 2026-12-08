@@ -24,6 +24,12 @@ uniform float uLenVar;     // spread of hair lengths, 0 = all equal, 1 = 0.5x..1
 uniform float uCurve;      // how much hairs bend
 uniform float uScaleA;     // stroke scale of each end of the morph (letter size vs the name's)
 uniform float uScaleB;
+uniform float uDenseA;     // strokes drawn for each end of the morph, as a multiple of uLineKeep
+uniform float uDenseB;
+uniform float uGrowA;      // extra stroke size where a level can't draw that many
+uniform float uGrowB;
+uniform float uLightA;     // light per stroke, so every phrase is as bright per area as WORK
+uniform float uLightB;
 uniform float uMorph;
 uniform float uThick;      // stroke thickness, as in points.frag
 uniform vec2  uViewport;   // drawing buffer size in pixels
@@ -114,17 +120,21 @@ void main() {
   // Strokes take their length from the unclamped size, so they keep the same
   // proportion to the letters on every screen: on a phone the words are the
   // desktop's, scaled down. (Clamping first stretched a phone's strokes 2-3x.)
-  ps = mix(ps, size * uLineLen * vLenK * letterK, uLines);
+  // Every phrase is drawn at WORK's density of hairs per letter (uDense);
+  // where a level hasn't the particles for it, the hairs grow (uGrow) to
+  // cover the same share of the letter.
+  float growK = letterK * mix(uGrowA, uGrowB, uMorph);
+  ps = mix(ps, size * uLineLen * vLenK * growK, uLines);
   // A stroke k times longer and thicker covers k² the area; its light is
-  // spread over it, so larger words are not brighter than the name.
-  vFocus *= mix(1.0, 1.0 / (letterK * letterK), uLines);
+  // spread over it. uLight then evens out the light per area across phrases.
+  vFocus *= mix(1.0, mix(uLightA, uLightB, uMorph) / (growK * growK), uLines);
   // Long strokes flung off the plane mid-morph grow several times over; the
   // cap keeps the look these were tuned with.
   ps = min(ps, 256.0);
 
   // Fewer strokes than dots: a fixed random subset is drawn, the same
   // particles every frame, so nothing flickers.
-  if (aPick > mix(1.0, uLineKeep, uLines)) {
+  if (aPick > mix(1.0, uLineKeep * mix(uDenseA, uDenseB, uMorph), uLines)) {
     vFocus = 0.0;
     ps = 0.0;
   }
