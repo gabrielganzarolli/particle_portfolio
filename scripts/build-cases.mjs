@@ -128,7 +128,7 @@ const page = (c, content, pt) => {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Jost:wght@400;500;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Barlow:wght@400;500;800&display=swap"
       rel="stylesheet"
     />
   </head>

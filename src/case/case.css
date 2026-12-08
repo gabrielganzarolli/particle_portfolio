@@ -48,9 +48,10 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  /* Futura where the system has it (Mac, iPhone), Jost (a free Futura
-     revival) elsewhere. The fur words keep Archivo (textTargets.js). */
-  font-family: 'Futura', 'Futura PT', 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  /* Epic Games' Brutal Type (Brownfox, commercial) where it is licensed and
+     installed; Barlow, a free DIN-derived grotesque like it, everywhere else.
+     The fur words keep Archivo (textTargets.js). */
+  font-family: 'Brutal Type', 'Barlow', 'Helvetica Neue', Arial, sans-serif;
   font-size: 0.85rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
