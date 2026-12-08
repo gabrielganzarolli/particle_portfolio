@@ -25,6 +25,8 @@ uniform float uCurve;      // how much hairs bend
 uniform float uScaleA;     // stroke scale of each end of the morph (letter size vs the name's)
 uniform float uScaleB;
 uniform float uMorph;
+uniform float uThick;      // stroke thickness, as in points.frag
+uniform vec2  uViewport;   // drawing buffer size in pixels
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -36,6 +38,7 @@ varying float vFocus;
 varying float vAngle;
 varying float vLenK;   // this stroke's length, as a share of uLineLen
 varying float vCurve;  // this hair's bend, signed
+varying vec2  vC;      // where this pixel sits in the stroke's square, -0.5..0.5 (gl_PointCoord - 0.5)
 
 void main() {
   vec4 p = texture2D(uPositions, aRef);
@@ -69,7 +72,7 @@ void main() {
   float rnd = fract(sin(dot(aRef, vec2(12.9898, 78.233))) * 43758.5453);
   float size = uSize * (1.0 + (rnd - 0.5) * 2.0 * uSizeVar) * uPixelScale / depth * grow;
   vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
-  gl_PointSize = max(size, uMinSize);
+  float ps = max(size, uMinSize);
 
   // Strokes: the sprite grows to hold a short line, turned by a slow noise
   // field so neighbours run in the same direction, like hatching, with a
@@ -96,7 +99,7 @@ void main() {
   float fm = length(flow);
   float give = 0.65 + 0.7 * fract(rnd * 7.13);
   float bend = clamp(smoothstep(0.0, uFurSens, fm) * uFur * give, 0.0, 1.0);
-  // gl_PointCoord runs downwards, the fluid's v upwards.
+  // Screen y runs downwards in the stroke's square, the fluid's v upwards.
   vec2 fd = vec2(flow.x, -flow.y) / max(fm, 1e-6);
   vec2 rest = vec2(cos(vAngle), sin(vAngle));
   if (dot(rest, fd) < 0.0) fd = -fd;
@@ -107,19 +110,37 @@ void main() {
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
   vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
-  gl_PointSize *= mix(1.0, uLineLen * vLenK * letterK, uLines);
+  ps *= mix(1.0, uLineLen * vLenK * letterK, uLines);
   // A stroke k times longer and thicker covers k² the area; its light is
   // spread over it, so larger words are not brighter than the name.
   vFocus *= mix(1.0, 1.0 / (letterK * letterK), uLines);
-  // Long strokes flung off the plane mid-morph grow several times over; past
-  // this the square sprite costs far more to fill than the line is worth.
-  gl_PointSize = min(gl_PointSize, 256.0);
+  // Long strokes flung off the plane mid-morph grow several times over; the
+  // cap keeps the look these were tuned with.
+  ps = min(ps, 256.0);
 
   // Fewer strokes than dots: a fixed random subset is drawn, the same
   // particles every frame, so nothing flickers.
   if (aPick > mix(1.0, uLineKeep, uLines)) {
     vFocus = 0.0;
-    gl_PointSize = 0.0;
+    ps = 0.0;
   }
-  gl_Position = projectionMatrix * mv;
+
+  // Each particle is a quad laid along its stroke, not a square point sprite.
+  // A sprite is ps x ps pixels however thin the line in it, so its cost grew
+  // with the square of the stroke's length; the larger WORK and ABOUT ME made
+  // the page stutter. The quad is ps long and only as wide as the hair, its
+  // bend and a pixel of soft edge. vC is what gl_PointCoord - 0.5 was at the
+  // same pixel, so the fragment shader draws exactly the same hair.
+  float wq = ps;
+  if (uLines > 0.999) {
+    float thinMax = uThick * 2.2 / max(uLineLen * vLenK, 1.0);
+    wq = min(ps, 2.0 * ((0.075 * thinMax + 0.34 * abs(vCurve)) * ps + 1.5));
+  }
+  vec2 ax = vec2(cos(vAngle), sin(vAngle));
+  vec2 pe = vec2(-ax.y, ax.x);
+  vec2 o = ax * position.x * ps + pe * position.y * wq; // pixels, y down
+  vC = o / max(ps, 1e-3);
+  vec4 clip = projectionMatrix * mv;
+  clip.xy += vec2(o.x, -o.y) * 2.0 / uViewport * clip.w;
+  gl_Position = clip;
 }

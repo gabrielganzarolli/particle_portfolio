@@ -9,11 +9,12 @@ varying float vFocus;
 varying float vAngle;
 varying float vLenK;
 varying float vCurve;     // this hair's bend, signed
+varying vec2  vC;         // position in the stroke's square, -0.5..0.5
 
 uniform float uThick;     // stroke thickness, 1 = as tuned
 uniform float uTaper;     // 0 = even width, 1 = the tip thins to nothing
 
-// Coverage of one hair at sprite point c: a line along vAngle, bent by vCurve
+// Coverage of one hair at point c of its square: a line along vAngle, bent by vCurve
 // into a gentle arc, thinning from root to tip by uTaper, with soft ends.
 float hair(vec2 c) {
   float cs = cos(vAngle);
@@ -26,7 +27,7 @@ float hair(vec2 c) {
 }
 
 void main() {
-  vec2 c = gl_PointCoord - vec2(0.5);
+  vec2 c = vC;
   float d = length(c);
   if (d > 0.5) discard;
 

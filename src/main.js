@@ -222,11 +222,11 @@ async function boot() {
     applyPixelScale();
   }
 
-  // gl_PointSize is in device pixels; convert world-space size to pixels. From
+  // Stroke and dust sizes are in device pixels; convert world-space size to pixels. From
   // the camera's fov.
   function applyPixelScale() {
     const pixelScale = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    field.setPixelScale(pixelScale);
+    field.setPixelScale(pixelScale, renderer.domElement.width, renderer.domElement.height);
     dust.material.uniforms.uPixelScale.value = pixelScale;
   }
 
