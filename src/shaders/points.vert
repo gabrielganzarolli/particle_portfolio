@@ -12,6 +12,8 @@ uniform float uGlow;       // the level's light per particle (finer fields carry
 uniform float uSizeVar;    // random size spread per particle, 0 = all the same, 0.5 = +-50%
 uniform float uMinSize;    // smallest point drawn, in device pixels
 uniform float uLines;      // 0 = round particles, 1 = short strokes
+uniform float uLineLen;    // stroke length, as a multiple of the round sprite
+uniform float uLineKeep;   // share of the particles drawn as strokes (fewer, longer)
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -59,6 +61,14 @@ void main() {
   // field so neighbours run in the same direction, like hatching, with a
   // little scatter per particle.
   vAngle = snoise(p.xyz * 0.35 + 7.0) * 3.14159 + (rnd - 0.5) * 0.5;
-  gl_PointSize *= mix(1.0, 2.2, uLines);
+  gl_PointSize *= mix(1.0, uLineLen, uLines);
+
+  // Fewer strokes than dots: a fixed random subset is drawn, the same
+  // particles every frame, so nothing flickers.
+  float pick = fract(sin(dot(aRef, vec2(63.7264, 10.873))) * 37812.1458);
+  if (pick > mix(1.0, uLineKeep, uLines)) {
+    vFocus = 0.0;
+    gl_PointSize = 0.0;
+  }
   gl_Position = projectionMatrix * mv;
 }

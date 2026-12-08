@@ -40,6 +40,8 @@ export function snapshot({ tune, fieldDefaults, field, post, dust }) {
       minSize: pu.uMinSize.value,
       volume: pu.uVolume.value,
       lines: pu.uLines.value,
+      lineLen: pu.uLineLen.value,
+      lineKeep: pu.uLineKeep.value,
       colorScale: pu.uColorScale.value,
       colorSpread: pu.uColorSpread.value,
       noiseScale: vu.uNoiseScale.value,
@@ -76,6 +78,8 @@ export function applyPreset(preset, { tune, fieldDefaults, field, post, dust }) 
   if (f.minSize !== undefined) pu.uMinSize.value = f.minSize;
   if (f.volume !== undefined) pu.uVolume.value = f.volume;
   if (f.lines !== undefined) pu.uLines.value = f.lines;
+  if (f.lineLen !== undefined) pu.uLineLen.value = f.lineLen;
+  if (f.lineKeep !== undefined) pu.uLineKeep.value = f.lineKeep;
   if (f.colorScale !== undefined) pu.uColorScale.value = f.colorScale;
   if (f.colorSpread !== undefined) pu.uColorSpread.value = f.colorSpread;
   if (f.noiseScale !== undefined) vu.uNoiseScale.value = f.noiseScale;
@@ -134,6 +138,8 @@ export async function attachTuning(ctx) {
   });
   field.addBinding(state.field, 'sizeVar', { label: 'variação de tamanho', min: 0, max: 1, step: 0.01 });
   field.addBinding(state.field, 'lines', { label: 'linhas (0 = pontos)', min: 0, max: 1, step: 0.05 });
+  field.addBinding(state.field, 'lineLen', { label: 'comprimento das linhas', min: 1, max: 8, step: 0.1 });
+  field.addBinding(state.field, 'lineKeep', { label: 'quantidade de linhas', min: 0.05, max: 1, step: 0.01 });
   field.addBinding(state.field, 'volume', { label: 'volume (esfera)', min: 0, max: 1, step: 0.05 });
   field.addBinding(state.field, 'minSize', { label: 'tamanho mínimo (px)', min: 0.5, max: 4, step: 0.1 });
   field.addBinding(state.field, 'spring', { label: 'mola', min: 2, max: 30 });

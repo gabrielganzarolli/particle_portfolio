@@ -1,6 +1,7 @@
 uniform float uOpacity;
 uniform float uVolume;   // 0 = flat soft disc, 1 = fully shaded sphere
 uniform float uLines;    // 0 = round particles, 1 = short strokes
+uniform float uLineLen;  // the sprite's growth for a stroke; keeps the stroke as thin as at 2.2
 
 varying vec3  vColor;
 varying float vSpeed;
@@ -36,7 +37,8 @@ void main() {
   float cs = cos(vAngle);
   float sn = sin(vAngle);
   vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
-  float line = (1.0 - smoothstep(0.035, 0.075, abs(r.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
+  float thin = 2.2 / max(uLineLen, 1.0);
+  float line = (1.0 - smoothstep(0.035 * thin, 0.075 * thin, abs(r.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
   a = mix(a, line, uLines);
   base = mix(base, vColor * 0.9, uLines);
 
