@@ -154,15 +154,8 @@ main {
    before the footer, so it stays solid all the way down. */
 .work {
   padding: clamp(5rem, 15vh, 10rem) var(--edge) clamp(5rem, 15vh, 10rem);
-  background: linear-gradient(
-    to bottom,
-    rgba(7, 6, 12, 0) 0%,
-    rgba(7, 6, 12, 0.82) 11%,
-    var(--bg) 24%,
-    var(--bg) 78%,
-    rgba(7, 6, 12, 0.82) 91%,
-    rgba(7, 6, 12, 0) 100%
-  );
+  /* No backdrop: the list scrolls over the canvas, and WORK fades out
+     instead (data-fade="full", scrollWork.js). */
 }
 
 .about-title,
@@ -237,20 +230,12 @@ main {
 
 .case a {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: clamp(1rem, 3vw, 3rem);
   padding: clamp(3.25rem, 8vh, 5.5rem) 0;
   text-decoration: none;
   color: inherit;
-}
-
-.case-index {
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-dim);
-  transition: color var(--dur-micro) var(--ease-out);
 }
 
 .case-title {
@@ -263,7 +248,6 @@ main {
   transition: transform var(--dur-move) var(--ease-out);
 }
 
-.case-meta,
 .case-year {
   font-size: 0.8125rem;
   color: var(--ink-dim);
@@ -279,33 +263,9 @@ main {
   transform: translateX(clamp(0.4rem, 1.2vw, 1rem));
 }
 
-.case a:hover .case-index,
-.case a:focus-visible .case-index,
-.case a:hover .case-meta,
-.case a:focus-visible .case-meta,
 .case a:hover .case-year,
 .case a:focus-visible .case-year {
   color: var(--ink);
-}
-
-/* Four columns crush together on a narrow screen; drop the discipline onto its
-   own line under the title instead. */
-@media (max-width: 640px) {
-  .case a {
-    grid-template-columns: auto 1fr auto;
-    gap: 0.75rem 1rem;
-  }
-
-  .case-meta {
-    grid-column: 2 / -1;
-  }
-
-  /* Without a place of its own the year wrapped onto a third row under the
-     index. It keeps the title's row, at the right. */
-  .case-year {
-    grid-column: 3;
-    grid-row: 1;
-  }
 }
 
 .about-body {

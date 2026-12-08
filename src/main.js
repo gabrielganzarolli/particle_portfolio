@@ -535,7 +535,7 @@ async function boot() {
   let paused = false;
 
   function step(dt, now) {
-    const { workProgress, aboutProgress, coverage, hidden } = scrollWork.update(vh);
+    const { workProgress, aboutProgress, coverage, fade, hidden } = scrollWork.update(vh);
 
     // Track scroll direction and idleness for the morph, even while paused.
     const sy = window.scrollY;
@@ -621,8 +621,9 @@ async function boot() {
     pointer.update(dt);
     field.setPointer(pointer);
 
-    field.setDim(coverage * MAX_DIM);
-    dust.material.uniforms.uOpacity.value = 1 - coverage * MAX_DIM;
+    const dim = Math.max(coverage * MAX_DIM, fade);
+    field.setDim(dim);
+    dust.material.uniforms.uOpacity.value = 1 - dim;
 
     // One clock for every phrase change (CHAIN_MS).
     const rate = dt / (CHAIN_MS / 1000);
