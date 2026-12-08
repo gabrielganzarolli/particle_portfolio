@@ -22,7 +22,8 @@ const POINTS_VERT = `${simplex}\n${pointsVert}`;
 // Tuned by Gabriel in the #ajuste panel (2026-11-23).
 // Share of the particles drawn as strokes, unless the level sets its own
 // (quality.js). Only these are put in the geometry, so the tuning panel can
-// lower it live (uLineKeep, where STROKE_KEEP means all of them) but not raise it.
+// lower it live (uLineKeep, where STROKE_KEEP means all of them); with #ajuste
+// it can raise it up to three times (headroom).
 const STROKE_KEEP = 0.075;
 
 const DEFAULTS = {
@@ -77,6 +78,9 @@ export class ParticleField {
     this.reducedMotion = !!opts.reducedMotion;
     this.glow = opts.glow ?? 1;
     this.keep = opts.keep ?? STROKE_KEEP;
+    // The tuning panel can draw up to this many times more strokes; only then
+    // are the extra ones put in the geometry (hidden until asked for).
+    this.keepMax = Math.min(1, this.keep * (opts.headroom ?? 1));
     // The grid the stroke size was tuned for. A level can simulate a smaller
     // grid and draw a larger share of it, keeping the same strokes.
     this.lookSize = opts.lookSize ?? opts.size;
@@ -341,7 +345,7 @@ export class ParticleField {
       const u = ((i % this.size) + 0.5) / this.size;
       const v = (((i / this.size) | 0) + 0.5) / this.size;
       const pick = fract(Math.sin(u * 63.7264 + v * 10.873) * 37812.1458);
-      if (pick <= this.keep) {
+      if (pick <= this.keepMax) {
         kept.push(i);
         // Rescaled so uLineKeep always reads as a share of the field the look
         // was tuned on (STROKE_KEEP = every stroke), whatever this level keeps; a
@@ -374,6 +378,13 @@ export class ParticleField {
         uLineKeep: { value: STROKE_KEEP },
         uFluid: { value: null },
         uFur: { value: 1 },
+        uFlowScale: { value: 0.3 },
+        uFlowSeed: { value: 0 },
+        uScatter: { value: 0.09 },
+        uLenVar: { value: 1 },
+        uCurve: { value: 0 },
+        uThick: { value: 1 },
+        uTaper: { value: 0 },
         uFurSens: { value: 0.12 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
@@ -518,4 +529,4 @@ export class ParticleField {
   }
 }
 
-export { DEFAULTS as FIELD_DEFAULTS };
+export { DEFAULTS as FIELD_DEFAULTS, STROKE_KEEP };

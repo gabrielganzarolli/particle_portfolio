@@ -17,6 +17,11 @@ uniform float uLineKeep;   // share of the particles drawn as strokes (fewer, lo
 uniform sampler2D uFluid;  // screen-space velocity the pointer and scroll stir (fluid.js)
 uniform float uFur;        // how far a stroke turns into that flow, 0..1
 uniform float uFurSens;    // flow speed at which a stroke is fully combed
+uniform float uFlowScale;  // size of the regions whose hairs share a direction (higher = smaller)
+uniform float uFlowSeed;   // picks another direction field
+uniform float uScatter;    // per-hair randomness of direction, radians
+uniform float uLenVar;     // spread of hair lengths, 0 = all equal, 1 = 0.5x..1.5x
+uniform float uCurve;      // how much hairs bend
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -27,6 +32,7 @@ varying float vSpeed;
 varying float vFocus;
 varying float vAngle;
 varying float vLenK;   // this stroke's length, as a share of uLineLen
+varying float vCurve;  // this hair's bend, signed
 
 void main() {
   vec4 p = texture2D(uPositions, aRef);
@@ -65,7 +71,10 @@ void main() {
   // Strokes: the sprite grows to hold a short line, turned by a slow noise
   // field so neighbours run in the same direction, like hatching, with a
   // little scatter per particle.
-  vAngle = snoise(p.xyz * 0.3 + 7.0) * 3.14159 + (rnd - 0.5) * 0.18;
+  vAngle = snoise(p.xyz * uFlowScale + 7.0 + uFlowSeed) * 3.14159 + (rnd - 0.5) * 2.0 * uScatter;
+  // Neighbouring hairs bend mostly the same way, with some of their own.
+  float rnd2 = fract(rnd * 91.7 + 0.37);
+  vCurve = uCurve * (snoise(p.xyz * uFlowScale + 31.0 + uFlowSeed) * 0.7 + (rnd2 - 0.5) * 0.6);
 
   // Fur: where the pointer has stirred the fluid, each stroke is combed
   // towards the flow, and as the fluid settles it springs back to its rest
@@ -85,11 +94,11 @@ void main() {
   if (dot(rest, fd) < 0.0) fd = -fd;
   vec2 dir = normalize(mix(rest, fd, bend) + vec2(1e-5, 0.0));
   vAngle = atan(dir.y, dir.x);
-  // Each stroke has its own length, from half to one and a half times
-  // uLineLen, so the fur is not uniform. The fragment shader keeps the line
+  // Each stroke has its own length around uLineLen (uLenVar: 1 = from half to
+  // one and a half times), so the fur is not uniform. The fragment shader keeps the line
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
-  vLenK = 0.5 + lenRnd;
+  vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
   gl_PointSize *= mix(1.0, uLineLen * vLenK, uLines);
   // Long strokes flung off the plane mid-morph grow several times over; past
   // this the square sprite costs far more to fill than the line is worth.

@@ -162,6 +162,7 @@ async function boot() {
   const field = new ParticleField(renderer, {
     size: L.grid,
     keep: L.keep,
+    headroom: /ajuste/.test(location.hash) ? 3 : 1,
     lookSize: L.lookSize,
     glow: L.glow,
     fieldWidth: FIELD_WIDTH,
