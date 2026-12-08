@@ -138,7 +138,7 @@ export async function attachTuning(ctx) {
   });
   field.addBinding(state.field, 'sizeVar', { label: 'variação de tamanho', min: 0, max: 1, step: 0.01 });
   field.addBinding(state.field, 'lines', { label: 'linhas (0 = pontos)', min: 0, max: 1, step: 0.05 });
-  field.addBinding(state.field, 'lineLen', { label: 'comprimento das linhas', min: 1, max: 8, step: 0.1 });
+  field.addBinding(state.field, 'lineLen', { label: 'comprimento das linhas', min: 1, max: 14, step: 0.1 });
   field.addBinding(state.field, 'lineKeep', { label: 'quantidade de linhas', min: 0.05, max: 1, step: 0.01 });
   field.addBinding(state.field, 'volume', { label: 'volume (esfera)', min: 0, max: 1, step: 0.05 });
   field.addBinding(state.field, 'minSize', { label: 'tamanho mínimo (px)', min: 0.5, max: 4, step: 0.1 });

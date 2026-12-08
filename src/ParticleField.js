@@ -379,7 +379,7 @@ export class ParticleField {
         uMinSize: { value: 1 },
         uVolume: { value: 0.7 },
         uLines: { value: 1 },
-        uLineLen: { value: 4.5 },
+        uLineLen: { value: 7.5 },
         uLineKeep: { value: 0.2 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
