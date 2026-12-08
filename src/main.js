@@ -227,7 +227,6 @@ async function boot() {
   function applyPixelScale() {
     const pixelScale = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     field.setPixelScale(pixelScale, renderer.domElement.width, renderer.domElement.height);
-    field.setViewportWidth(window.innerWidth);
     dust.material.uniforms.uPixelScale.value = pixelScale;
   }
 

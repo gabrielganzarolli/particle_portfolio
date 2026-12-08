@@ -27,7 +27,6 @@ uniform float uScaleB;
 uniform float uMorph;
 uniform float uThick;      // stroke thickness, as in points.frag
 uniform vec2  uViewport;   // drawing buffer size in pixels
-uniform float uLenScale;   // shorter strokes on narrow screens, where the letters are small (1 = as tuned)
 
 attribute vec2  aRef;
 attribute float aJitter;
@@ -40,6 +39,7 @@ varying float vAngle;
 varying float vLenK;   // this stroke's length, as a share of uLineLen
 varying float vCurve;  // this hair's bend, signed
 varying vec2  vC;      // where this pixel sits in the stroke's square, -0.5..0.5 (gl_PointCoord - 0.5)
+varying float vWiden;  // how much a sub-pixel hair is widened (its light is divided by as much)
 
 void main() {
   vec4 p = texture2D(uPositions, aRef);
@@ -72,7 +72,7 @@ void main() {
   // particles without the phrase getting brighter and blurrier.
   float rnd = fract(sin(dot(aRef, vec2(12.9898, 78.233))) * 43758.5453);
   float size = uSize * (1.0 + (rnd - 0.5) * 2.0 * uSizeVar) * uPixelScale / depth * grow;
-  vFocus = uGlow * min(size * size, 1.0) / (grow * grow);
+  vFocus = uGlow * mix(min(size * size, 1.0), 1.0, uLines) / (grow * grow);
   float ps = max(size, uMinSize);
 
   // Strokes: the sprite grows to hold a short line, turned by a slow noise
@@ -111,13 +111,13 @@ void main() {
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
   vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
-  ps *= mix(1.0, uLineLen * uLenScale * vLenK * letterK, uLines);
+  // Strokes take their length from the unclamped size, so they keep the same
+  // proportion to the letters on every screen: on a phone the words are the
+  // desktop's, scaled down. (Clamping first stretched a phone's strokes 2-3x.)
+  ps = mix(ps, size * uLineLen * vLenK * letterK, uLines);
   // A stroke k times longer and thicker covers k² the area; its light is
   // spread over it, so larger words are not brighter than the name.
   vFocus *= mix(1.0, 1.0 / (letterK * letterK), uLines);
-  // A shorter stroke covers less, so it carries more light: a phone's words
-  // are as bright as a desktop's.
-  vFocus *= mix(1.0, 1.0 / uLenScale, uLines);
   // Long strokes flung off the plane mid-morph grow several times over; the
   // cap keeps the look these were tuned with.
   ps = min(ps, 256.0);
@@ -136,9 +136,15 @@ void main() {
   // bend and a pixel of soft edge. vC is what gl_PointCoord - 0.5 was at the
   // same pixel, so the fragment shader draws exactly the same hair.
   float wq = ps;
+  float thinMax = uThick * 2.2 / max(uLineLen * vLenK, 1.0);
+  // A hair under a pixel wide (a phone, the same hair scaled down) would
+  // flicker between pixels: it is drawn a pixel wide with its light divided by
+  // as much, which is what the scaled-down desktop hair averages to.
+  vWiden = max(1.0, 0.5 / max(0.075 * thinMax * ps, 1e-4));
+  vWiden = mix(1.0, vWiden, uLines);
+  vFocus /= vWiden;
   if (uLines > 0.999) {
-    float thinMax = uThick * 2.2 / max(uLineLen * uLenScale * vLenK, 1.0);
-    wq = min(ps, 2.0 * ((0.075 * thinMax + 0.34 * abs(vCurve)) * ps + 1.5));
+    wq = min(ps, 2.0 * ((0.075 * thinMax * vWiden + 0.34 * abs(vCurve)) * ps + 1.5));
   }
   vec2 ax = vec2(cos(vAngle), sin(vAngle));
   vec2 pe = vec2(-ax.y, ax.x);

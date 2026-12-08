@@ -10,10 +10,10 @@ varying float vAngle;
 varying float vLenK;
 varying float vCurve;     // this hair's bend, signed
 varying vec2  vC;         // position in the stroke's square, -0.5..0.5
+varying float vWiden;     // sub-pixel hairs drawn a pixel wide (points.vert)
 
 uniform float uThick;     // stroke thickness, 1 = as tuned
 uniform float uTaper;     // 0 = even width, 1 = the tip thins to nothing
-uniform float uLenScale;  // as in points.vert: keeps the line as thin when strokes shorten
 
 // Coverage of one hair at point c of its square: a line along vAngle, bent by vCurve
 // into a gentle arc, thinning from root to tip by uTaper, with soft ends.
@@ -23,7 +23,7 @@ float hair(vec2 c) {
   vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
   float y = r.y - vCurve * (r.x * r.x * 4.0 - 0.33) * 0.5;
   float w = mix(1.0, 1.0 - uTaper, clamp(r.x + 0.5, 0.0, 1.0));
-  float thin = uThick * w * 2.2 / max(uLineLen * uLenScale * vLenK, 1.0);
+  float thin = uThick * w * 2.2 / max(uLineLen * vLenK, 1.0) * vWiden;
   return (1.0 - smoothstep(0.035 * thin, 0.075 * thin, abs(y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
 }
 
