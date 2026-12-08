@@ -57,11 +57,8 @@ const SNAP_HOLD_MS = 1000;
 const FORMED_MS = 400;
 
 // Values the tuning panel (#ajuste) can change live, as Gabriel tuned them
-// (2026-11-23). Parallax is how far the camera drifts with the cursor, in
-// world units.
+// (2026-11-23). The camera no longer drifts with the cursor (parallax removed).
 const tune = {
-  parallaxX: 0.46,
-  parallaxY: 0.5,
   fluidPointer: 7.5,
   fluidScroll: 0.22,
   dissipation: 0.927,
@@ -360,7 +357,7 @@ async function boot() {
         lang: () => curLang,
         // The pose the hero's next frame would set (see step()), read live:
         // cameraZ follows a resize made mid-game.
-        heroPose: () => ({ px: camX * tune.parallaxX, py: camY * tune.parallaxY, pz: cameraZ }),
+        heroPose: () => ({ px: 0, py: 0, pz: cameraZ }),
         hooks: { onEnter: onGameEnter, onExited: onGameExited, onRunEnd: onGameRunEnd },
       });
       // From here on CSS alone shows it, while html.game-on is set.
@@ -530,8 +527,6 @@ async function boot() {
   // Frame loop ----------------------------------------------------------
   let elapsed = 0;
   let frames = 0;
-  let camX = 0;
-  let camY = 0;
   let paused = false;
 
   function step(dt, now) {
@@ -606,13 +601,8 @@ async function boot() {
     }
     fluid.step(dt, tune.dissipation);
 
-    // Camera parallax with the pointer.
-    if (!reducedMotion && px !== null) {
-      const k = 1 - Math.exp(-dt * 2.2);
-      camX += ((px / vw) * 2 - 1 - camX) * k;
-      camY += (-((py / vh) * 2 - 1) - camY) * k;
-    }
-    camera.position.set(camX * tune.parallaxX, camY * tune.parallaxY, cameraZ);
+    // The camera stays centred: no parallax with the pointer.
+    camera.position.set(0, 0, cameraZ);
     camera.lookAt(0, 0, 0);
 
     camera.updateMatrixWorld();

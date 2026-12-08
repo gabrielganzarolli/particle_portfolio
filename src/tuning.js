@@ -158,8 +158,6 @@ export async function attachTuning(ctx) {
   mouse.addBinding(state.motion, 'dissipation', { label: 'dissipação', min: 0.9, max: 0.995 });
   mouse.addBinding(state.field, 'repel', { label: 'afastar', min: 0, max: 20 });
   mouse.addBinding(state.field, 'radius', { label: 'raio de afastar', min: 0.2, max: 4 });
-  mouse.addBinding(state.motion, 'parallaxX', { label: 'parallax horizontal', min: 0, max: 2 });
-  mouse.addBinding(state.motion, 'parallaxY', { label: 'parallax vertical', min: 0, max: 2 });
 
   const post = pane.addFolder({ title: 'Luz' });
   post.addBinding(state.post, 'bloom', { label: 'brilho difuso', min: 0, max: 2 });
