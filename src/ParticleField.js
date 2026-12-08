@@ -501,11 +501,12 @@ export class ParticleField {
   /**
    * Stroke length for a viewport this many CSS pixels wide. The look was tuned
    * on a desktop; on a phone the letters are a few dozen pixels tall and
-   * strokes of the same share of a letter turn the words into fur. Under
-   * 1000px the strokes shorten with the width, down to 40% on a phone.
+   * strokes of the same share of a letter blur the words a little. Under
+   * 1000px the strokes shorten with the width, to 75% on a phone: chosen to
+   * stay close to the desktop's fur while reading a bit better.
    */
   setViewportWidth(cssWidth) {
-    this.material.uniforms.uLenScale.value = THREE.MathUtils.clamp(cssWidth / 1000, 0.4, 1);
+    this.material.uniforms.uLenScale.value = THREE.MathUtils.clamp(0.75 + 0.25 * ((cssWidth - 400) / 600), 0.75, 1);
   }
 
   /** Multiplies the cursor's push. */
