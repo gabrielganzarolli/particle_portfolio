@@ -308,10 +308,17 @@ export class ParticleField {
   }
 
   #geometryFor(indices, picks) {
-    const geometry = new THREE.BufferGeometry();
+    // One quad, drawn once per particle: points.vert lays it along the
+    // particle's stroke. Corners run -0.5..0.5 on both axes.
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3)
+    );
+    geometry.setIndex([0, 1, 2, 0, 2, 3]);
+
     const n = indices.length;
     const refs = new Float32Array(n * 2);
-    const basePositions = new Float32Array(n * 3);
     const jitter = new Float32Array(n);
     indices.forEach((i, k) => {
       jitter[k] = this.jitter[i];
@@ -319,15 +326,11 @@ export class ParticleField {
       const y = (i / this.size) | 0;
       refs[k * 2 + 0] = (x + 0.5) / this.size;
       refs[k * 2 + 1] = (y + 0.5) / this.size;
-
-      basePositions[k * 3 + 0] = this.firstPositions[i * 4 + 0];
-      basePositions[k * 3 + 1] = this.firstPositions[i * 4 + 1];
-      basePositions[k * 3 + 2] = this.firstPositions[i * 4 + 2];
     });
-    geometry.setAttribute('position', new THREE.BufferAttribute(basePositions, 3));
-    geometry.setAttribute('aRef', new THREE.BufferAttribute(refs, 2));
-    geometry.setAttribute('aJitter', new THREE.BufferAttribute(jitter, 1));
-    geometry.setAttribute('aPick', new THREE.BufferAttribute(new Float32Array(picks), 1));
+    geometry.setAttribute('aRef', new THREE.InstancedBufferAttribute(refs, 2));
+    geometry.setAttribute('aJitter', new THREE.InstancedBufferAttribute(jitter, 1));
+    geometry.setAttribute('aPick', new THREE.InstancedBufferAttribute(new Float32Array(picks), 1));
+    geometry.instanceCount = n;
     return geometry;
   }
 
@@ -367,6 +370,7 @@ export class ParticleField {
         // diameter. Without this the low-power path renders a threadbare field.
         uSize: { value: DEFAULTS.pointSize * (512 / this.lookSize) },
         uPixelScale: { value: 1 },
+        uViewport: { value: new THREE.Vector2(1, 1) },
         uOpacity: { value: DEFAULTS.opacity },
         // Each level's own light per particle: the finer levels draw more of
         // them, so each carries less (see quality.js).
@@ -403,9 +407,12 @@ export class ParticleField {
       depthWrite: false,
       depthTest: false,
       blending: THREE.AdditiveBlending,
+      // The quads are laid out in screen space, y down; their winding is
+      // whatever the stroke's angle makes it.
+      side: THREE.DoubleSide,
     });
 
-    this.points = new THREE.Points(geometry, this.material);
+    this.points = new THREE.Mesh(geometry, this.material);
     // Positions live in a texture, so the CPU-side bounds are meaningless.
     this.points.frustumCulled = false;
     this.scene.add(this.points);
@@ -484,8 +491,10 @@ export class ParticleField {
     u.uMouseActive.value = active;
   }
 
-  setPixelScale(scale) {
+  /** Pixels per world unit at distance 1, and the drawing buffer's size. */
+  setPixelScale(scale, width, height) {
     this.material.uniforms.uPixelScale.value = scale;
+    if (width && height) this.material.uniforms.uViewport.value.set(width, height);
   }
 
   /** Multiplies the cursor's push. */
