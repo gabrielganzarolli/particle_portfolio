@@ -37,7 +37,9 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  /* Futura where the system has it (Mac, iPhone), Jost (a free Futura
+     revival) elsewhere. The fur words keep Archivo (textTargets.js). */
+  font-family: 'Futura', 'Futura PT', 'Jost', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
