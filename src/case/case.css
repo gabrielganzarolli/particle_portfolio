@@ -1,8 +1,8 @@
 :root {
-  --bg: #f8f9f3;
-  --ink: rgba(14, 12, 20, 0.88);
-  --ink-dim: rgba(14, 12, 20, 0.52);
-  --line: rgba(14, 12, 20, 0.14);
+  --bg: #07060c;
+  --ink: rgba(244, 236, 220, 0.88);
+  --ink-dim: rgba(244, 236, 220, 0.44);
+  --line: rgba(244, 236, 220, 0.14);
   --edge: clamp(1.25rem, 4vw, 4rem);
 
   /* The layout primitive: a narrow label gutter, then the content column.
@@ -275,7 +275,7 @@ a {
   max-width: var(--measure);
   display: grid;
   gap: 1.25rem;
-  color: rgba(14, 12, 20, 0.72);
+  color: rgba(244, 236, 220, 0.72);
   text-wrap: pretty;
 }
 
@@ -300,7 +300,7 @@ a {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);
   font-size: 0.7969rem;
-  color: rgba(14, 12, 20, 0.74);
+  color: rgba(244, 236, 220, 0.74);
 }
 
 /* Outcomes --------------------------------------------------------------- */
@@ -383,7 +383,7 @@ a {
 .contact-button:hover,
 .contact-button:focus-visible {
   border-color: var(--ink);
-  background: rgba(14, 12, 20, 0.06);
+  background: rgba(244, 236, 220, 0.06);
 }
 
 /* Grouped imagery ---------------------------------------------------------- */
@@ -709,7 +709,7 @@ a {
   background: var(--ink);
   /* The divider crosses screenshots that are light in places and dark in
      others; a plain line disappears against the light half. */
-  box-shadow: 0 0 0 1px rgba(248, 249, 243, 0.35);
+  box-shadow: 0 0 0 1px rgba(7, 6, 12, 0.35);
 }
 
 .compare-handle::after {
@@ -723,10 +723,10 @@ a {
   border-radius: 50%;
   background: var(--ink);
   /* Two arrows, so the knob reads as draggable rather than decorative. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'%3E%3Cpath d='M7 1 1 7l6 6M19 1l6 6-6 6' fill='none' stroke='%23f8f9f3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'%3E%3Cpath d='M7 1 1 7l6 6M19 1l6 6-6 6' fill='none' stroke='%2307060c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(248, 249, 243, 0.3);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(7, 6, 12, 0.3);
 }
 
 .compare-handle:focus-visible {
@@ -903,7 +903,7 @@ a {
 .chapter-section .prose p:first-child {
   font-size: 0.85rem;
   line-height: 1.6;
-  color: rgba(14, 12, 20, 0.72);
+  color: rgba(244, 236, 220, 0.72);
 }
 
 .inline-quote {
@@ -1115,7 +1115,7 @@ a {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: #e6e7e1;
+  background: #14121b;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
@@ -1234,7 +1234,7 @@ a {
 .proto-open:hover,
 .proto-open:focus-visible {
   border-color: var(--ink);
-  background: rgba(14, 12, 20, 0.06);
+  background: rgba(244, 236, 220, 0.06);
 }
 
 @media (max-width: 760px) {

@@ -28,7 +28,7 @@ export const POST_DEFAULTS = {
   vignette: 0.28,
 };
 
-export function createPost(renderer, scene, camera, { background, bloomScale = 1, invert = false }) {
+export function createPost(renderer, scene, camera, { background, bloomScale = 1 }) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
 
@@ -51,12 +51,11 @@ export function createPost(renderer, scene, camera, { background, bloomScale = 1
       uGrain: { value: POST_DEFAULTS.grain },
       uVignette: { value: POST_DEFAULTS.vignette },
       uBg: { value: new THREE.Vector3(bg.r, bg.g, bg.b) },
-      uInvert: { value: invert ? 1 : 0 },
     },
     vertexShader:
       'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVignette, uInvert; uniform vec3 uBg; varying vec2 vUv;
+      uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVignette; uniform vec3 uBg; varying vec2 vUv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uTime) * 43758.5453); }
       void main(){
         vec4 c = texture2D(tDiffuse, vUv);
@@ -64,9 +63,6 @@ export function createPost(renderer, scene, camera, { background, bloomScale = 1
         c.rgb = mix(uBg, c.rgb, mix(1.0 - uVignette, 1.0, v));
         float lift = max(max(c.r, c.g), c.b) - max(max(uBg.r, uBg.g), uBg.b);
         c.rgb += (hash(vUv * 900.0) - 0.5) * uGrain * (0.12 + clamp(lift, 0.0, 1.0));
-        // The scene is lit additively on a dark ground; the light theme is
-        // that frame turned negative, so dark fur on a pale page.
-        c.rgb = mix(c.rgb, 1.0 - c.rgb, uInvert);
         gl_FragColor = c;
       }`,
   });

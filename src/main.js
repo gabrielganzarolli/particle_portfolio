@@ -178,7 +178,7 @@ async function boot() {
   // The background motes are switched off: the word stands alone on black.
   dust.visible = false;
 
-  const post = createPost(renderer, field.scene, camera, { background, bloomScale: L.bloom, invert: true });
+  const post = createPost(renderer, field.scene, camera, { background, bloomScale: L.bloom });
 
   // At the top of the page the morph runs REST -> PRODUCT DESIGNER under hover;
   // once scrolling starts it hands over to the scroll chain.
@@ -509,10 +509,7 @@ async function boot() {
     step(Math.min(timer.getDelta(), 1 / 30), time);
   });
 
-  // The canvas is drawn dark and inverted in post (post.js), so the page
-  // shows the negative of the scene background.
-  document.body.style.background = '#' + new THREE.Color(background).getHexString()
-    .replace(/../g, (h) => (255 - parseInt(h, 16)).toString(16).padStart(2, '0'));
+  document.body.style.background = background;
   hidePreloader();
   field.buildRemaining();
 
