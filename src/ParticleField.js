@@ -20,6 +20,11 @@ const POINTS_VERT = `${simplex}\n${pointsVert}`;
 // gives a soft arrival with the faintest overshoot, settling over ~0.8s. The
 // earlier 16/0.88 pair was well above critical and snapped into place.
 // Tuned by Gabriel in the #ajuste panel (2026-11-23).
+// Share of the particles drawn as strokes, unless the level sets its own
+// (quality.js). Only these are put in the geometry, so the tuning panel can
+// lower it live (uLineKeep, where 0.15 means all of them) but not raise it.
+const STROKE_KEEP = 0.15;
+
 const DEFAULTS = {
   spring: 8.1,
   damping: 0.91,
@@ -79,6 +84,10 @@ export class ParticleField {
     this.paletteName = opts.palette ?? 'editions';
     this.reducedMotion = !!opts.reducedMotion;
     this.glow = opts.glow ?? 1;
+    this.keep = opts.keep ?? STROKE_KEEP;
+    // The grid the stroke size was tuned for. A level can simulate a smaller
+    // grid and draw a larger share of it, keeping the same strokes.
+    this.lookSize = opts.lookSize ?? opts.size;
 
     this.scene = new THREE.Scene();
 
@@ -343,22 +352,46 @@ export class ParticleField {
   #buildPoints() {
     const geometry = new THREE.BufferGeometry();
 
-    const refs = new Float32Array(this.count * 2);
-    const basePositions = new Float32Array(this.count * 3);
+    // Only the particles drawn as strokes go into the geometry. points.vert
+    // keeps a fixed random subset (uLineKeep) and hides the rest; handing the
+    // GPU the hidden ones too cost ~85% of the vertex work for nothing. The
+    // choice is made here and handed over as aPick, so the shader (which can
+    // still thin the set further from the tuning panel) agrees with it
+    // exactly. The simulation keeps every particle.
+    const fract = (v) => v - Math.floor(v);
+    const kept = [];
+    const picks = [];
     for (let i = 0; i < this.count; i++) {
+      const u = ((i % this.size) + 0.5) / this.size;
+      const v = (((i / this.size) | 0) + 0.5) / this.size;
+      const pick = fract(Math.sin(u * 63.7264 + v * 10.873) * 37812.1458);
+      if (pick <= this.keep) {
+        kept.push(i);
+        // Rescaled so uLineKeep always reads as a share of the field the look
+        // was tuned on (0.15 = every stroke), whatever this level keeps; a
+        // saved tuning preset then means the same on every level.
+        picks.push((pick * STROKE_KEEP) / this.keep);
+      }
+    }
+    const refs = new Float32Array(kept.length * 2);
+    const basePositions = new Float32Array(kept.length * 3);
+    const jitter = new Float32Array(kept.length);
+    kept.forEach((i, k) => {
+      jitter[k] = this.jitter[i];
       const x = i % this.size;
       const y = (i / this.size) | 0;
-      refs[i * 2 + 0] = (x + 0.5) / this.size;
-      refs[i * 2 + 1] = (y + 0.5) / this.size;
+      refs[k * 2 + 0] = (x + 0.5) / this.size;
+      refs[k * 2 + 1] = (y + 0.5) / this.size;
 
-      basePositions[i * 3 + 0] = this.firstPositions[i * 4 + 0];
-      basePositions[i * 3 + 1] = this.firstPositions[i * 4 + 1];
-      basePositions[i * 3 + 2] = this.firstPositions[i * 4 + 2];
-    }
+      basePositions[k * 3 + 0] = this.firstPositions[i * 4 + 0];
+      basePositions[k * 3 + 1] = this.firstPositions[i * 4 + 1];
+      basePositions[k * 3 + 2] = this.firstPositions[i * 4 + 2];
+    });
 
     geometry.setAttribute('position', new THREE.BufferAttribute(basePositions, 3));
     geometry.setAttribute('aRef', new THREE.BufferAttribute(refs, 2));
-    geometry.setAttribute('aJitter', new THREE.BufferAttribute(this.jitter, 1));
+    geometry.setAttribute('aJitter', new THREE.BufferAttribute(jitter, 1));
+    geometry.setAttribute('aPick', new THREE.BufferAttribute(new Float32Array(picks), 1));
 
     this.palette = createPaletteTexture(this.paletteName);
 
@@ -369,7 +402,7 @@ export class ParticleField {
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
         // diameter. Without this the low-power path renders a threadbare field.
-        uSize: { value: DEFAULTS.pointSize * (512 / this.size) },
+        uSize: { value: DEFAULTS.pointSize * (512 / this.lookSize) },
         uPixelScale: { value: 1 },
         uOpacity: { value: DEFAULTS.opacity },
         // Each level's own light per particle: the finer levels draw more of
@@ -380,7 +413,7 @@ export class ParticleField {
         uVolume: { value: 0.7 },
         uLines: { value: 1 },
         uLineLen: { value: 11 },
-        uLineKeep: { value: 0.15 },
+        uLineKeep: { value: STROKE_KEEP },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
         uFocus: { value: 10 },

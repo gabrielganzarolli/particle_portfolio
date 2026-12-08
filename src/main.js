@@ -173,6 +173,8 @@ async function boot() {
 
   const field = new ParticleField(renderer, {
     size: L.grid,
+    keep: L.keep,
+    lookSize: L.lookSize,
     glow: L.glow,
     fieldWidth: FIELD_WIDTH,
     phrases: PHRASES,

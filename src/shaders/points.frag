@@ -13,6 +13,21 @@ void main() {
   float d = length(c);
   if (d > 0.5) discard;
 
+  // Strokes only (the normal case): a stroke covers a few percent of its
+  // square sprite, so every other pixel is dropped here, before any shading
+  // or blending is paid for it.
+  if (uLines > 0.999) {
+    float cs0 = cos(vAngle);
+    float sn0 = sin(vAngle);
+    vec2 r0 = vec2(cs0 * c.x + sn0 * c.y, -sn0 * c.x + cs0 * c.y);
+    float thin0 = 2.2 / max(uLineLen, 1.0);
+    float line0 = (1.0 - smoothstep(0.035 * thin0, 0.075 * thin0, abs(r0.y))) * (1.0 - smoothstep(0.34, 0.5, abs(r0.x)));
+    if (line0 < 0.004) discard;
+    vec3 col0 = vColor * 0.9 * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
+    gl_FragColor = vec4(min(col0, vec3(1.6)), line0 * uOpacity * vFocus);
+    return;
+  }
+
   // Flat look: bright core, soft edge (what bloom turns into glow).
   float flat_a = smoothstep(0.5, 0.12, d);
   flat_a *= flat_a;

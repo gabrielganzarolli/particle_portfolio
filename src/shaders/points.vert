@@ -17,6 +17,7 @@ uniform float uLineKeep;   // share of the particles drawn as strokes (fewer, lo
 
 attribute vec2  aRef;
 attribute float aJitter;
+attribute float aPick;   // per particle, from ParticleField: which subset is drawn
 
 varying vec3  vColor;
 varying float vSpeed;
@@ -65,8 +66,7 @@ void main() {
 
   // Fewer strokes than dots: a fixed random subset is drawn, the same
   // particles every frame, so nothing flickers.
-  float pick = fract(sin(dot(aRef, vec2(63.7264, 10.873))) * 37812.1458);
-  if (pick > mix(1.0, uLineKeep, uLines)) {
+  if (aPick > mix(1.0, uLineKeep, uLines)) {
     vFocus = 0.0;
     gl_PointSize = 0.0;
   }
