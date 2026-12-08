@@ -149,7 +149,6 @@ const page = (c, content, pt) => {
     <div id="case">${content}</div>
 
     <footer class="case-foot">
-      <p>${esc(UI.en.footer)}</p>
       <a href="../index.html#work" data-i18n="backToWork">${esc(UI.en.backToWork)}</a>
     </footer>${ptPayload}
 
