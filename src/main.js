@@ -64,6 +64,8 @@ const tune = {
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+// How much more the letters twist on a phone (see the preset step below).
+const PHONE_TWIST = 1.7;
 
 const REST = 0;
 const HOVER = 1;
@@ -530,6 +532,11 @@ async function boot() {
   applyPreset(shippedPreset, tuningCtx);
   tuningCtx.baseline = snapshot(tuningCtx);
   applyPreset(readSavedPreset(), tuningCtx);
+  // Phones: the letters twist more, so the small name reads as warped as the
+  // desktop's (approved against it at 1.7x; 2.4x starts to blur the letters).
+  if (!/ajuste/.test(location.hash) && (coarsePointer || window.innerWidth < 760)) {
+    field.velVar.material.uniforms.uTurbulence.value *= PHONE_TWIST;
+  }
   if (/ajuste/.test(location.hash)) {
     import('./tuning.js').then(({ attachTuning }) => attachTuning(tuningCtx)).catch(console.warn);
   }
