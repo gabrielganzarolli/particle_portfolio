@@ -1005,8 +1005,8 @@ a {
 
   /* Tighter rhythm on a phone: the desktop spacing scales with the viewport
      height, which on a tall phone left 150-190px of black between a figure
-     and the next title. Sections now sit about one thumb-scroll apart, and
-     figures that follow each other stay close as a set. */
+     and the next title. About 90px between sections reads as a break
+     without the emptiness; figures that follow each other stay close. */
   .case-hero {
     padding-top: 2.5rem;
     padding-bottom: 1.5rem;
@@ -1019,16 +1019,16 @@ a {
   .row,
   .chapter,
   .pull-quote {
-    padding-block: 2.25rem;
+    padding-block: 4.25rem;
   }
 
   .case-figure,
   .compare {
-    padding-block: 0.75rem;
+    padding-block: 1.25rem;
   }
 
   .chapter-head {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
   }
 
   .chapter-section + .chapter-section {
