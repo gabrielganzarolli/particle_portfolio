@@ -25,6 +25,13 @@ const POINTS_VERT = `${simplex}\n${pointsVert}`;
 // lower it live (uLineKeep, where STROKE_KEEP means all of them); with #ajuste
 // it can raise it up to three times (headroom).
 const STROKE_KEEP = 0.075;
+// Every phrase is drawn like WORK: as many hairs per letter, and as much light
+// per area. WORK's ink area over its letter size squared, and its ink area over
+// the field width squared (both depend only on the font; textTargets.js).
+const WORK_INK_PER_LETTER2 = 1.285;
+const WORK_INK = 0.0604;
+// The name has the most letters per ink, and needs about 3.3x WORK's strokes.
+const DENSE_MAX = 3.6;
 
 const DEFAULTS = {
   spring: 8.1,
@@ -80,7 +87,7 @@ export class ParticleField {
     this.keep = opts.keep ?? STROKE_KEEP;
     // The tuning panel can draw up to this many times more strokes; only then
     // are the extra ones put in the geometry (hidden until asked for).
-    this.keepMax = Math.min(1, this.keep * (opts.headroom ?? 1));
+    this.keepMax = Math.min(1, this.keep * DENSE_MAX * (opts.headroom ?? 1));
     // The grid the stroke size was tuned for. A level can simulate a smaller
     // grid and draw a larger share of it, keeping the same strokes.
     this.lookSize = opts.lookSize ?? opts.size;
@@ -386,6 +393,12 @@ export class ParticleField {
         // to the name's, so a tuned look carries over to WORK and ABOUT ME.
         uScaleA: { value: 1 },
         uScaleB: { value: 1 },
+        uDenseA: { value: 1 },
+        uDenseB: { value: 1 },
+        uGrowA: { value: 1 },
+        uGrowB: { value: 1 },
+        uLightA: { value: 1 },
+        uLightB: { value: 1 },
         uMorph: this.velVar.material.uniforms.uMorph,
         uFur: { value: 1 },
         uFlowScale: { value: 0.3 },
@@ -425,11 +438,34 @@ export class ParticleField {
     return ref && own ? own / ref : 1;
   }
 
+  /**
+   * How phrase i is drawn to match WORK. dense: strokes, as a multiple of the
+   * level's share; grow: extra stroke size where the level hasn't the
+   * particles; light: light per stroke, for the same brightness per area.
+   */
+  densityOf(i) {
+    const b = this.bounds[i];
+    if (!b?.ink || !b.letter) return { dense: 1, grow: 1, light: 1 };
+    const want = b.ink / (b.letter * b.letter) / WORK_INK_PER_LETTER2;
+    const dense = Math.min(want, this.keepMax / this.keep);
+    const grow = Math.sqrt(want / dense);
+    const light = b.ink / (WORK_INK * this.fieldWidth * this.fieldWidth) / dense;
+    return { dense, grow, light };
+  }
+
   #applyScales(a, b) {
     const pu = this.material?.uniforms;
     if (!pu) return;
     pu.uScaleA.value = this.scaleOf(a);
     pu.uScaleB.value = this.scaleOf(b);
+    const da = this.densityOf(a);
+    const db = this.densityOf(b);
+    pu.uDenseA.value = da.dense;
+    pu.uDenseB.value = db.dense;
+    pu.uGrowA.value = da.grow;
+    pu.uGrowB.value = db.grow;
+    pu.uLightA.value = da.light;
+    pu.uLightB.value = db.light;
   }
 
   #applyTargets() {

@@ -10,6 +10,13 @@
  *
  * Only scrolling a person started is held: wheel, touch and keys. A link or
  * script that moves the page (a hash, scrollTo) goes where it was told.
+ *
+ * A trackpad keeps sending momentum for a second or more after the fingers
+ * lift, and a second swipe usually starts before that tail has died out, so
+ * the wheel stream never goes quiet. Waiting for quiet alone kept the page
+ * pinned to a stop for as long as the person kept swiping. A new swipe is
+ * therefore also recognised in the stream itself: the deltas were dying away
+ * and suddenly grow again, or they change direction.
  */
 
 const IDLE_MS = 160; // quiet this long and the next movement is a new sweep
@@ -45,7 +52,30 @@ export function attachScrollStops() {
   const markInput = () => {
     lastInput = performance.now();
   };
-  window.addEventListener('wheel', markInput, { passive: true });
+
+  // The wheel stream, for spotting a new swipe inside an unbroken run. trough
+  // is the smallest delta since the stream started dying away; a swipe on top
+  // of a fading tail shows up as a jump well above it.
+  let prevDelta = 0;
+  let trough = Infinity;
+  const onWheel = (e) => {
+    markInput();
+    const d = e.deltaY;
+    const a = Math.abs(d);
+    const reversed = d !== 0 && prevDelta !== 0 && Math.sign(d) !== Math.sign(prevDelta);
+    const regrew = a > trough * 1.5 + 4;
+    if (reversed || regrew) {
+      // Start the next sweep from where the page is now, so it can carry on
+      // past the stop it was held at.
+      range = null;
+      lastY = window.scrollY;
+      trough = Infinity;
+    } else if (a < Math.abs(prevDelta)) {
+      trough = Math.min(trough, a);
+    }
+    if (d !== 0) prevDelta = d;
+  };
+  window.addEventListener('wheel', onWheel, { passive: true });
   window.addEventListener('touchmove', markInput, { passive: true });
   window.addEventListener('touchstart', () => {
     touching = true;

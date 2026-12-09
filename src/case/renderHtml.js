@@ -293,9 +293,8 @@ function hero(c, resolve) {
 
   return (
     `<header class="case-hero${cover ? '' : ' is-textonly'}">` +
-    `<div class="case-eyebrow">` +
-    (c.tag ? `<span class="case-tag">${esc(c.tag)}</span>` : '') +
-    `</div>` +
+    // No tag pill: the first column stays empty so the words line up with the
+    // body's column below.
     `<h1 class="case-title">${esc(c.title)}</h1>` +
     `<p class="case-headline">${esc(c.headline)}</p>` +
     `<dl class="case-meta">${meta}</dl>` +
@@ -410,18 +409,8 @@ function takeaways(c, resolve) {
   const list = c.takeaways ?? [];
   if (!list.length) return '';
 
-  // Index first — the reference lists the chapters before expanding them.
-  const index = list
-    .map(
-      (t) =>
-        `<li class="reveal">` +
-        `<span class="takeaway-num">${esc(t.index)}</span>` +
-        `<span class="takeaway-name">${esc(t.title)}</span>` +
-        `</li>`
-    )
-    .join('');
-
-  let out = row(ui.takeaways(list.length), `<ol class="takeaway-index">${index}</ol>`, 'row-index');
+  // No index of the chapters up front: it only repeated their titles.
+  let out = '';
 
   for (const t of list) {
     const sections = (t.sections ?? [])
@@ -473,36 +462,9 @@ function takeaways(c, resolve) {
   return out;
 }
 
-/**
- * Short-form notes: a label in the gutter and a few sentences beside it.
- * Deliberately lighter than a takeaway chapter — that weight is what makes a
- * long case long. Each note can be followed by its own image.
- */
-function notes(c, resolve) {
-  const list = c.notes ?? [];
-  if (!list.length) return '';
-
-  return list
-    .map((n, i) => {
-      const body = `<div class="prose"><p class="reveal">${esc(n.body)}</p></div>`;
-      return row(n.title, body, 'row-note') + media(c, `after-notes-${i + 1}`, resolve);
-    })
-    .join('');
-}
-
-function getInTouch(c) {
-  const g = c.getInTouch;
-  if (!g) return '';
-
-  const button = g.button
-    ? `<a class="contact-button reveal" href="${esc(g.href ?? '#')}">${esc(g.button)}</a>`
-    : '';
-
-  return row(
-    ui.getInTouch,
-    `<div class="contact"><p class="contact-text reveal">${esc(g.text)}</p>${button}</div>`,
-    'row-contact'
-  );
+/** The images that followed each note, without the notes themselves. */
+function notesMedia(c, resolve) {
+  return (c.notes ?? []).map((_, i) => media(c, `after-notes-${i + 1}`, resolve)).join('');
 }
 
 /**
@@ -583,10 +545,11 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
     media(c, 'after-overview', resolve),
     takeaways(c, resolve),
     prototype(c),
-    notes(c, resolve),
+    // The closing notes and the get-in-touch row are not rendered (the page
+    // ends on the work); the notes' images stay.
+    notesMedia(c, resolve),
     media(c, 'closing', resolve),
     group(c, resolve),
-    getInTouch(c),
     more(c),
   ].join('');
 
