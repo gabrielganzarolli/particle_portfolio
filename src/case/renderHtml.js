@@ -293,9 +293,8 @@ function hero(c, resolve) {
 
   return (
     `<header class="case-hero${cover ? '' : ' is-textonly'}">` +
-    `<div class="case-eyebrow">` +
-    (c.tag ? `<span class="case-tag">${esc(c.tag)}</span>` : '') +
-    `</div>` +
+    // No tag pill: the first column stays empty so the words line up with the
+    // body's column below.
     `<h1 class="case-title">${esc(c.title)}</h1>` +
     `<p class="case-headline">${esc(c.headline)}</p>` +
     `<dl class="case-meta">${meta}</dl>` +

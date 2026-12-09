@@ -132,35 +132,17 @@ a {
 
 /* Hero ------------------------------------------------------------------- */
 
-/* Gutter, text, image. The eyebrow keeps its gutter, the type keeps the
+/* Gutter, text, image. The gutter is empty (no tag pill), the type keeps the
    treatment it had, and the cover sits alongside rather than underneath. */
 .case-hero {
   padding: clamp(3.5rem, 12vh, 8rem) var(--edge) clamp(3rem, 9vh, 6rem);
   display: grid;
   /* The hero uses a narrower gutter than the body rows: it holds only the
-     index and the tag pill, so the full --gutter width is dead space that was
+     index, so the full --gutter width is dead space that was
      costing the image its size. */
   grid-template-columns: clamp(7.5rem, 10vw, 9rem) minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 0 var(--gap);
   align-items: start;
-}
-
-.case-eyebrow {
-  grid-column: 1;
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  padding-top: 0.6rem;
-}
-
-.case-tag {
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.28rem 0.6rem;
 }
 
 /* The project name is a label for the statement below it, not a peer of it.
@@ -986,15 +968,10 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .case-eyebrow,
   .case-hero .hero-media,
   .case-hero .video-figure {
     grid-column: 1;
     grid-row: auto;
-  }
-
-  .case-eyebrow {
-    margin-bottom: 1.25rem;
   }
 
   .case-hero .hero-media,
