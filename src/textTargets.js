@@ -127,6 +127,15 @@ function sizeForWords(ctx) {
   return wordSize;
 }
 
+/**
+ * The name's letter size, in field units: the reference every phrase's stroke
+ * scale is measured against. Fixed here rather than read off phrase 0, so a
+ * longer opening phrase set smaller gets proportionally smaller hairs.
+ */
+export function nameLetter(fieldWidth) {
+  return (sizeForWords(document.createElement('canvas').getContext('2d')) * fieldWidth) / RASTER_W;
+}
+
 function singleLineSize(phrase) {
   const ctx = document.createElement('canvas').getContext('2d');
   const ref = 200;

@@ -8,7 +8,7 @@ import simPosition from './shaders/simPosition.frag?raw';
 import pointsVert from './shaders/points.vert?raw';
 import pointsFrag from './shaders/points.frag?raw';
 
-import { buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
+import { buildTarget, buildTargetInSlices, toDataTexture, nameLetter } from './textTargets.js';
 import { createPaletteTexture } from './palette.js';
 
 // No #include preprocessor here — the noise library is just concatenated in.
@@ -32,6 +32,8 @@ const WORK_INK_PER_LETTER2 = 1.285;
 const WORK_INK = 0.0604;
 // The name has the most letters per ink, and needs about 3.3x WORK's strokes.
 const DENSE_MAX = 3.6;
+// Most a phrase's hairs may lengthen to cover for too few particles.
+const GROW_MAX = 1.35;
 
 const DEFAULTS = {
   spring: 8.1,
@@ -433,7 +435,7 @@ export class ParticleField {
 
   /** Stroke scale of phrase i: its letter size over the name's. */
   scaleOf(i) {
-    const ref = this.bounds[0]?.letter;
+    const ref = nameLetter(this.fieldWidth);
     const own = this.bounds[i]?.letter;
     return ref && own ? own / ref : 1;
   }
@@ -448,7 +450,9 @@ export class ParticleField {
     if (!b?.ink || !b.letter) return { dense: 1, grow: 1, light: 1 };
     const want = b.ink / (b.letter * b.letter) / WORK_INK_PER_LETTER2;
     const dense = Math.min(want, this.keepMax / this.keep);
-    const grow = Math.sqrt(want / dense);
+    // Longer hairs make up for missing ones only so far: past this they
+    // outgrow small letters and the words blur (a long sentence set small).
+    const grow = Math.min(Math.sqrt(want / dense), GROW_MAX);
     const light = b.ink / (WORK_INK * this.fieldWidth * this.fieldWidth) / dense;
     return { dense, grow, light };
   }
