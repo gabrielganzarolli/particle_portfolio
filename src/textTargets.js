@@ -136,24 +136,37 @@ function singleLineSize(phrase) {
   return Math.min(((RASTER_W * 0.92) / m.width) * ref, ((RASTER_H * 0.62) / refH) * ref);
 }
 
-function rasterizeWord(phrase) {
-  const probe = document.createElement('canvas').getContext('2d');
-  const size = sizeForWords(probe);
+// Greedy wrap at spaces at a given size, so a line never runs past the width.
+function wrap(probe, phrase, size, maxW) {
   probe.font = `${FONT_WEIGHT} ${size}px ${FONT_FAMILY}`;
   probe.letterSpacing = `${size * 0.02}px`;
-
-  // Greedy wrap at spaces, so a line never runs past the width.
-  const maxW = RASTER_W * 0.92;
   const lines = [];
   for (const word of phrase.split(' ')) {
     const last = lines[lines.length - 1];
     if (last && probe.measureText(`${last} ${word}`).width <= maxW) lines[lines.length - 1] = `${last} ${word}`;
     else lines.push(word);
   }
+  return lines;
+}
 
-  // Tall enough for every line: a long phrase grows downwards rather than
-  // shrinking, so its words stay the size of the name's.
-  const H = lines.length > 1 ? Math.max(SCORE_H, Math.ceil(lines.length * size * WORD_LINE * 1.08)) : RASTER_H;
+function rasterizeWord(phrase) {
+  const probe = document.createElement('canvas').getContext('2d');
+  const maxW = RASTER_W * 0.92;
+  let size = sizeForWords(probe);
+  let lines = wrap(probe, phrase, size, maxW);
+
+  // A sentence (more than a name's two words) runs on, word after word, at
+  // the largest size at which its wrapped lines fit the two-line band.
+  if (phrase.split(' ').length > 2) {
+    const maxH = SCORE_H * 0.9;
+    while (size > 20) {
+      lines = wrap(probe, phrase, size, maxW);
+      if (lines.length * size * WORD_LINE <= maxH) break;
+      size *= 0.97;
+    }
+  }
+
+  const H = lines.length > 1 ? SCORE_H : RASTER_H;
   const canvas = document.createElement('canvas');
   canvas.width = RASTER_W;
   canvas.height = H;

@@ -61,9 +61,8 @@ export const HOME_PT = {
  * kept short; a long phrase shrinks to fit and the letterforms stop reading as
  * letters.
  */
-// The opening phrase: the name, then what and where, every word at the size the
-// name has always had (textTargets.js stacks a long phrase one word per line,
-// as large as GANZAROLLI allows).
+// The opening phrase: the name, then what and where, run on word after word
+// (textTargets.js wraps a sentence to fit the name's two-line band).
 const OPENING = {
   en: 'GABRIEL GANZAROLLI PRODUCT DESIGNER BASED IN SÃO PAULO',
   pt: 'GABRIEL GANZAROLLI PRODUCT DESIGNER EM SÃO PAULO',
