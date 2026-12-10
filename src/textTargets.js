@@ -275,10 +275,6 @@ function checkInk(job, phrase) {
     // emitting a NaN field that takes the whole simulation down.
     throw new Error(`Phrase "${phrase}" rasterized to an empty mask`);
   }
-  // Area of the ink in world units², so strokes can be drawn at the same
-  // density on every phrase (ParticleField).
-  const px = job.fieldWidth / RASTER_W;
-  job.bounds.ink = job.acc * px * px;
 }
 
 function prepare(phrase, opts) {
