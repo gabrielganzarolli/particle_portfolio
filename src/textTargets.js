@@ -151,7 +151,9 @@ function rasterizeWord(phrase) {
     else lines.push(word);
   }
 
-  const H = lines.length > 1 ? SCORE_H : RASTER_H;
+  // Tall enough for every line: a long phrase grows downwards rather than
+  // shrinking, so its words stay the size of the name's.
+  const H = lines.length > 1 ? Math.max(SCORE_H, Math.ceil(lines.length * size * WORD_LINE * 1.08)) : RASTER_H;
   const canvas = document.createElement('canvas');
   canvas.width = RASTER_W;
   canvas.height = H;

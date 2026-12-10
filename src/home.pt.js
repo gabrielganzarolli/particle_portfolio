@@ -61,12 +61,12 @@ export const HOME_PT = {
  * kept short; a long phrase shrinks to fit and the letterforms stop reading as
  * letters.
  */
-// The opening phrase: the name, then what and where, as three rows at one
-// size. (Smaller rows under a larger name did not read: the fur's hair length
-// is set per phrase, so at under half the size the small letters blurred.)
+// The opening phrase: the name, then what and where, every word at the size the
+// name has always had (textTargets.js stacks a long phrase one word per line,
+// as large as GANZAROLLI allows).
 const OPENING = {
-  en: 'GABRIEL GANZAROLLI\nPRODUCT DESIGNER\nBASED IN SÃO PAULO',
-  pt: 'GABRIEL GANZAROLLI\nPRODUCT DESIGNER\nEM SÃO PAULO',
+  en: 'GABRIEL GANZAROLLI PRODUCT DESIGNER BASED IN SÃO PAULO',
+  pt: 'GABRIEL GANZAROLLI PRODUCT DESIGNER EM SÃO PAULO',
 };
 
 export const PHRASES = {
