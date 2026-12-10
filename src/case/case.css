@@ -993,18 +993,59 @@ a {
     grid-column: 1;
   }
 
-  .row-label,
+  /* The label stays visually hidden here too; the content takes the one
+     column instead of spawning an implicit second one. */
+  .row > .row-body {
+    grid-column: 1;
+  }
+
   .chapter-sub {
-    position: static;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.5rem;
   }
 
+  /* Tighter rhythm on a phone: the desktop spacing scales with the viewport
+     height, which on a tall phone left 150-190px of black between a figure
+     and the next title. About 90px between sections reads as a break
+     without the emptiness; figures that follow each other stay close. */
+  .case-hero {
+    padding-top: 2.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .case-meta {
+    margin-top: 1.75rem;
+  }
+
+  /* The break goes above a section's title, not under its text: the
+     images that follow a chapter belong to it and sit close below it. */
+  .row,
+  .chapter,
+  .pull-quote {
+    padding-top: 4.25rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .case-figure,
+  .compare {
+    padding-block: 1.25rem;
+  }
+
+  .chapter-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .chapter-section + .chapter-section {
+    margin-top: 1.75rem;
+  }
+
+  .case-foot {
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  /* Title above its discipline; no index column any more. */
   .more-item a {
-    grid-template-columns: 2.5rem 1fr;
-  }
-
-  .more-meta {
-    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
   }
 }
 
