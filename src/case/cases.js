@@ -35,7 +35,7 @@ export const CASES = [
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
     duration: '12-week campaign',
 
     // Order is fixed by the brief. Entries whose file is not yet in
@@ -164,7 +164,7 @@ export const CASES = [
     client: 'Itaú Unibanco',
     year: '2024',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
 
     // A looping walkthrough in a laptop, composed by
     // scripts/compose-console-laptop.py from the original recording.
@@ -354,7 +354,7 @@ export const CASES = [
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
     duration: '3 weeks',
 
     // One screen is a still, not a clip: the benefits and savings figure

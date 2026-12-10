@@ -22,7 +22,7 @@ export const CASES_PT = {
       'Elevar a conversão de abertura de conta no Itaú Uniclass começando pelo cartão de crédito que as pessoas vinham procurar, e segurando os clientes que uma recusa no premium teria perdido.',
     tag: 'Product design',
     discipline: 'Product design',
-    role: 'Product designer sênior',
+    role: 'Product designer',
     duration: '3 semanas',
 
     whatWeDid: [
@@ -109,7 +109,7 @@ export const CASES_PT = {
       'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões feitos para recompensar o cliente, nunca para parecer uma aposta.',
     tag: 'Gamification',
     discipline: 'Product design',
-    role: 'Product designer sênior',
+    role: 'Product designer',
     duration: 'Campanha de 12 semanas',
 
     whatWeDid: [
@@ -244,7 +244,7 @@ export const CASES_PT = {
       'Um console interno que dá ao gerente de agência do Itaú a mesma visão do programa de relacionamento que o cliente tem, mais os motivos de um nível perdido.',
     tag: 'Product design',
     discipline: 'Product design',
-    role: 'Product designer sênior',
+    role: 'Product designer',
 
     whatWeDid: [
       'Discovery com gerentes de agência',
