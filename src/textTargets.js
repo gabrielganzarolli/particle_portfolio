@@ -383,3 +383,53 @@ export function toDataTexture(positions, size) {
   tex.needsUpdate = true;
   return tex;
 }
+
+/**
+ * Give every particle the same relative spot in every phrase, so a phrase
+ * change moves each hair a short way to the matching place in the next word,
+ * the way a pelt is pushed into a new shape, instead of sending every hair
+ * across the whole word to a random spot.
+ *
+ * The samples are ranked into columns of equal count from left to right, and
+ * each column from top to bottom. The k-th place of every phrase goes to the
+ * same particle, order[k]; order is a fixed random permutation, so the subset
+ * drawn as strokes stays spread evenly. Each particle also keeps its own depth
+ * (depths), so nothing travels in and out of focus.
+ */
+const COLUMNS = 256;
+const IDX = 2 ** 22;
+export function arrange(positions, order, depths) {
+  const count = order.length;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < count; i++) {
+    const x = positions[i * 4], y = positions[i * 4 + 1];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const sx = (2 ** 20 - 1) / Math.max(maxX - minX, 1e-6);
+  const sy = (2 ** 18 - 1) / Math.max(maxY - minY, 1e-6);
+
+  const keys = new Float64Array(count);
+  for (let i = 0; i < count; i++) keys[i] = Math.floor((positions[i * 4] - minX) * sx) * IDX + i;
+  keys.sort();
+  for (let r = 0; r < count; r++) {
+    const i = keys[r] % IDX;
+    const col = Math.floor((r * COLUMNS) / count);
+    keys[r] = (col * 2 ** 18 + Math.floor((maxY - positions[i * 4 + 1]) * sy)) * IDX + i;
+  }
+  keys.sort();
+
+  const out = new Float32Array(positions.length);
+  for (let k = 0; k < count; k++) {
+    const i = keys[k] % IDX;
+    const p = order[k];
+    out[p * 4] = positions[i * 4];
+    out[p * 4 + 1] = positions[i * 4 + 1];
+    out[p * 4 + 2] = depths[p];
+    out[p * 4 + 3] = positions[i * 4 + 3];
+  }
+  positions.set(out);
+  return positions;
+}

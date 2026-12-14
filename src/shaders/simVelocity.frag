@@ -2,7 +2,9 @@
 // GPUComputationRenderer from the declared variable dependencies — do not
 // declare them here. `resolution` arrives as a #define.
 
-uniform float uTime;
+// Clock of the swirl: it only runs while a phrase changes (ParticleField.update),
+// so a phrase at rest holds still instead of breathing.
+uniform float uFlowTime;
 uniform float uDt;
 uniform float uMorph;
 
@@ -24,6 +26,7 @@ uniform float uNoiseScale;
 uniform float uFlow;
 uniform float uMaxSpeed;
 uniform float uSnap;
+uniform float uSweep; // width of the field, for the sweep across the word
 
 // The head turns toward the pointer. Whichever end of the morph is the head
 // (uHeadA, uHeadB) has its destinations rotated about the pivot, so the
@@ -51,20 +54,23 @@ void main() {
   vec3 pos = texture2D(texturePosition, uv).xyz;
   vec3 vel = texture2D(textureVelocity, uv).xyz;
 
-  // Each particle starts its flight at a slightly different moment. Without
-  // this stagger the whole field slides across as one rigid sheet instead of
-  // breaking into a swarm. The spread and the window sum to 1.0 so the last
-  // particles still land exactly when uMorph reaches 1 — a wider spread reads
-  // as the field flowing rather than translating.
-  float stagger = hash12(uv * 511.0) * 0.55;
-  float m = smoothstep(stagger, stagger + 0.45, uMorph);
-
   // The head's .w says how far each point follows the turn: all of the head,
   // less and less down the neck, so the neck twists and its base stays put.
   vec4 ta = texture2D(uTargetA, uv);
   vec4 tb = texture2D(uTargetB, uv);
   vec3 ga = mix(ta.xyz, uHeadPivot + uHeadRot * (ta.xyz - uHeadPivot), uHeadA * ta.w);
   vec3 gb = mix(tb.xyz, uHeadPivot + uHeadRot * (tb.xyz - uHeadPivot), uHeadB * tb.w);
+
+  // Every hair goes to the matching spot of the next word (textTargets
+  // arrange), so it only moves a short way. The change sweeps across the word
+  // from left to right, like a hand brushing the pelt into its new shape:
+  // where a hair sits sets when it moves, with a little of its own on top.
+  // The spread and the window sum to 1.0 so the last hairs still land exactly
+  // when uMorph reaches 1.
+  float across = clamp(0.5 * (ta.x + tb.x) / uSweep + 0.5, 0.0, 1.0);
+  float stagger = across * 0.3 + hash12(uv * 511.0) * 0.15;
+  float m = smoothstep(stagger, stagger + 0.55, uMorph);
+
   vec3 goal = mix(ga, gb, m);
 
   // Peaks at the midpoint of a transition and is zero while a phrase is held.
@@ -76,10 +82,10 @@ void main() {
   // the extra damping below keeps that spring near critical (spring 36 wants
   // about 12/s of damping, the base gives 5.7), so it lands without bounce.
   float snap = uSnap * (1.0 - energy);
-  vec3 force = (goal - pos) * (uSpring * mix(1.0, 0.45, energy) * (1.0 + 3.0 * snap));
+  vec3 force = (goal - pos) * (uSpring * mix(1.0, 0.75, energy) * (1.0 + 3.0 * snap));
 
-  vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uTime * uFlow));
-  force += swirl * (uTurbulence * (1.0 + 4.0 * energy));
+  vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
+  force += swirl * (uTurbulence * (1.0 + 1.0 * energy));
 
   // Cursor: a radial shove plus a push along the pointer's travel direction,
   // so it leaves a directional wake rather than a symmetric hole.
