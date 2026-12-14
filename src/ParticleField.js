@@ -237,27 +237,10 @@ export class ParticleField {
     const pos0 = gpu.createTexture();
     const vel0 = gpu.createTexture();
 
-    // Start as a loose cloud so the first formation is a visible gather rather
-    // than the phrase simply popping into existence. Under reduced motion that
-    // gather is exactly the large movement the visitor asked not to see, so
-    // the field starts already formed.
-    const p = pos0.image.data;
-    const v = vel0.image.data;
-    if (this.reducedMotion) {
-      p.set(this.firstPositions);
-      v.fill(0);
-    }
-    for (let i = 0; i < this.count && !this.reducedMotion; i++) {
-      const i4 = i * 4;
-      const r = this.fieldWidth * (0.45 + Math.random() * 0.75);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      p[i4 + 0] = r * Math.sin(phi) * Math.cos(theta);
-      p[i4 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.4;
-      p[i4 + 2] = r * Math.cos(phi) * 0.12;
-      p[i4 + 3] = 1;
-      v[i4 + 0] = v[i4 + 1] = v[i4 + 2] = v[i4 + 3] = 0;
-    }
+    // The field starts already formed on the first phrase: the site opens on
+    // the name, with no gather from a loose cloud.
+    pos0.image.data.set(this.firstPositions);
+    vel0.image.data.fill(0);
 
     this.posVar = gpu.addVariable('texturePosition', simPosition, pos0);
     this.velVar = gpu.addVariable('textureVelocity', VELOCITY_SHADER, vel0);
