@@ -8,7 +8,7 @@ import simPosition from './shaders/simPosition.frag?raw';
 import pointsVert from './shaders/points.vert?raw';
 import pointsFrag from './shaders/points.frag?raw';
 
-import { buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
+import { arrange, buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
 import { createPaletteTexture } from './palette.js';
 
 // No #include preprocessor here — the noise library is just concatenated in.
@@ -92,6 +92,20 @@ export class ParticleField {
     // grid and draw a larger share of it, keeping the same strokes.
     this.lookSize = opts.lookSize ?? opts.size;
 
+    // Which particle takes the k-th place of every phrase, and each particle's
+    // own depth (textTargets.arrange). Fixed for the field's life, so a hair
+    // keeps its place in the word through every phrase change.
+    this.order = new Uint32Array(this.count);
+    for (let i = 0; i < this.count; i++) this.order[i] = i;
+    for (let i = this.count - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = this.order[i];
+      this.order[i] = this.order[j];
+      this.order[j] = t;
+    }
+    this.depths = new Float32Array(this.count);
+    for (let i = 0; i < this.count; i++) this.depths[i] = (Math.random() - 0.5) * 0.32;
+
     this.scene = new THREE.Scene();
 
     this.#buildTargets();
@@ -138,7 +152,7 @@ export class ParticleField {
     // Brightness is assigned once and travels with the particle. Re-rolling it
     // per phrase would make the whole field flicker on every transition.
     if (!this.jitter) this.jitter = jitter;
-    this.targets[i] = toDataTexture(positions, this.size);
+    this.targets[i] = toDataTexture(arrange(positions, this.order, this.depths), this.size);
     this.bounds[i] = bounds;
   }
 
@@ -183,7 +197,7 @@ export class ParticleField {
     for (const i of new Set(indices)) {
       if (targets[i]) continue;
       const job = await buildTargetInSlices(phrases[i], { count: this.count, fieldWidth: this.fieldWidth });
-      targets[i] = toDataTexture(job.positions, this.size);
+      targets[i] = toDataTexture(arrange(job.positions, this.order, this.depths), this.size);
       bounds[i] = job.bounds;
     }
     this.pending = { phrases, targets, bounds };
@@ -274,6 +288,7 @@ export class ParticleField {
       uFlow: { value: DEFAULTS.flow },
       uMaxSpeed: { value: DEFAULTS.maxSpeed },
       uSnap: { value: 0 },
+      uSweep: { value: this.fieldWidth },
       uRepelScale: { value: 1 },
       uHeadRot: { value: new THREE.Matrix3() },
       uHeadPivot: { value: new THREE.Vector3() },
