@@ -34,10 +34,27 @@ export function attachVideos(root = document) {
       continue;
     }
 
+    // A clip with data-hold rests on its last frame for that many seconds,
+    // then starts again from the top (if it is still on screen by then).
+    let visible = false;
+    let holding = null;
+    const hold = Number(video.dataset.hold) * 1000;
+    if (hold > 0) {
+      video.loop = false;
+      video.addEventListener('ended', () => {
+        holding = setTimeout(() => {
+          holding = null;
+          video.currentTime = 0;
+          if (visible) video.play().catch(() => {});
+        }, hold);
+      });
+    }
+
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
+        visible = entry.isIntersecting;
+        if (visible && !holding) video.play().catch(() => {});
+        else if (!visible) video.pause();
       },
       { threshold: 0.25 }
     );

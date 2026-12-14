@@ -413,6 +413,8 @@ export const CASES = [
       {
         src: '07-personnalite-studies.mp4',
         poster: '07-personnalite-studies.jpg',
+        // Rests on the finished pair for 3s before playing again.
+        hold: 3,
         w: 1700,
         h: 1176,
         alt: 'Studies for the Itaú Personnalité landing page',
