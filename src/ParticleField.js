@@ -568,11 +568,11 @@ export class ParticleField {
     pu.uDt.value = dt;
     vu.uDt.value = dt;
     vu.uTime.value = elapsed;
-    // The swirl's clock runs only while a phrase changes, fastest mid-flight.
-    // At rest the force field is frozen, so the hairs find their place and
-    // stay there: no idle breathing, only the cursor and the scroll move them.
+    // The swirl's clock: a slow stir at rest, so the fur stays faintly alive
+    // (IDLE_FLOW of the speed it used to run at all the time), and fastest
+    // mid-flight while a phrase changes.
     const m = Math.min(Math.max(this.morph, 0), 1);
-    this.flowClock = (this.flowClock ?? 0) + dt * Math.sin(Math.PI * m) * 3;
+    this.flowClock = (this.flowClock ?? 0) + dt * (IDLE_FLOW + Math.sin(Math.PI * m) * 3);
     vu.uFlowTime.value = this.flowClock;
     if (this.fluid) {
       vu.uFluid.value = this.fluid.texture;
@@ -602,5 +602,8 @@ export class ParticleField {
     this.palette.dispose();
   }
 }
+
+// How fast the fur stirs at rest, as a share of the old constant swirl.
+const IDLE_FLOW = 0.4;
 
 export { DEFAULTS as FIELD_DEFAULTS, STROKE_KEEP };

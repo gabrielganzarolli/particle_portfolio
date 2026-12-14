@@ -333,44 +333,15 @@ main {
   background: var(--bg);
   z-index: 10;
   opacity: 1;
-  /* The cover lifting off the field: it leaves, so it accelerates away, but
-     slowly enough that the particles' gather reads as the page arriving. */
+  /* The cover lifting off the field: it leaves, so it accelerates away,
+     slowly enough to read as the page arriving. A plain cover: the dots it
+     used to hold showed up in the top-left corner before the styles loaded. */
   transition: opacity 600ms var(--ease-in);
 }
 
 .preloader.is-hidden {
   opacity: 0;
   pointer-events: none;
-}
-
-.preloader span {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: var(--ink);
-  animation: drift 2.4s ease-in-out infinite;
-}
-
-.preloader span:nth-child(1)  { transform: translate(-38px, -22px); animation-delay: -0.05s; }
-.preloader span:nth-child(2)  { transform: translate(  9px, -41px); animation-delay: -0.31s; }
-.preloader span:nth-child(3)  { transform: translate( 34px, -12px); animation-delay: -0.62s; }
-.preloader span:nth-child(4)  { transform: translate(-19px,  27px); animation-delay: -0.94s; }
-.preloader span:nth-child(5)  { transform: translate( 26px,  33px); animation-delay: -1.22s; }
-.preloader span:nth-child(6)  { transform: translate(-44px,   6px); animation-delay: -1.51s; }
-.preloader span:nth-child(7)  { transform: translate(  2px,  12px); animation-delay: -1.83s; }
-.preloader span:nth-child(8)  { transform: translate( 45px, -34px); animation-delay: -2.11s; }
-.preloader span:nth-child(9)  { transform: translate(-28px, -46px); animation-delay: -0.18s; }
-.preloader span:nth-child(10) { transform: translate( 15px,  47px); animation-delay: -0.44s; }
-.preloader span:nth-child(11) { transform: translate(-52px,  36px); animation-delay: -0.76s; }
-.preloader span:nth-child(12) { transform: translate( 52px,  14px); animation-delay: -1.07s; }
-.preloader span:nth-child(13) { transform: translate( -8px,  -8px); animation-delay: -1.38s; }
-.preloader span:nth-child(14) { transform: translate( 21px, -25px); animation-delay: -1.69s; }
-.preloader span:nth-child(15) { transform: translate(-35px,  50px); animation-delay: -1.97s; }
-
-@keyframes drift {
-  0%, 100% { opacity: 0.15; }
-  50%      { opacity: 0.9; }
 }
 
 .fatal {
@@ -387,11 +358,6 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .preloader span {
-    animation: none;
-    opacity: 0.6;
-  }
-
   .case-title {
     transition: none;
   }
