@@ -104,7 +104,7 @@ export const CASES_PT = {
     // The campaign name is the campaign's name — it does not get translated
     // into English either, and the English page already carries it as is.
     title: 'Seleção de Prêmios',
-    headline: 'Uma mecânica de prêmio que tinha que parecer banco, não aposta',
+    headline: 'Prêmios com o Ronaldo que tinham que parecer banco, não aposta',
     description:
       'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões feitos para recompensar o cliente, nunca para parecer uma aposta.',
     tag: 'Gamification',

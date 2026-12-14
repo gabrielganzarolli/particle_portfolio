@@ -30,7 +30,7 @@ export const CASES = [
       'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions built to reward customers, never to feel like a bet.',
     index: '01',
     title: 'Seleção de Prêmios',
-    headline: 'A prize mechanic that had to feel like a bank, not a bet',
+    headline: 'Prizes with Ronaldo that had to feel like a bank, not a bet',
     tag: 'Gamification',
     client: 'Itaú Unibanco',
     year: '2026',
