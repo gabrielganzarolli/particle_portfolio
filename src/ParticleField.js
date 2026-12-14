@@ -256,6 +256,7 @@ export class ParticleField {
 
     Object.assign(this.velVar.material.uniforms, {
       uTime,
+      uFlowTime: { value: 0 },
       uDt: { value: 0 },
       uMorph: { value: 0 },
       uTargetA: { value: null },
@@ -354,6 +355,7 @@ export class ParticleField {
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uPositions: { value: null },
+        uVelocities: { value: null },
         uPalette: { value: this.palette },
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
@@ -551,6 +553,12 @@ export class ParticleField {
     pu.uDt.value = dt;
     vu.uDt.value = dt;
     vu.uTime.value = elapsed;
+    // The swirl's clock runs only while a phrase changes, fastest mid-flight.
+    // At rest the force field is frozen, so the hairs find their place and
+    // stay there: no idle breathing, only the cursor and the scroll move them.
+    const m = Math.min(Math.max(this.morph, 0), 1);
+    this.flowClock = (this.flowClock ?? 0) + dt * Math.sin(Math.PI * m) * 3;
+    vu.uFlowTime.value = this.flowClock;
     if (this.fluid) {
       vu.uFluid.value = this.fluid.texture;
       this.material.uniforms.uFluid.value = this.fluid.texture;
@@ -559,6 +567,8 @@ export class ParticleField {
     this.gpu.compute();
     this.material.uniforms.uPositions.value =
       this.gpu.getCurrentRenderTarget(this.posVar).texture;
+    this.material.uniforms.uVelocities.value =
+      this.gpu.getCurrentRenderTarget(this.velVar).texture;
   }
 
   /** The current particle positions (xyzw per particle). For checks only. */

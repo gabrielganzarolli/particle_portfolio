@@ -2,7 +2,9 @@
 // GPUComputationRenderer from the declared variable dependencies — do not
 // declare them here. `resolution` arrives as a #define.
 
-uniform float uTime;
+// Clock of the swirl: it only runs while a phrase changes (ParticleField.update),
+// so a phrase at rest holds still instead of breathing.
+uniform float uFlowTime;
 uniform float uDt;
 uniform float uMorph;
 
@@ -78,7 +80,7 @@ void main() {
   float snap = uSnap * (1.0 - energy);
   vec3 force = (goal - pos) * (uSpring * mix(1.0, 0.45, energy) * (1.0 + 3.0 * snap));
 
-  vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uTime * uFlow));
+  vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
   force += swirl * (uTurbulence * (1.0 + 4.0 * energy));
 
   // Cursor: a radial shove plus a push along the pointer's travel direction,

@@ -1,6 +1,7 @@
 // snoise(vec3) is concatenated in ahead of this file.
 
 uniform sampler2D uPositions;
+uniform sampler2D uVelocities;
 uniform sampler2D uPalette;
 uniform float uSize;
 uniform float uPixelScale; // drawingBufferHeight / (2 * tan(fov/2))
@@ -111,6 +112,17 @@ void main() {
   vec2 rest = vec2(cos(vAngle), sin(vAngle));
   if (dot(rest, fd) < 0.0) fd = -fd;
   vec2 dir = normalize(mix(rest, fd, bend) + vec2(1e-5, 0.0));
+  // Hair in motion trails behind its root: while a particle travels (a phrase
+  // changing, the cursor pushing it), its stroke turns along the way it moves
+  // and stretches a little, and eases back to its rest direction as it slows.
+  // Without this the strokes kept their rest angle in flight and spun with
+  // the noise field as they crossed it.
+  vec2 vel2 = texture2D(uVelocities, aRef).xy;
+  float vm = length(vel2);
+  float trail = smoothstep(1.2, 7.0, vm) * 0.6 * give;
+  vec2 vd = vec2(vel2.x, -vel2.y) / max(vm, 1e-6);
+  if (dot(dir, vd) < 0.0) vd = -vd;
+  dir = normalize(mix(dir, vd, trail) + vec2(1e-5, 0.0));
   vAngle = atan(dir.y, dir.x);
   // Each stroke has its own length around uLineLen (uLenVar: 1 = from half to
   // one and a half times), so the fur is not uniform. The fragment shader keeps the line
@@ -124,7 +136,9 @@ void main() {
   // where a level hasn't the particles for it, the hairs grow (uGrow) to
   // cover the same share of the letter.
   float growK = letterK * mix(uGrowA, uGrowB, uMorph);
-  ps = mix(ps, size * uLineLen * vLenK * growK, uLines);
+  ps = mix(ps, size * uLineLen * vLenK * growK * (1.0 + 0.15 * trail), uLines);
+  // The stretch spreads the same light over a longer hair.
+  vFocus /= 1.0 + 0.15 * trail * uLines;
   // A stroke k times longer and thicker covers k² the area; its light is
   // spread over it. uLight then evens out the light per area across phrases.
   vFocus *= mix(1.0, mix(uLightA, uLightB, uMorph) / (growK * growK), uLines);
