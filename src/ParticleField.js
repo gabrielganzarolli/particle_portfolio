@@ -8,7 +8,7 @@ import simPosition from './shaders/simPosition.frag?raw';
 import pointsVert from './shaders/points.vert?raw';
 import pointsFrag from './shaders/points.frag?raw';
 
-import { buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
+import { arrange, buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
 import { createPaletteTexture } from './palette.js';
 
 // No #include preprocessor here — the noise library is just concatenated in.
@@ -92,6 +92,20 @@ export class ParticleField {
     // grid and draw a larger share of it, keeping the same strokes.
     this.lookSize = opts.lookSize ?? opts.size;
 
+    // Which particle takes the k-th place of every phrase, and each particle's
+    // own depth (textTargets.arrange). Fixed for the field's life, so a hair
+    // keeps its place in the word through every phrase change.
+    this.order = new Uint32Array(this.count);
+    for (let i = 0; i < this.count; i++) this.order[i] = i;
+    for (let i = this.count - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = this.order[i];
+      this.order[i] = this.order[j];
+      this.order[j] = t;
+    }
+    this.depths = new Float32Array(this.count);
+    for (let i = 0; i < this.count; i++) this.depths[i] = (Math.random() - 0.5) * 0.32;
+
     this.scene = new THREE.Scene();
 
     this.#buildTargets();
@@ -138,7 +152,7 @@ export class ParticleField {
     // Brightness is assigned once and travels with the particle. Re-rolling it
     // per phrase would make the whole field flicker on every transition.
     if (!this.jitter) this.jitter = jitter;
-    this.targets[i] = toDataTexture(positions, this.size);
+    this.targets[i] = toDataTexture(arrange(positions, this.order, this.depths), this.size);
     this.bounds[i] = bounds;
   }
 
@@ -183,7 +197,7 @@ export class ParticleField {
     for (const i of new Set(indices)) {
       if (targets[i]) continue;
       const job = await buildTargetInSlices(phrases[i], { count: this.count, fieldWidth: this.fieldWidth });
-      targets[i] = toDataTexture(job.positions, this.size);
+      targets[i] = toDataTexture(arrange(job.positions, this.order, this.depths), this.size);
       bounds[i] = job.bounds;
     }
     this.pending = { phrases, targets, bounds };
@@ -237,27 +251,10 @@ export class ParticleField {
     const pos0 = gpu.createTexture();
     const vel0 = gpu.createTexture();
 
-    // Start as a loose cloud so the first formation is a visible gather rather
-    // than the phrase simply popping into existence. Under reduced motion that
-    // gather is exactly the large movement the visitor asked not to see, so
-    // the field starts already formed.
-    const p = pos0.image.data;
-    const v = vel0.image.data;
-    if (this.reducedMotion) {
-      p.set(this.firstPositions);
-      v.fill(0);
-    }
-    for (let i = 0; i < this.count && !this.reducedMotion; i++) {
-      const i4 = i * 4;
-      const r = this.fieldWidth * (0.45 + Math.random() * 0.75);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      p[i4 + 0] = r * Math.sin(phi) * Math.cos(theta);
-      p[i4 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.4;
-      p[i4 + 2] = r * Math.cos(phi) * 0.12;
-      p[i4 + 3] = 1;
-      v[i4 + 0] = v[i4 + 1] = v[i4 + 2] = v[i4 + 3] = 0;
-    }
+    // The field starts already formed on the first phrase: the site opens on
+    // the name, with no gather from a loose cloud.
+    pos0.image.data.set(this.firstPositions);
+    vel0.image.data.fill(0);
 
     this.posVar = gpu.addVariable('texturePosition', simPosition, pos0);
     this.velVar = gpu.addVariable('textureVelocity', VELOCITY_SHADER, vel0);
@@ -273,6 +270,7 @@ export class ParticleField {
 
     Object.assign(this.velVar.material.uniforms, {
       uTime,
+      uFlowTime: { value: 0 },
       uDt: { value: 0 },
       uMorph: { value: 0 },
       uTargetA: { value: null },
@@ -290,6 +288,7 @@ export class ParticleField {
       uFlow: { value: DEFAULTS.flow },
       uMaxSpeed: { value: DEFAULTS.maxSpeed },
       uSnap: { value: 0 },
+      uSweep: { value: this.fieldWidth },
       uRepelScale: { value: 1 },
       uHeadRot: { value: new THREE.Matrix3() },
       uHeadPivot: { value: new THREE.Vector3() },
@@ -371,6 +370,7 @@ export class ParticleField {
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uPositions: { value: null },
+        uVelocities: { value: null },
         uPalette: { value: this.palette },
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
@@ -568,6 +568,12 @@ export class ParticleField {
     pu.uDt.value = dt;
     vu.uDt.value = dt;
     vu.uTime.value = elapsed;
+    // The swirl's clock: a slow stir at rest, so the fur stays faintly alive
+    // (IDLE_FLOW of the speed it used to run at all the time), and fastest
+    // mid-flight while a phrase changes.
+    const m = Math.min(Math.max(this.morph, 0), 1);
+    this.flowClock = (this.flowClock ?? 0) + dt * (IDLE_FLOW + Math.sin(Math.PI * m) * 3);
+    vu.uFlowTime.value = this.flowClock;
     if (this.fluid) {
       vu.uFluid.value = this.fluid.texture;
       this.material.uniforms.uFluid.value = this.fluid.texture;
@@ -576,6 +582,8 @@ export class ParticleField {
     this.gpu.compute();
     this.material.uniforms.uPositions.value =
       this.gpu.getCurrentRenderTarget(this.posVar).texture;
+    this.material.uniforms.uVelocities.value =
+      this.gpu.getCurrentRenderTarget(this.velVar).texture;
   }
 
   /** The current particle positions (xyzw per particle). For checks only. */
@@ -594,5 +602,8 @@ export class ParticleField {
     this.palette.dispose();
   }
 }
+
+// How fast the fur stirs at rest, as a share of the old constant swirl.
+const IDLE_FLOW = 0.4;
 
 export { DEFAULTS as FIELD_DEFAULTS, STROKE_KEEP };

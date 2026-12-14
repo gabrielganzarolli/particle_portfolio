@@ -141,7 +141,7 @@ function gif(c, placement, resolve) {
  * scroll to. The poster is what holds the space and shows the first frame, so
  * nothing looks unloaded while waiting.
  */
-function videoEl({ src, poster, alt, width, height, contentWidth, media }) {
+function videoEl({ src, poster, alt, width, height, contentWidth, media, hold }) {
   // The box has to be right before anything loads, and `preload="none"` means
   // nothing loads until the clip is scrolled to. The width/height attributes
   // alone are not enough: the stylesheet gives these a definite width and lets
@@ -165,10 +165,13 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media }) {
   return frost(
     `<video class="case-video" src="${esc(src)}"` +
     (media ? ` data-media="${esc(media)}"` : '') +
+    // A clip with a hold rests on its last frame that many seconds before it
+    // starts again; video.js does the waiting, so it ships without `loop`.
+    (hold ? ` data-hold="${esc(hold)}"` : '') +
     (poster ? ` poster="${esc(poster)}"` : '') +
     dims +
     ratio +
-    ` autoplay loop muted playsinline preload="none" ` +
+    ` autoplay${hold ? '' : ' loop'} muted playsinline preload="none" ` +
     `aria-label="${esc(alt ?? '')}"></video>`
   );
 }
@@ -202,6 +205,7 @@ function video(c, placement, resolve) {
       height: spec.h,
       contentWidth: spec.contentWidth,
       media: spec.src,
+      hold: spec.hold,
     });
 
   const caption = (text) => (text ? `<figcaption>${esc(text)}</figcaption>` : '');

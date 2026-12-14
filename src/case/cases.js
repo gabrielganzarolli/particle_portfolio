@@ -30,12 +30,12 @@ export const CASES = [
       'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions built to reward customers, never to feel like a bet.',
     index: '01',
     title: 'Seleção de Prêmios',
-    headline: 'A prize mechanic that had to feel like a bank, not a bet',
+    headline: 'Prizes with Ronaldo that had to feel like a bank, not a bet',
     tag: 'Gamification',
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
     duration: '12-week campaign',
 
     // Order is fixed by the brief. Entries whose file is not yet in
@@ -140,8 +140,8 @@ export const CASES = [
 
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
-  //   [[ confirmar ]]  `role`. `year` is 2024, which the date picker in the
-  //                    product confirms (screen shows 10/02/2024).
+  //   [[ confirmar ]]  `role`. `year` is 2023, as Gabriel set it (the date
+  //                    picker in the product shows 10/02/2024).
   //
   //   [[ confirmar ]]  `whatWeDid` was drafted from the overview rather than
   //                    from a brief, so it describes what the screens imply was
@@ -162,9 +162,9 @@ export const CASES = [
       'An internal console giving Itaú branch managers the same view of the relationship programme their clients see, plus the reasons a level was lost.',
     tag: 'Product design',
     client: 'Itaú Unibanco',
-    year: '2024',
+    year: '2023',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
 
     // A looping walkthrough in a laptop, composed by
     // scripts/compose-console-laptop.py from the original recording.
@@ -354,7 +354,7 @@ export const CASES = [
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
-    role: 'Senior product designer',
+    role: 'Product designer',
     duration: '3 weeks',
 
     // One screen is a still, not a clip: the benefits and savings figure
@@ -413,6 +413,8 @@ export const CASES = [
       {
         src: '07-personnalite-studies.mp4',
         poster: '07-personnalite-studies.jpg',
+        // Rests on the finished pair for 3s before playing again.
+        hold: 3,
         w: 1700,
         h: 1176,
         alt: 'Studies for the Itaú Personnalité landing page',
