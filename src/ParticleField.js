@@ -370,7 +370,8 @@ export class ParticleField {
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uPositions: { value: null },
-        uVelocities: { value: null },
+        uTargetA: this.velVar.material.uniforms.uTargetA,
+        uTargetB: this.velVar.material.uniforms.uTargetB,
         uPalette: { value: this.palette },
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
@@ -582,8 +583,6 @@ export class ParticleField {
     this.gpu.compute();
     this.material.uniforms.uPositions.value =
       this.gpu.getCurrentRenderTarget(this.posVar).texture;
-    this.material.uniforms.uVelocities.value =
-      this.gpu.getCurrentRenderTarget(this.velVar).texture;
   }
 
   /** The current particle positions (xyzw per particle). For checks only. */

@@ -1,7 +1,8 @@
 // snoise(vec3) is concatenated in ahead of this file.
 
 uniform sampler2D uPositions;
-uniform sampler2D uVelocities;
+uniform sampler2D uTargetA; // where this hair rests in each phrase of the morph
+uniform sampler2D uTargetB;
 uniform sampler2D uPalette;
 uniform float uSize;
 uniform float uPixelScale; // drawingBufferHeight / (2 * tan(fov/2))
@@ -51,11 +52,19 @@ varying float vWiden;  // how much a sub-pixel hair is widened (its light is div
 void main() {
   vec4 p = texture2D(uPositions, aRef);
 
+  // Where the hair's look (its color and its direction) is read from. At rest
+  // that is where it sits, so the cursor still combs it; while a phrase
+  // changes it is the hair's own place, carried smoothly from the old word to
+  // the new one, so every hair keeps its structure in flight instead of
+  // turning and recoloring as it crosses the noise fields.
+  vec3 home = mix(texture2D(uTargetA, aRef).xyz, texture2D(uTargetB, aRef).xyz, uMorph);
+  vec3 lp = mix(p.xyz, home, sin(3.14159265 * clamp(uMorph, 0.0, 1.0)));
+
   // Hue follows world position, so neighbouring particles agree no matter which
   // phrase they are currently spelling. Two octaves: the coarse one sets the
   // color regions, the fine one keeps them from looking airbrushed.
-  float n = snoise(p.xyz * uColorScale) * 0.7
-          + snoise(p.xyz * uColorScale * 2.4 + 31.7) * 0.3;
+  float n = snoise(lp * uColorScale) * 0.7
+          + snoise(lp * uColorScale * 2.4 + 31.7) * 0.3;
   float t = clamp(n * uColorSpread + 0.5, 0.0, 1.0);
 
   vColor = texture2D(uPalette, vec2(t, 0.5)).rgb * aJitter;
@@ -90,10 +99,10 @@ void main() {
   // and broader regions of shared direction.
   float letterK = mix(uScaleA, uScaleB, uMorph);
   float fs = uFlowScale / max(letterK, 0.2);
-  vAngle = snoise(p.xyz * fs + 7.0 + uFlowSeed) * 3.14159 + (rnd - 0.5) * 2.0 * uScatter;
+  vAngle = snoise(lp * fs + 7.0 + uFlowSeed) * 3.14159 + (rnd - 0.5) * 2.0 * uScatter;
   // Neighbouring hairs bend mostly the same way, with some of their own.
   float rnd2 = fract(rnd * 91.7 + 0.37);
-  vCurve = uCurve * (snoise(p.xyz * fs + 31.0 + uFlowSeed) * 0.7 + (rnd2 - 0.5) * 0.6);
+  vCurve = uCurve * (snoise(lp * fs + 31.0 + uFlowSeed) * 0.7 + (rnd2 - 0.5) * 0.6);
 
   // Fur: where the pointer has stirred the fluid, each stroke is combed
   // towards the flow, and as the fluid settles it springs back to its rest
@@ -112,17 +121,6 @@ void main() {
   vec2 rest = vec2(cos(vAngle), sin(vAngle));
   if (dot(rest, fd) < 0.0) fd = -fd;
   vec2 dir = normalize(mix(rest, fd, bend) + vec2(1e-5, 0.0));
-  // Hair in motion trails behind its root: while a particle travels (a phrase
-  // changing, the cursor pushing it), its stroke turns along the way it moves
-  // and stretches a little, and eases back to its rest direction as it slows.
-  // Without this the strokes kept their rest angle in flight and spun with
-  // the noise field as they crossed it.
-  vec2 vel2 = texture2D(uVelocities, aRef).xy;
-  float vm = length(vel2);
-  float trail = smoothstep(1.2, 7.0, vm) * 0.6 * give;
-  vec2 vd = vec2(vel2.x, -vel2.y) / max(vm, 1e-6);
-  if (dot(dir, vd) < 0.0) vd = -vd;
-  dir = normalize(mix(dir, vd, trail) + vec2(1e-5, 0.0));
   vAngle = atan(dir.y, dir.x);
   // Each stroke has its own length around uLineLen (uLenVar: 1 = from half to
   // one and a half times), so the fur is not uniform. The fragment shader keeps the line
@@ -136,9 +134,7 @@ void main() {
   // where a level hasn't the particles for it, the hairs grow (uGrow) to
   // cover the same share of the letter.
   float growK = letterK * mix(uGrowA, uGrowB, uMorph);
-  ps = mix(ps, size * uLineLen * vLenK * growK * (1.0 + 0.15 * trail), uLines);
-  // The stretch spreads the same light over a longer hair.
-  vFocus /= 1.0 + 0.15 * trail * uLines;
+  ps = mix(ps, size * uLineLen * vLenK * growK, uLines);
   // A stroke k times longer and thicker covers k² the area; its light is
   // spread over it. uLight then evens out the light per area across phrases.
   vFocus *= mix(1.0, mix(uLightA, uLightB, uMorph) / (growK * growK), uLines);

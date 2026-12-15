@@ -73,16 +73,9 @@ void main() {
   // the whole flight into the last moments, which read as a yank.
   float m = clamp((uMorph - stagger) / 0.55, 0.0, 1.0);
 
-  // In flight each hair strays off on its own: a random direction and
-  // distance per hair, so the word comes apart into a loose, disordered
-  // cloud and the new one gathers out of it, rather than the pelt moving as
-  // one.
-  float flight = sin(PI * m);
-  float a1 = hash12(uv * 97.0 + 3.1) * 2.0 * PI;
-  float a2 = hash12(uv * 53.0 + 7.7) * 2.0 - 1.0;
-  vec3 dir = vec3(cos(a1) * sqrt(1.0 - a2 * a2), sin(a1) * sqrt(1.0 - a2 * a2), a2 * 0.5);
-  float reach = mix(0.3, 1.3, hash12(uv * 211.0 + 1.9));
-  vec3 goal = mix(ga, gb, m) + dir * (reach * flight);
+  // The pelt moves as it is: each hair goes straight to its place in the
+  // next word, keeping its look on the way (points.vert).
+  vec3 goal = mix(ga, gb, m);
 
   // Peaks at the midpoint of a transition and is zero while a phrase is held.
   float energy = sin(PI * clamp(uMorph, 0.0, 1.0));
@@ -96,7 +89,7 @@ void main() {
   vec3 force = (goal - pos) * (uSpring * (1.0 + 2.5 * snap));
 
   vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
-  force += swirl * (uTurbulence * (1.0 + 4.0 * energy));
+  force += swirl * uTurbulence;
 
   // Cursor: a radial shove plus a push along the pointer's travel direction,
   // so it leaves a directional wake rather than a symmetric hole.
