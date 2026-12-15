@@ -11,25 +11,21 @@ varying float vLenK;
 varying float vCurve;     // this hair's bend, signed
 varying vec2  vC;         // position in the stroke's square, -0.5..0.5
 varying float vWiden;     // sub-pixel hairs drawn a pixel wide (points.vert)
-varying float vDiff;      // this hair's light: Kajiya-Kay diffuse and coat layer (points.vert)
-varying float vSpec;      // its sheen, the highlight a hair throws across its length
-
-uniform float uRootShade; // light left at a hair's root, under the coat (1 = none)
 
 uniform float uThick;     // stroke thickness, 1 = as tuned
 uniform float uTaper;     // 0 = even width, 1 = the tip thins to nothing
 
 // Coverage of one hair at point c of its square: a line along vAngle, bent by vCurve
 // into a gentle arc, thinning from root to tip by uTaper, with soft ends.
-float hair(vec2 c, out float along) {
+float hair(vec2 c) {
   float cs = cos(vAngle);
   float sn = sin(vAngle);
   vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
-  // From the root (0) to the tip (1). A hair is held at its root, so it bends
-  // more and more towards the tip, not as a symmetric arc.
-  along = clamp(r.x + 0.5, 0.0, 1.0);
+  // A hair is held at its root (r.x = -0.5), so it bends more and more
+  // towards the tip, not as a symmetric arc.
+  float along = clamp(r.x + 0.5, 0.0, 1.0);
   float y = r.y - vCurve * (along * along - 0.33) * 0.5;
-  float w = mix(1.0, 1.0 - uTaper, along);
+  float w = mix(1.0, 1.0 - uTaper, clamp(r.x + 0.5, 0.0, 1.0));
   float thin = uThick * w * 2.2 / max(uLineLen * vLenK, 1.0) * vWiden;
   return (1.0 - smoothstep(0.035 * thin, 0.075 * thin, abs(y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));
 }
@@ -43,13 +39,9 @@ void main() {
   // square sprite, so every other pixel is dropped here, before any shading
   // or blending is paid for it.
   if (uLines > 0.999) {
-    float along0;
-    float line0 = hair(c, along0);
+    float line0 = hair(c);
     if (line0 < 0.004) discard;
-    // Lit like a hair: its root sits in the shadow of the coat around it, the
-    // tip stands out in the light, and the sheen runs along it.
-    float root = mix(uRootShade, 1.0, smoothstep(0.0, 0.8, along0));
-    vec3 col0 = (vColor * vDiff + vec3(1.0, 0.97, 0.92) * vSpec) * root;
+    vec3 col0 = vColor * 0.9 * (1.0 + clamp(vSpeed, 0.0, 4.0) * 0.42);
     gl_FragColor = vec4(min(col0, vec3(1.6)), line0 * uOpacity * vFocus);
     return;
   }
@@ -75,8 +67,7 @@ void main() {
 
   // Stroke: a thin line through the sprite's centre, along vAngle, with soft
   // ends. It replaces the round shape as uLines goes to 1.
-  float along;
-  float line = hair(c, along);
+  float line = hair(c);
   a = mix(a, line, uLines);
   base = mix(base, vColor * 0.9, uLines);
 
