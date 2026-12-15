@@ -9,6 +9,13 @@ const smooth01 = (v) => {
 // ~20% darker: overlapping strokes saturate.)
 const SOFT_DIM = 0.8;
 const SOFT_FADE_AT = 0.6;
+// ...but only once the section's content (the cases, the about text) is about
+// to run over the word: the dim starts as the content's top comes up to
+// COVER_START of the viewport, just under the word (whose letters sit at about
+// 0.34-0.66 of it), and is full COVER_SPAN later, over the middle of the word.
+// The section's empty top padding scrolling in no longer darkens anything.
+const COVER_START = 0.72;
+const COVER_SPAN = 0.25;
 
 // One dial for how fast everything scroll-linked feels. Every duration below is
 // a fraction of viewport height, so raising this spreads each motion over more
@@ -114,6 +121,10 @@ export function createScrollWork() {
   // A section marked data-fade="soft" has no backdrop of its own: the word
   // behind it stays on screen, dimmed by SOFT_DIM, and keeps being drawn.
   const softFade = solids.map((el) => el.dataset.fade === 'soft');
+  // What actually covers the word in each soft section: its first block after
+  // the (hidden) title.
+  const covers = solids.map((el) => el.querySelector('.cases, .about-body'));
+  const coverTops = new Float64Array(solids.length);
 
   const solidTops = new Float64Array(solids.length);
   const solidBottoms = new Float64Array(solids.length);
@@ -138,6 +149,7 @@ export function createScrollWork() {
         const r = solids[i].getBoundingClientRect();
         solidTops[i] = r.top;
         solidBottoms[i] = r.bottom;
+        coverTops[i] = covers[i] ? covers[i].getBoundingClientRect().top : r.top;
       }
       const aboutSpaceTop = aboutSpace ? aboutSpace.getBoundingClientRect().top : Infinity;
       const viewH = window.innerHeight;
@@ -161,7 +173,10 @@ export function createScrollWork() {
         const visible = Math.min(solidBottoms[i], viewH) - Math.max(top, 0);
         if (visible > 0) {
           const share = clamp01(visible / viewH);
-          if (softFade[i]) fade = Math.max(fade, SOFT_DIM * smooth01(share / SOFT_FADE_AT));
+          if (softFade[i]) {
+            const near = smooth01((COVER_START * viewH - coverTops[i]) / (COVER_SPAN * viewH));
+            fade = Math.max(fade, SOFT_DIM * Math.min(near, smooth01(share / SOFT_FADE_AT)));
+          }
           else coverage = Math.max(coverage, share);
         }
 
