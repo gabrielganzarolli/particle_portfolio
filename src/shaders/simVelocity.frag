@@ -69,23 +69,27 @@ void main() {
   // when uMorph reaches 1.
   float across = clamp(0.5 * (ta.x + tb.x) / uSweep + 0.5, 0.0, 1.0);
   float stagger = across * 0.3 + hash12(uv * 511.0) * 0.15;
-  float m = smoothstep(stagger, stagger + 0.55, uMorph);
+  // A straight ramp: uMorph is already eased, and easing it twice crammed
+  // the whole flight into the last moments, which read as a yank.
+  float m = clamp((uMorph - stagger) / 0.55, 0.0, 1.0);
 
+  // The pelt moves as it is: each hair goes straight to its place in the
+  // next word, keeping its look on the way (points.vert).
   vec3 goal = mix(ga, gb, m);
 
   // Peaks at the midpoint of a transition and is zero while a phrase is held.
   float energy = sin(PI * clamp(uMorph, 0.0, 1.0));
 
-  // Slacken the spring mid-flight so particles arc rather than track straight.
-  // While a scroll morph lands (uSnap), the spring is four times as stiff near
-  // the ends of the transition, so the letters settle in under half the time;
-  // the extra damping below keeps that spring near critical (spring 36 wants
-  // about 12/s of damping, the base gives 5.7), so it lands without bounce.
-  float snap = uSnap * (1.0 - energy);
-  vec3 force = (goal - pos) * (uSpring * mix(1.0, 0.75, energy) * (1.0 + 3.0 * snap));
+  // Through a phrase change (uSnap, held by main.js for the flight and a
+  // moment after) the spring firms up so every hair follows its arc instead
+  // of trailing far behind and being yanked in at the end. It stays a little
+  // under critical damping (about 0.55), so the letters land with a soft
+  // rebound, like fur springing into place.
+  float snap = uSnap;
+  vec3 force = (goal - pos) * (uSpring * (1.0 + 2.5 * snap));
 
   vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
-  force += swirl * (uTurbulence * (1.0 + 1.0 * energy));
+  force += swirl * uTurbulence;
 
   // Cursor: a radial shove plus a push along the pointer's travel direction,
   // so it leaves a directional wake rather than a symmetric hole.
@@ -107,7 +111,6 @@ void main() {
 
   // Framerate-independent damping.
   vel *= pow(uDamping, uDt * 60.0);
-  vel *= exp(-uDt * 6.3 * snap);
   vel += force * uDt;
 
   float speed = length(vel);

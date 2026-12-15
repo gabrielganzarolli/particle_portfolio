@@ -21,7 +21,10 @@ float hair(vec2 c) {
   float cs = cos(vAngle);
   float sn = sin(vAngle);
   vec2 r = vec2(cs * c.x + sn * c.y, -sn * c.x + cs * c.y);
-  float y = r.y - vCurve * (r.x * r.x * 4.0 - 0.33) * 0.5;
+  // A hair is held at its root (r.x = -0.5), so it bends more and more
+  // towards the tip, not as a symmetric arc.
+  float along = clamp(r.x + 0.5, 0.0, 1.0);
+  float y = r.y - vCurve * (along * along - 0.33) * 0.5;
   float w = mix(1.0, 1.0 - uTaper, clamp(r.x + 0.5, 0.0, 1.0));
   float thin = uThick * w * 2.2 / max(uLineLen * vLenK, 1.0) * vWiden;
   return (1.0 - smoothstep(0.035 * thin, 0.075 * thin, abs(y))) * (1.0 - smoothstep(0.34, 0.5, abs(r.x)));

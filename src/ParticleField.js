@@ -370,7 +370,10 @@ export class ParticleField {
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uPositions: { value: null },
+        uTargetA: this.velVar.material.uniforms.uTargetA,
+        uTargetB: this.velVar.material.uniforms.uTargetB,
         uVelocities: { value: null },
+        uDrag: { value: 0.18 },
         uPalette: { value: this.palette },
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
