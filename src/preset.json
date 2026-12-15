@@ -1,6 +1,6 @@
 {
   "field": {
-    "opacity": 0.11,
+    "opacity": 0.24,
     "spring": 8.1,
     "damping": 0.91,
     "turbulence": 0.28,
@@ -16,7 +16,7 @@
     "lineKeep": 0.0824,
     "lenVar": 1.2913,
     "thick": 2.4,
-    "taper": 0,
+    "taper": 0.6,
     "curve": 0,
     "scatter": 0,
     "flowScale": 0.5228,

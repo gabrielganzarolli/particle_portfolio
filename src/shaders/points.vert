@@ -3,6 +3,8 @@
 uniform sampler2D uPositions;
 uniform sampler2D uTargetA; // where this hair rests in each phrase of the morph
 uniform sampler2D uTargetB;
+uniform sampler2D uVelocities; // the simulation's velocity per particle
+uniform float uDrag;       // how far a moving hair's tip trails behind its root
 uniform sampler2D uPalette;
 uniform float uSize;
 uniform float uPixelScale; // drawingBufferHeight / (2 * tan(fov/2))
@@ -47,6 +49,12 @@ varying float vAngle;
 varying float vLenK;   // this stroke's length, as a share of uLineLen
 varying float vCurve;  // this hair's bend, signed
 varying vec2  vC;      // where this pixel sits in the stroke's square, -0.5..0.5 (gl_PointCoord - 0.5)
+varying float vDiff;   // the hair's light: Kajiya-Kay diffuse and its coat layer
+varying float vSpec;   // its sheen
+uniform float uSheen;  // strength of the sheen, 0 = none
+uniform float uSheenTight; // its exponent: higher, a narrower and glossier highlight
+uniform float uUnder;
+uniform float uBulge;  // how much the tufts bulge (tilt of the coat's surface)  // brightness of the undercoat against the guard hairs
 varying float vWiden;  // how much a sub-pixel hair is widened (its light is divided by as much)
 
 void main() {
@@ -68,6 +76,11 @@ void main() {
   float t = clamp(n * uColorSpread + 0.5, 0.0, 1.0);
 
   vColor = texture2D(uPalette, vec2(t, 0.5)).rgb * aJitter;
+  // A coat is two kinds of hair: long, fine, bright guard hairs over a dense,
+  // shorter undercoat that the guard hairs shade, a little warmer and greyer.
+  float coatR = fract(sin(dot(aRef, vec2(17.13, 63.71))) * 31871.17);
+  float guard = step(0.72, coatR);
+  vColor = mix(vColor * vec3(0.93, 0.9, 0.86), vColor, guard);
   vSpeed = p.w;
 
   vec4 mv = modelViewMatrix * vec4(p.xyz, 1.0);
@@ -122,11 +135,44 @@ void main() {
   if (dot(rest, fd) < 0.0) fd = -fd;
   vec2 dir = normalize(mix(rest, fd, bend) + vec2(1e-5, 0.0));
   vAngle = atan(dir.y, dir.x);
+  // Inertia: a hair is held only at its root, so when the coat moves the tip
+  // lags and the hair bows back against the motion, then straightens as it
+  // settles. Screen y runs down.
+  vec3 vel = texture2D(uVelocities, aRef).xyz;
+  vec2 vs = vec2(vel.x, -vel.y);
+  vec2 side = vec2(-dir.y, dir.x);
+  vCurve = clamp(vCurve - dot(vs, side) * uDrag * give, -1.2, 1.2);
   // Each stroke has its own length around uLineLen (uLenVar: 1 = from half to
   // one and a half times), so the fur is not uniform. The fragment shader keeps the line
   // equally thin whatever its length (vLenK).
   float lenRnd = fract(sin(dot(aRef, vec2(41.317, 89.051))) * 24634.6345);
-  vLenK = 1.0 + (lenRnd - 0.5) * uLenVar;
+  vLenK = (1.0 + (lenRnd - 0.5) * uLenVar) * mix(0.8, 1.3, guard);
+
+  // Hair lighting (Kajiya-Kay): a fibre is lit by how square it lies to the
+  // light, and throws its highlight where it lies square to the half vector,
+  // so tufts that turn a different way catch the light differently and the
+  // sheen slides over the coat as the cursor combs it. The hair rises out of
+  // the skin towards the camera by its own angle. Screen y runs down.
+  // The coat is not flat: it lies in tufts that bulge, each tilted its own
+  // way, which is what gives real fur its sheen and volume.
+  vec3 bp = lp * fs * 0.9 + 53.0 + uFlowSeed;
+  float h0 = snoise(bp);
+  vec3 nrm = normalize(vec3(-(snoise(bp + vec3(0.08, 0.0, 0.0)) - h0),
+                            -(snoise(bp + vec3(0.0, 0.08, 0.0)) - h0), 0.08 / uBulge));
+  float lift = mix(0.05, 0.4, fract(coatR * 13.7 + rnd));
+  vec3 T = vec3(cos(vAngle), -sin(vAngle), 0.0);
+  T = normalize(T - nrm * dot(T, nrm));
+  T = normalize(T + nrm * lift);
+  vec3 L = normalize(vec3(-0.45, 0.6, 0.65));
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float tl = dot(T, L);
+  float th = dot(T, H);
+  float sinTL = sqrt(max(1.0 - tl * tl, 0.0));
+  float sinTH = sqrt(max(1.0 - th * th, 0.0));
+  // Tufts turned from the light sit in their own shade.
+  float facing = mix(0.45, 1.0, clamp(dot(nrm, L) * 0.5 + 0.5, 0.0, 1.0));
+  vDiff = mix(0.35, 1.0, sinTL) * facing * mix(uUnder, 1.0, guard);
+  vSpec = uSheen * pow(sinTH, uSheenTight) * facing * mix(0.4, 1.0, guard);
   // Strokes take their length from the unclamped size, so they keep the same
   // proportion to the letters on every screen: on a phone the words are the
   // desktop's, scaled down. (Clamping first stretched a phone's strokes 2-3x.)

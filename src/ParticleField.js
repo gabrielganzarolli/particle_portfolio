@@ -372,6 +372,8 @@ export class ParticleField {
         uPositions: { value: null },
         uTargetA: this.velVar.material.uniforms.uTargetA,
         uTargetB: this.velVar.material.uniforms.uTargetB,
+        uVelocities: { value: null },
+        uDrag: { value: 0.18 },
         uPalette: { value: this.palette },
         // Halving the grid quarters the particle count, so each point has to
         // cover four times the area to keep the same coverage — double the
@@ -409,6 +411,11 @@ export class ParticleField {
         uCurve: { value: 0 },
         uThick: { value: 1 },
         uTaper: { value: 0 },
+        uRootShade: { value: 0.25 },
+        uSheen: { value: 1.4 },
+        uSheenTight: { value: 24 },
+        uUnder: { value: 0.6 },
+        uBulge: { value: 1.2 },
         uFurSens: { value: 0.12 },
         uColorScale: { value: DEFAULTS.colorScale },
         uColorSpread: { value: DEFAULTS.colorSpread },
@@ -583,6 +590,8 @@ export class ParticleField {
     this.gpu.compute();
     this.material.uniforms.uPositions.value =
       this.gpu.getCurrentRenderTarget(this.posVar).texture;
+    this.material.uniforms.uVelocities.value =
+      this.gpu.getCurrentRenderTarget(this.velVar).texture;
   }
 
   /** The current particle positions (xyzw per particle). For checks only. */
