@@ -33,13 +33,13 @@ const FILL = 0.86; // fraction of the viewport width the phrase spans
 // the hover on the name and the language switch. It used to be 1300ms for the
 // hover and scroll-tracked for the rest, so the same particles moved at three
 // different speeds depending on what set them off.
-const CHAIN_MS = 550;
+const CHAIN_MS = 850;
 const SCROLL_COMMIT = 0.03;
 
-// After a scroll morph lands, the springs stiffen for a moment (uSnap in the
-// velocity shader) so the letters settle in about half the time. It fades
-// out after SNAP_HOLD_MS, so the cursor's push on a resting phrase keeps its
-// usual give.
+// Through a phrase change and for a moment after it lands, the springs firm
+// up (uSnap in the velocity shader) so the hairs follow their arc and land
+// with a soft rebound. It fades out after SNAP_HOLD_MS, so the cursor's push
+// on a resting phrase keeps its usual give.
 const SNAP_HOLD_MS = 1000;
 
 // Each section's text waits until its phrase has settled this long, so the
