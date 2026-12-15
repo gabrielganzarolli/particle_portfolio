@@ -25,7 +25,10 @@ const PACE = 2.0;
 // only ~96% done when "Selected work" and the first case were already on
 // screen; the letters land at exactly 100%, so WORK never read as a word
 // before the list covered it.
-const HOLD_VH = 0.35;
+// Now negative: the morph follows the scroll, and the section's title comes up
+// while the word is still landing (about 85-90% formed), so the cases start to
+// appear as WORK completes rather than after a pause.
+const HOLD_VH = -0.4;
 
 // The WORK -> ABOUT ME morph starts when the gap's top edge is this far down
 // the viewport. The WORK glyphs occupy roughly 0.34–0.66 of the viewport

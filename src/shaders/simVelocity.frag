@@ -73,15 +73,15 @@ void main() {
   // the whole flight into the last moments, which read as a yank.
   float m = clamp((uMorph - stagger) / 0.55, 0.0, 1.0);
 
-  // Hairs fly to their new place rather than slide there: the path bows out
-  // to one side of the straight line (the same side for neighbours, so the
-  // pelt swings over as one), most at mid-flight, and lifts a little toward
-  // the viewer.
-  vec3 travel = gb - ga;
+  // A breeze carries the hairs over: while a hair is changing place it is
+  // blown downwind (to the right and a little up), in gusts that vary across
+  // the field, so the old word streams away and the new one gathers out of
+  // the drift. Each hair catches the wind a little differently.
   float flight = sin(PI * m);
-  float side = mix(0.55, 0.85, hash12(uv * 97.0 + 3.1));
-  vec3 bow = vec3(-travel.y, travel.x, 0.0) * side + vec3(0.0, 0.0, 0.3 * length(travel.xy));
-  vec3 goal = mix(ga, gb, m) + bow * flight;
+  float gust = 0.55 + 0.9 * (0.5 + 0.5 * snoise(vec3(gb.xy * 0.35, uFlowTime * 0.4)));
+  float catchWind = mix(0.6, 1.4, hash12(uv * 97.0 + 3.1));
+  vec3 wind = vec3(1.0, 0.32, 0.12) * (1.1 * gust * catchWind);
+  vec3 goal = mix(ga, gb, m) + wind * flight;
 
   // Peaks at the midpoint of a transition and is zero while a phrase is held.
   float energy = sin(PI * clamp(uMorph, 0.0, 1.0));
@@ -95,7 +95,7 @@ void main() {
   vec3 force = (goal - pos) * (uSpring * (1.0 + 2.5 * snap));
 
   vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
-  force += swirl * (uTurbulence * (1.0 + 3.5 * energy));
+  force += swirl * (uTurbulence * (1.0 + 4.0 * energy));
 
   // Cursor: a radial shove plus a push along the pointer's travel direction,
   // so it leaves a directional wake rather than a symmetric hole.

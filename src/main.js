@@ -22,30 +22,20 @@ const FOV = 50;
 const FIELD_WIDTH = 10;
 const FILL = 0.86; // fraction of the viewport width the phrase spans
 
-// Scroll-triggered morph. Scroll decides which phrase should be showing; the
-// change itself runs on its own clock. A morph that tracked the scroll
-// position finished only when the scroll did, and the particles need about a
-// second after that to land, so at any brisk pace the section arrived over a
-// half-formed word. Now a morph starts once the visitor is SCROLL_COMMIT of
-// the way into it and runs at CHAIN_MS per phrase whatever the scroll does,
-// and it reverses the same way when they scroll back.
-// Every phrase change on the page runs on this one clock: the scroll morphs,
-// the hover on the name and the language switch. It used to be 1300ms for the
-// hover and scroll-tracked for the rest, so the same particles moved at three
-// different speeds depending on what set them off.
+// Scroll morphs follow the scroll (SCRUB_FOLLOW below): the word changes bit
+// by bit as the page moves. The hover on the name and the language switch run
+// on their own clock, CHAIN_MS.
 const CHAIN_MS = 850;
-const SCROLL_COMMIT = 0.03;
+// How quickly the morph catches up with the scroll (per second).
+const SCRUB_FOLLOW = 6;
+// Share of a phrase change at which its section's text is let in.
+const WORK_SHOWS_AT = 0.85;
 
 // Through a phrase change and for a moment after it lands, the springs firm
 // up (uSnap in the velocity shader) so the hairs follow their arc and land
 // with a soft rebound. It fades out after SNAP_HOLD_MS, so the cursor's push
 // on a resting phrase keeps its usual give.
 const SNAP_HOLD_MS = 1000;
-
-// Each section's text waits until its phrase has settled this long, so the
-// title and the list never come in over a word still forming. Scrolling past
-// a phrase without stopping releases its section anyway.
-const FORMED_MS = 400;
 
 // Values the tuning panel (#ajuste) can change live, as Gabriel tuned them
 // (2026-11-23). The camera no longer drifts with the cursor (parallax removed).
@@ -259,7 +249,6 @@ async function boot() {
   // Scroll morph state (see CHAIN_MS above) --------------------------------
   let chainShown = 0; // what the field displays, 0..CHAIN_MAX
   let lastScrollY = window.scrollY;
-  let scrollDir = 1;
   let landedAt = -Infinity; // when the field last arrived on a phrase
   let snap = 0;
 
@@ -297,16 +286,7 @@ async function boot() {
     scrollWork.setGate('about', false);
   }
 
-  /** Which phrase the scroll asks for, given which way the visitor is going. */
-  function chainTarget(mapped) {
-    const link = Math.min(Math.floor(mapped), CHAIN_MAX - 1);
-    const f = mapped - link;
-    if (f <= 0.0005 || f >= 0.9995) return Math.round(mapped);
-    if (scrollDir > 0) return link + (f > SCROLL_COMMIT ? 1 : 0);
-    return link + (f < 1 - SCROLL_COMMIT ? 0 : 1);
-  }
-
-  /** Opens a section's text once its phrase has formed, or been passed. */
+  /** Opens a section's text (see WORK_SHOWS_AT). */
   function release(name) {
     if (released[name]) return;
     released[name] = true;
@@ -336,10 +316,9 @@ async function boot() {
   function step(dt, now) {
     const { workProgress, aboutProgress, coverage, fade, hidden } = scrollWork.update(vh);
 
-    // Track scroll direction and idleness for the morph, even while paused.
+    // Scroll speed, for the push the scroll gives the fluid.
     const sy = window.scrollY;
     const dS = sy - lastScrollY;
-    if (Math.abs(dS) > 0.5) scrollDir = Math.sign(dS);
     lastScrollY = sy;
 
     // Nothing of the canvas shows while an opaque section fills the screen, so
@@ -420,20 +399,23 @@ async function boot() {
       // workProgress has reached 1, so this stays monotonic and continuous.
       const mapped = workProgress + aboutProgress;
 
-      // A fixed-rate ramp rather than exponential smoothing: the shader staggers
-      // each particle over smoothstep(s, s + 0.45, uMorph) with s up to 0.55, so
-      // the last particles only land when uMorph reaches exactly 1. An
-      // asymptotic approach would leave the phrase permanently half-formed.
-      const target = chainTarget(mapped);
+      // The morph follows the scroll: the word changes bit by bit as the page
+      // moves, and stops where the scroll stops. It eases toward the scroll
+      // position rather than jumping to it, so a flick still reads as a gust
+      // and a wheel's steps don't show; close to a whole phrase it lands on it
+      // exactly, so a phrase at rest is always fully formed.
+      const target = mapped;
       const before = chainShown;
       const diff = target - chainShown;
-      chainShown += Math.sign(diff) * Math.min(Math.abs(diff), rate);
-      if (chainShown === target && before !== target) landedAt = now;
+      chainShown += diff * (1 - Math.exp(-dt * SCRUB_FOLLOW));
+      if (Math.abs(target - chainShown) < 0.002) chainShown = target;
+      const whole = Math.round(chainShown);
+      if (chainShown === whole && before !== chainShown) landedAt = now;
 
-      const moving = chainShown !== target;
-      const formed = !moving && now - landedAt > FORMED_MS;
-      if (chainShown > 1 || (formed && chainShown === 1)) release('work');
-      if (chainShown === 2 && formed) release('about');
+      const moving = chainShown !== target || chainShown !== whole;
+      // Each section's text starts to come in while its word is nearly formed.
+      if (chainShown >= WORK_SHOWS_AT) release('work');
+      if (chainShown >= 1 + WORK_SHOWS_AT) release('about');
 
       if (chainShown > 0.0005) {
         const link = Math.min(Math.floor(chainShown), CHAIN_MAX - 1);
