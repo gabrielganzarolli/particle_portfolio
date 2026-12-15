@@ -73,15 +73,16 @@ void main() {
   // the whole flight into the last moments, which read as a yank.
   float m = clamp((uMorph - stagger) / 0.55, 0.0, 1.0);
 
-  // A breeze carries the hairs over: while a hair is changing place it is
-  // blown downwind (to the right and a little up), in gusts that vary across
-  // the field, so the old word streams away and the new one gathers out of
-  // the drift. Each hair catches the wind a little differently.
+  // In flight each hair strays off on its own: a random direction and
+  // distance per hair, so the word comes apart into a loose, disordered
+  // cloud and the new one gathers out of it, rather than the pelt moving as
+  // one.
   float flight = sin(PI * m);
-  float gust = 0.55 + 0.9 * (0.5 + 0.5 * snoise(vec3(gb.xy * 0.35, uFlowTime * 0.4)));
-  float catchWind = mix(0.6, 1.4, hash12(uv * 97.0 + 3.1));
-  vec3 wind = vec3(1.0, 0.32, 0.12) * (1.1 * gust * catchWind);
-  vec3 goal = mix(ga, gb, m) + wind * flight;
+  float a1 = hash12(uv * 97.0 + 3.1) * 2.0 * PI;
+  float a2 = hash12(uv * 53.0 + 7.7) * 2.0 - 1.0;
+  vec3 dir = vec3(cos(a1) * sqrt(1.0 - a2 * a2), sin(a1) * sqrt(1.0 - a2 * a2), a2 * 0.5);
+  float reach = mix(0.3, 1.3, hash12(uv * 211.0 + 1.9));
+  vec3 goal = mix(ga, gb, m) + dir * (reach * flight);
 
   // Peaks at the midpoint of a transition and is zero while a phrase is held.
   float energy = sin(PI * clamp(uMorph, 0.0, 1.0));
