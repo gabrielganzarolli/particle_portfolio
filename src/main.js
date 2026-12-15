@@ -29,7 +29,7 @@ const CHAIN_MS = 850;
 // How quickly the morph catches up with the scroll (per second).
 const SCRUB_FOLLOW = 6;
 // Share of a phrase change at which its section's text is let in.
-const WORK_SHOWS_AT = 0.85;
+const WORK_SHOWS_AT = 0.9;
 
 // Through a phrase change and for a moment after it lands, the springs firm
 // up (uSnap in the velocity shader) so the hairs follow their arc and land
