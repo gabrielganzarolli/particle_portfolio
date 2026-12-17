@@ -1,7 +1,7 @@
 :root {
   --bg: #07060c;
-  --ink: rgba(244, 236, 220, 0.86);
-  --ink-dim: rgba(244, 236, 220, 0.42);
+  --ink: rgba(244, 236, 220, 0.88);
+  --ink-dim: rgba(244, 236, 220, 0.44);
   --ink-soft: rgba(244, 236, 220, 0.74);
   --line: rgba(244, 236, 220, 0.14);
 
@@ -17,6 +17,10 @@
   --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
   --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
   --track-caps: 0.09em;
+  /* Tracking per size: a touch tighter as the type grows. */
+  --track-lede: -0.005em;
+  --track-title: -0.02em;
+  --track-display: -0.025em;
 
   /* Motion. Every transition on the site uses these, so the same kind of
      change moves the same way on every page. The particle field's own timing
@@ -142,7 +146,7 @@ main {
   max-width: 24ch;
   font-size: var(--fs-lede);
   line-height: 1.38;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--track-lede);
   color: var(--ink-soft);
   text-wrap: balance;
 }
@@ -287,6 +291,7 @@ main {
 .case-title {
   font-size: var(--fs-title);
   line-height: 1.1;
+  letter-spacing: var(--track-title);
   color: var(--ink);
   /* Shifts right on hover. The transition lives on this inner span so it never
      fights the row's own scroll-reveal transform, which JS writes on .case. */
@@ -296,7 +301,6 @@ main {
 
 .case-year {
   font-size: var(--fs-micro);
-  letter-spacing: var(--track-caps);
   color: var(--ink-dim);
   transition: color var(--dur-micro) var(--ease-out);
 }
@@ -329,7 +333,7 @@ main {
 .about-body .lede {
   font-size: var(--fs-lede);
   line-height: 1.38;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--track-lede);
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -446,13 +450,13 @@ main {
   font-size: var(--fs-micro);
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: rgba(244, 236, 220, 0.55);
+  color: var(--ink-dim);
   cursor: pointer;
   transition: color var(--dur-micro) var(--ease-out);
 }
 .lang-toggle-fixed:hover,
 .lang-toggle-fixed:focus-visible {
-  color: rgba(244, 236, 220, 0.95);
+  color: var(--ink);
 }
 
 /* Language switch, in place (homeI18n.js): the copy fades out, changes and
