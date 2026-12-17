@@ -5,7 +5,10 @@ other composed figures (compose-case-video.py): the recording plays inside a
 complete laptop on a background made of the screen itself, blurred and
 darkened. The output is 1700 x 1176, a clip plus its poster.
 
-  python3 scripts/compose-console-laptop.py <console.gif> <out-dir>
+  python3 scripts/compose-console-laptop.py <console.gif> <out-dir> [--plain]
+
+`--plain`: no backdrop and no shadow. The laptop sits on the page's colour
+(PLAIN_BG, --bg in case.css), cut close to it (PLAIN_MARGIN px around).
 
 `<console.gif>` is the original recording (999 x 737, in git history at
 src/images/minhas-vantagens-console/console.gif before this script replaced
@@ -33,6 +36,8 @@ BEZEL_TOP, BEZEL_SIDE, BEZEL_BOTTOM = 22, 18, 24
 LID = (SCREEN_W + 2 * BEZEL_SIDE, SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM)
 LID_RADIUS, SCREEN_RADIUS = 26, 8
 BASE = (1330, 22)
+PLAIN_BG = '#07060c'
+PLAIN_MARGIN = 4
 
 
 def even(v):
@@ -48,17 +53,18 @@ def layout():
     return left, top
 
 
-def laptop_png(path):
+def laptop_png(path, shadow_on=True):
     """The laptop on a transparent layer, the screen cut out."""
     left, top = layout()
     layer = Image.new('RGBA', CANVAS, (0, 0, 0, 0))
 
     # A soft shadow on the table, under the base.
-    shadow = Image.new('L', CANVAS, 0)
-    by = top + LID[1] + BASE[1]
-    ImageDraw.Draw(shadow).ellipse(((CANVAS[0] - BASE[0]) // 2 - 30, by - 8, (CANVAS[0] + BASE[0]) // 2 + 30, by + 34), fill=140)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
-    layer.paste((0, 0, 0, 255), (0, 0), shadow)
+    if shadow_on:
+        shadow = Image.new('L', CANVAS, 0)
+        by = top + LID[1] + BASE[1]
+        ImageDraw.Draw(shadow).ellipse(((CANVAS[0] - BASE[0]) // 2 - 30, by - 8, (CANVAS[0] + BASE[0]) // 2 + 30, by + 34), fill=140)
+        shadow = shadow.filter(ImageFilter.GaussianBlur(14))
+        layer.paste((0, 0, 0, 255), (0, 0), shadow)
 
     # The base: a slab slightly wider than the lid, lighter at the top edge,
     # with the thumb notch in the middle of its top.
@@ -95,6 +101,7 @@ def laptop_png(path):
 
 def main():
     gif, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    plain = '--plain' in sys.argv[3:]
     dst.mkdir(parents=True, exist_ok=True)
     left, top = layout()
     sx, sy = left + BEZEL_SIDE, top + BEZEL_TOP
@@ -106,8 +113,11 @@ def main():
         mid = tmp / 'mid.png'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{length / 2:.2f}', '-i', str(gif), '-frames:v', '1', str(mid)], check=True)
         shot = Image.open(mid).convert('RGB').crop(CROP)
-        art.ambient(CANVAS, [(shot, (left, top, LID[0], LID[1]))]).save(tmp / 'bg.png')
-        laptop_png(tmp / 'laptop.png')
+        if plain:
+            Image.new('RGB', CANVAS, PLAIN_BG).save(tmp / 'bg.png')
+        else:
+            art.ambient(CANVAS, [(shot, (left, top, LID[0], LID[1]))]).save(tmp / 'bg.png')
+        laptop_png(tmp / 'laptop.png', shadow_on=not plain)
         art.rounded_mask((SCREEN_W, SCREEN_H), SCREEN_RADIUS).save(tmp / 'mask.png')
 
         x0, y0, x1, y1 = CROP
@@ -115,8 +125,16 @@ def main():
             f'[1:v]fps={FPS},crop={x1 - x0}:{y1 - y0}:{x0}:{y0},scale={SCREEN_W}:{SCREEN_H},format=rgba[v];'
             f'[3:v]format=gray[m];[v][m]alphamerge[s];'
             f'[0:v][s]overlay={sx}:{sy}:shortest=0[o];'
-            f'[o][2:v]overlay=0:0,format=yuv420p[out]'
+            f'[o][2:v]overlay=0:0'
         )
+        if plain:
+            # The laptop's box (the base is wider than the lid), plus a margin.
+            bx = (CANVAS[0] - BASE[0]) // 2 - PLAIN_MARGIN
+            by = top - PLAIN_MARGIN
+            cw = even(BASE[0] + 2 * PLAIN_MARGIN)
+            ch = even(LID[1] + BASE[1] + 2 * PLAIN_MARGIN)
+            graph += f',crop={cw}:{ch}:{bx}:{by}'
+        graph += ',format=yuv420p[out]'
         out = dst / 'console-laptop.mp4'
         subprocess.run(
             ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png'), '-ignore_loop', '0', '-i', str(gif),
