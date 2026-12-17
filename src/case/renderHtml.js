@@ -286,7 +286,6 @@ function hero(c, resolve) {
     [ui.year, c.year],
     [ui.discipline, c.discipline],
     [ui.role, c.role],
-    [ui.duration, c.duration],
   ]
     // Each pair is wrapped so it stays together as one grid cell. Loose dt/dd
     // children flow independently and split across rows once the column
@@ -542,6 +541,9 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
   // Page order is fixed by the brief; images sit between sections rather than
   // inside them, so they run the full width of the container.
   const body = [
+    // A case's main visual when it stands on its own under the header rather
+    // than beside it.
+    media(c, 'after-hero', resolve),
     compare(c, resolve),
     outcomes(c),
     media(c, 'before-overview', resolve),

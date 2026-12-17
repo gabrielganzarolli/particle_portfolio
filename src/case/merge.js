@@ -39,7 +39,6 @@ export function applyTranslation(en, pt) {
     tag: pick(pt.tag, en.tag),
     discipline: pick(pt.discipline, en.discipline),
     role: pick(pt.role, en.role),
-    duration: pick(pt.duration, en.duration),
 
     whatWeDid: pick(pt.whatWeDid, en.whatWeDid),
     whatMadeItWork: pick(pt.whatMadeItWork, en.whatMadeItWork),

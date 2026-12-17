@@ -18,9 +18,11 @@ export const HOME_PT = {
 
   bio: 'Product Designer em São Paulo, hoje no maior banco da América Latina. Interesse particular em design engineering e filosofia.',
 
+  intro: 'Product designer, trabalhando em São&nbsp;Paulo.',
+
   selectedWork: 'Trabalhos selecionados',
 
-  c1: 'Aquisição Uniclass pelo cartão',
+  c1: 'Landing pages de aquisição do Itaú',
   c2: 'Seleção de Prêmios',
   c3: 'Hub do Aposentado',
   c5: 'Console do Minhas Vantagens',
@@ -28,13 +30,13 @@ export const HOME_PT = {
 
   aboutMe: 'Sobre mim',
 
-  lede: 'Product designer sênior no Itaú Unibanco, em São Paulo. Cinco anos lá, em produtos digitais e físicos.',
+  lede: 'Product designer sênior em São Paulo. Cinco anos no mercado financeiro, em produtos digitais e físicos.',
 
   about1:
-    'Trabalho com abertura de conta, pedido de cartão de crédito, mecânicas de gamification de um programa de relacionamento e pesquisa sobre as barreiras de acessibilidade que aposentados do INSS encontram em produtos financeiros. O compliance entra desde o começo.',
+    'Trabalho com abertura de conta, pedido de cartão de crédito, mecânicas de gamification de um programa de relacionamento e pesquisa sobre as barreiras de acessibilidade que aposentados encontram em produtos financeiros.',
 
   about2:
-    'Antes do banco, fui da Klabin, em embalagens inteligentes e sustentáveis com sensores e microcontroladores. Antes disso, pesquisei ergonomia na Unesp, onde me formei em Design de Produto e assinei um estudo sobre autoimagem em pessoas com prótese de membro inferior. Meu interesse por acessibilidade começou ali.',
+    'Antes, fui da Klabin, em embalagens inteligentes e sustentáveis com sensores e microcontroladores. Antes disso, pesquisei ergonomia na Unesp, onde me formei em Design de Produto e assinei um estudo sobre autoimagem em pessoas com prótese de membro inferior. Meu interesse por acessibilidade começou ali.',
 
   about3:
     'Também estudo Filosofia na USP, e gosto de trabalhar onde decisões de interface viram comportamento.',

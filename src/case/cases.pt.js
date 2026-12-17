@@ -16,45 +16,45 @@
 
 export const CASES_PT = {
   'uniclass-card-first-acquisition': {
-    title: 'Aquisição Uniclass pelo cartão',
-    headline: 'Uma jornada, dois produtos',
+    title: 'Landing pages de aquisição do Itaú',
+    headline: 'Um padrão para o banco inteiro',
     description:
-      'Elevar a conversão de abertura de conta no Itaú Uniclass começando pelo cartão de crédito que as pessoas vinham procurar, e segurando os clientes que uma recusa no premium teria perdido.',
+      'O novo padrão das landing pages de aquisição de clientes do Itaú: um sistema e um chassi reutilizáveis que os designers do banco usam hoje em todos os segmentos.',
     tag: 'Product design',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '3 semanas',
 
     whatWeDid: [
+      'Redesenho das landing pages de aquisição de clientes do banco, provado primeiro no Uniclass',
+      'Um sistema e um chassi reutilizáveis, do design ao desenvolvimento',
       'Auditoria da jornada e análise de sessões reais no FullStory',
-      'Workshop de dores e hipóteses',
-      'Design de interação e conteúdo, com uma oferta alternativa para perfis recusados',
     ],
 
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-      'O briefing era aumentar a conversão de abertura de conta no Uniclass, o segmento de renda média do Itaú. Entramos pelo cartão de crédito, que é o que as pessoas procuram, e a conta vinha junto, com uma oferta reserva para quem não passasse no premium.',
-      'Gravações de sessão e dados de funil mostraram três quedas: a landing page, a tela final de oferta e a de retomada no app. Todas descreviam o processo do banco em vez do motivo que levou o cliente até ali.',
+      'O Itaú vende conta e cartão para gente muito diferente, e cada landing page era feita por conta própria. Eu redesenhei essas páginas e criei o novo padrão que o banco inteiro usa hoje para aquisição de clientes, em todos os segmentos e para todos os públicos.',
+      'O padrão é um sistema e um chassi reutilizáveis, que encurtaram todas as etapas, do design ao desenvolvimento. Os outros designers do banco passaram a montar as páginas deles sobre ele.',
+      'O Uniclass foi a primeira página nesse padrão: abertura de conta puxada pelo cartão de crédito que as pessoas vinham procurar. As gravações desta página são dela.',
     ],
 
     takeaways: [
       {
-        title: 'Vender o motivo, não o processo',
+        title: 'Um sistema de partes',
         body: [
-          'As sessões mostravam gente saindo antes de decidir que valia começar. Então a página soma os benefícios: um valor mensal que se abre em cashback, programa de pontos e anuidade isenta. A promessa vira um número que dá para conferir.',
+          'Toda landing page nova começava de um arquivo em branco. Eu separei o que todas têm em comum: uma abertura com o produto e onde se cadastrar, os benefícios, o que vem com a conta, as perguntas que as pessoas fazem. Desenhei cada parte uma vez, para servir a qualquer segmento e qualquer público. Uma página nova agora é escolher as partes e escrever o conteúdo.',
         ],
       },
       {
-        title: 'Uma recusa que não perde o cliente',
+        title: 'Um chassi do design ao desenvolvimento',
         body: [
-          'O cartão alternativo só aparece depois da análise de crédito, então se lê como oferta aprovada e não como reserva. A sequência diz o não uma vez, direto, e gasta o resto da tela no que o cliente pode ter.',
+          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e o handoff entrega a página como foi desenhada. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
         ],
       },
       {
-        title: 'A estrutura rendeu mais que o estilo',
+        title: 'Uma ruptura no visual e na construção',
         body: [
-          'Desenhei versões da estética de banco digital à voz tradicional do banco. A diretoria escolheu a conservadora, e os resultados vieram mesmo assim. O ganho estava na ordem da jornada e nas palavras de cada tela, não no estilo.',
+          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente. Na construção: montadas a partir de um chassi comum.',
         ],
       },
     ],
@@ -62,11 +62,11 @@ export const CASES_PT = {
     notes: [
       {
         title: 'No que virou',
-        body: 'O chassi que eu criei para esta página virou o padrão para todas as landing pages de abertura de conta e de contratação de cartão do banco.',
+        body: 'O padrão de todas as landing pages de aquisição de clientes do banco, em todos os segmentos e para todos os públicos, usado pelos outros designers da empresa.',
       },
       {
         title: 'Trabalho adjacente',
-        body: 'Estudos para a landing page do Personnalité. O resultado do Uniclass ganhou esse briefing.',
+        body: 'Estudos para o Itaú Personnalité no mesmo sistema.',
       },
     ],
 
@@ -79,23 +79,15 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
-      '01-benefits-and-savings.jpg': {
-        alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
+      '00-landing-page.mp4': {
+        alt: 'Dois celulares. À esquerda, a landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes. À direita, a tela de aprovação: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
       },
-      '06-decline-to-signature.mp4': {
-        alt: 'A sequência de recusa, indo do não até o cartão alternativo e seu limite',
-      },
-      '05-black-approval.mp4': {
-        alt: 'A tela de aprovação do cartão premium, mostrando o limite aprovado',
-      },
-      '03-walkthroughs.mp4': {
-        alt: 'Dois percursos pela mesma landing page em duas direções de design, a versão A à esquerda e a versão B à direita',
-        caption: 'Versão A à esquerda, B à direita. As duas foram para teste A/B.',
+      '06-benefits-and-decline.mp4': {
+        alt: 'O carrossel de benefícios e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal, ao lado da sequência de recusa indo do não até o cartão alternativo e seu limite',
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',
-        caption:
-          'Um projeto separado, para o Itaú Personnalité, briefado depois que a página do Uniclass funcionou.',
+        caption: 'O mesmo sistema, para o Itaú Personnalité.',
       },
     },
   },
@@ -104,13 +96,12 @@ export const CASES_PT = {
     // The campaign name is the campaign's name — it does not get translated
     // into English either, and the English page already carries it as is.
     title: 'Seleção de Prêmios',
-    headline: 'Prêmios com o Ronaldo que tinham que parecer banco, não aposta',
+    headline: 'Uma campanha de prêmios da Copa sem nada para apostar',
     description:
-      'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões feitos para recompensar o cliente, nunca para parecer uma aposta.',
+      'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões que recompensam o cliente pelo que ele já faz, sem nada em jogo.',
     tag: 'Gamification',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: 'Campanha de 12 semanas',
 
     whatWeDid: [
       'Design da mecânica do jogo, com produto, engenharia e a empresa parceira dos sorteios',
@@ -124,25 +115,25 @@ export const CASES_PT = {
       'Giros de prêmio executados',
       'Missões concluídas',
       'Taxa de conversão de adesão à campanha',
-      'Chamados de atendimento na campanha inteira, baixo atrito para o volume',
+      'Chamados de atendimento na campanha inteira',
     ],
 
     overview: [
       'Para a Copa de 2026, o Itaú fez uma campanha dentro do Minhas Vantagens, com o Ronaldo como cara dela. Missões semanais davam números da sorte e giros, que colocavam o cliente em prêmios instantâneos e sorteios, até um milhão de reais em barras de ouro.',
-      'Uma roleta com prêmio dourado parece jogo de azar. Aqui ela tinha que parecer um banco recompensando os próprios clientes: ninguém apostava nada, todo cliente ganhava um número da sorte só por ser cliente, e o visual ficou perto da voz do banco.',
+      'Uma roleta com prêmio dourado parece jogo de azar. Esta tinha que parecer um banco recompensando os clientes. Ninguém apostava nada, todo cliente ganhava um número da sorte por ser cliente, e o visual ficou perto do próprio banco.',
     ],
 
     takeaways: [
       {
-        title: 'Recompensar, nunca apostar',
+        title: 'Nada a perder',
         body: [
-          'Ninguém podia perder nada. As chances eram ganhas fazendo coisas, nunca compradas. Isso fez mais pela confiança do que qualquer reforço visual, e deixou cada tela mais fácil de escrever, porque não havia perda para explicar.',
+          'Toda chance vinha de algo feito no programa. Sem perda para explicar, cada tela ficou mais curta e mais fácil de escrever.',
         ],
       },
       {
-        title: 'Emprestado de jogos, não de cassinos',
+        title: 'Um ritmo semanal',
         body: [
-          'Ritmo semanal, recompensa imediata e uma progressão mais lenta por baixo é o que faz as pessoas voltarem a um jogo. Nível mais alto no programa dava mais números da sorte, então o cliente antigo via a relação com o banco nas próprias chances.',
+          'As missões renovavam toda semana, o giro pagava na hora e o nível no programa subia devagar por baixo. Nível mais alto dava mais números da sorte, então o cliente antigo tinha mais chances.',
           'Lançar para a base inteira gerou um pico, e a plataforma aguentou. A adesão veio cerca de dez vezes acima do benchmark interno anterior.',
         ],
       },
@@ -179,9 +170,9 @@ export const CASES_PT = {
 
   'retiree-hub': {
     title: 'Hub do Aposentado',
-    headline: 'Um espaço único para os benefícios financeiros',
+    headline: 'Todos os benefícios num lugar só',
     description:
-      'Um espaço dentro do app do Itaú onde aposentados vinculam e acompanham benefícios do INSS, pensões e auxílios em um lugar só, em vez de espalhados por canais diferentes.',
+      'Um espaço dentro do app do Itaú onde aposentados vinculam e acompanham benefícios do INSS, pensões e auxílios em um lugar só.',
     tag: 'Banking',
     discipline: 'Product design',
     role: 'Product designer',
@@ -195,8 +186,8 @@ export const CASES_PT = {
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-      'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Não saber o que entra e quando é uma preocupação constante.',
-      'Juntamos tudo numa visão clara, com um caminho fácil para adicionar, consultar e atualizar cada benefício.',
+      'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Raramente ele sabe o que entra, nem quando.',
+      'O hub lista todos os benefícios numa tela, onde cada um pode ser vinculado, consultado e atualizado.',
     ],
 
     takeaways: [
@@ -300,8 +291,8 @@ export const CASES_PT = {
     ],
 
     overview: [
-      'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. A pergunta: como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família?',
-      'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho. O projeto cabe numa frase: nenhuma indicação de quem você confia se perde.',
+      'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. Ele investiga como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família.',
+      'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho.',
     ],
 
     takeaways: [
@@ -320,8 +311,8 @@ export const CASES_PT = {
       {
         title: 'Um motivo para quem indica voltar',
         body: [
-          'A pergunta arriscada era por que alguém indicaria pelo app e não pelo WhatsApp. A resposta é o que o WhatsApp não dá: saber que o outro assistiu. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
-          'Esse retorno é a premissa mais arriscada, então eu testaria primeiro: uma porta falsa que troca Compartilhar por Indicar, depois um teste A/B de sessões por usuário.',
+          'Por que indicar pelo app? Porque o app avisa quando o outro assistiu. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
+          'Essa é a premissa mais arriscada, então eu testaria primeiro: uma porta falsa que troca Compartilhar por Indicar, depois um teste A/B de sessões por usuário.',
         ],
       },
     ],

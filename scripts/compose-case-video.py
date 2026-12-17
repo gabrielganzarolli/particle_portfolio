@@ -29,7 +29,9 @@ _spec = importlib.util.spec_from_file_location('art', Path(__file__).with_name('
 art = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(art)
 
-SCALE = 0.5
+# Half the stills' size, unless COMPOSE_SCALE says otherwise (the Uniclass
+# cover is shown large on its own and is composed at 1).
+SCALE = float(__import__('os').environ.get('COMPOSE_SCALE', 0.5))
 CANVAS = (round(art.FIGURE[0] * SCALE), round(art.FIGURE[1] * SCALE) // 2 * 2)
 FPS = 30
 
@@ -269,7 +271,8 @@ def compose_frameless(name, spec, src, dst):
     for t in tiles:
         placed.append((t, (x, (CANVAS[1] - t.height) // 2, t.width, t.height)))
         x += t.width + gap
-    board = art.ambient(CANVAS, placed)
+    # `background`: a plain ground (the page's colour) instead of the lit one.
+    board = Image.new('RGB', CANVAS, spec['background']) if spec.get('background') else art.ambient(CANVAS, placed)
     for t, (px, py, w, h) in placed:
         mask = art.rounded_mask((w, h), corner)
         board.paste(t, (px, py), mask)
@@ -325,7 +328,12 @@ def compose(name, spec, src, dst):
             )
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
-        art.ambient(CANVAS, placed).save(tmp / 'bg.png')
+        if spec.get('background'):
+            # A plain ground instead of the lit one: the page's own colour, for
+            # a clip that sits on the page with no backdrop of its own.
+            Image.new('RGB', CANVAS, spec['background']).save(tmp / 'bg.png')
+        else:
+            art.ambient(CANVAS, placed).save(tmp / 'bg.png')
         segs = [light_segments(f, d, s, still) for f, d, s in zip(files, durations, spec['screens'])]
         print(name, 'light on screen at:', segs)
         frames_png(positions, outer, bz, tmp / 'frames.png')
@@ -367,6 +375,14 @@ def compose(name, spec, src, dst):
         for j, (_, expr) in enumerate(glyphs):
             graph.append(f"[{last}][{n + 3 + j}:v]overlay=0:0:enable='{expr}'[gl{j}]")
             last = f'gl{j}'
+        tight = spec.get('tight')
+        if tight is not None:
+            # Cut to the phones alone, `tight` px of ground around them.
+            px, py = positions[0]
+            right = positions[-1][0] + outer[0]
+            cw, ch = even(right - px + 2 * tight), even(outer[1] + 2 * tight)
+            graph.append(f'[{last}]crop={cw}:{ch}:{px - tight}:{py - tight}[cut]')
+            last = 'cut'
         graph.append(f'[{last}]format={"rgb24" if still else "yuv420p"}[out]')
 
         if still:
@@ -386,7 +402,7 @@ def compose(name, spec, src, dst):
         # The poster: a frame near the end, where every screen has finished
         # building (several open on black or on a blank transition).
         subprocess.run(
-            ['ffmpeg', '-v', 'error', '-y', '-ss', f'{length * 0.85:.2f}', '-i', str(out),
+            ['ffmpeg', '-v', 'error', '-y', '-ss', f"{spec.get('poster_at', length * 0.85):.2f}", '-i', str(out),
              '-frames:v', '1', '-q:v', '3', str(dst / f'{name}.jpg')],
             check=True,
         )
@@ -410,6 +426,27 @@ BAR_LOW = 0.079
 BAR_06 = 0.04
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
+        # The cover: the live landing page scrolled top to bottom on a phone
+        # (an iOS screen recording, the browser's bars already cut away, so the
+        # whole capture is the page; it has no status bar of its own).
+        # The case's main visual, under the header: the live landing page
+        # scrolled top to bottom, beside the approval screen it leads to
+        # (which loops in its own phone). The landing page is an iOS screen
+        # recording with the browser's bars already cut away and no status bar.
+        # No backdrop: the phones alone on the page's colour (--bg in
+        # case.css), cut close, so they are as large as the column allows. The
+        # poster is both screens' opening. Composed at full size, since it is
+        # shown large (COMPOSE_SCALE=1):
+        #   COMPOSE_SCALE=1 python3 scripts/compose-case-video.py \
+        #     uniclass-card-first-acquisition <src-dir> <out-dir> 00-landing-page
+        # then re-encoded at -crf 27 to keep the file small.
+        '00-landing-page': {
+            'screens': [
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)},
+                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
+            ],
+            'background': '#07060c', 'tight': 4, 'poster_at': 1.0, 'gap': 160,
+        },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
         # A still, not a video: one frame of each recording, with the mouse
@@ -453,6 +490,22 @@ LAYOUTS = {
                 {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW},
                 {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
+        },
+        # The same two figures on the page's colour, with no backdrop, for the
+        # piece that joins them (06-benefits-and-decline in cases.js).
+        '01-benefits-and-savings-plain': {
+            'frameless': True, 'background': '#07060c',
+            'screens': [
+                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 40, 669, 1343)},
+                {
+                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 0, 724, 1040),
+                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
+            ],
+        },
+        '06-decline-plain': {
+            'background': '#07060c',
+            'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}],
         },
         '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}]},
         '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},

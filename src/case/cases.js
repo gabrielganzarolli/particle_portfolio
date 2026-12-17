@@ -11,7 +11,7 @@
  *   index       the "01" shown in the list and hero
  *   title       project name
  *   headline    one-line statement of what the work achieved
- *   year, discipline, role, duration — the meta row
+ *   year, discipline, role — the meta row
  *   whatWeDid   flat list of disciplines
  *   outcomes    big numerals: { prefix, value, unit, caption }
  *   overview    array of paragraphs
@@ -27,16 +27,15 @@ export const CASES = [
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
-      'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions built to reward customers, never to feel like a bet.',
+      'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions that reward customers for what they already do, with nothing staked.',
     index: '01',
     title: 'Seleção de Prêmios',
-    headline: 'Prizes with Ronaldo that had to feel like a bank, not a bet',
+    headline: 'A World Cup prize campaign with nothing to bet',
     tag: 'Gamification',
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '12-week campaign',
 
     // Order is fixed by the brief. Entries whose file is not yet in
     // src/images/selecao-de-premios/ are skipped at render time.
@@ -96,13 +95,13 @@ export const CASES = [
       {
         value: '580',
         caption:
-          'Support cases across the whole campaign, low friction for the volume',
+          'Support cases in the whole campaign',
       },
     ],
 
     overview: [
       'For the 2026 World Cup, Itaú ran a campaign inside Minhas Vantagens with Ronaldo as its face. Weekly missions earned lucky numbers and spins, which entered customers into instant prizes and draws, up to a million reais in gold bars.',
-      'A spinning wheel with a gold jackpot looks like gambling. This had to look like a bank rewarding its own customers, so nothing was ever staked, every client got a lucky number just for being a client, and the look stayed close to the bank’s own voice.',
+      'A spinning wheel with a gold jackpot looks like gambling. This one had to read as a bank rewarding its customers. Nothing was ever staked, every client got a lucky number for being a client, and the visuals stayed close to the bank’s own.',
     ],
 
     whatMadeItWork: [
@@ -114,22 +113,22 @@ export const CASES = [
     takeaways: [
       {
         index: '01',
-        title: 'Rewarding, never wagering',
+        title: 'Nothing to lose',
         sections: [
           {
             body: [
-              'Nobody could lose anything. Chances were earned by doing things, never bought. That did more for trust than any visual reassurance, and every screen was easier to write because there was no loss to explain.',
+              'Every chance came from something done in the programme. With no loss to explain, every screen was shorter and easier to write.',
             ],
           },
         ],
       },
       {
         index: '02',
-        title: 'Borrowed from games, not from casinos',
+        title: 'A weekly rhythm',
         sections: [
           {
             body: [
-              'A weekly rhythm, an instant reward and a slower progression underneath is what brings people back to a game. A higher programme level meant more lucky numbers, so long-time customers saw their relationship in their odds.',
+              'Missions reset every week, the spin paid out on the spot, and the programme level moved slowly underneath. A higher level meant more lucky numbers, so long-time customers had better odds.',
               'Launching to the whole base meant a spike, and the platform held. Enrolment ran about ten times the previous internal benchmark.',
             ],
           },
@@ -233,10 +232,10 @@ export const CASES = [
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
-      'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place instead of across separate channels.',
+      'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place.',
     index: '04',
     title: 'Retiree Hub',
-    headline: 'A unified space for financial benefits',
+    headline: 'Every benefit in one place',
     tag: 'Banking',
     client: 'Itaú Unibanco',
     year: '2025',
@@ -288,8 +287,8 @@ export const CASES = [
     // there are none rather than printing a label over empty space.
 
     overview: [
-      'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. Not knowing what arrives and when is a constant worry.',
-      'We put it all in one clear view, with an easy way to add, check and update each benefit.',
+      'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. They rarely know what arrives, or when.',
+      'The hub lists every benefit on one screen, where each one can be linked, checked and updated.',
     ],
 
     takeaways: [
@@ -332,7 +331,8 @@ export const CASES = [
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
-  // recording, except the first figure of the chapters, which is a still.
+  // recording, except the first figure of the chapters, which is a still. The
+  // cover is the live landing page.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
   //                    test. The caption says only that both were tested.
@@ -342,73 +342,51 @@ export const CASES = [
     // opaque cover.
     confidential: false,
     description:
-      'Raising account-opening conversion at Itaú Uniclass by leading with the credit card people came for, and keeping customers a premium decline would have lost.',
+      'The new standard for Itaú’s customer-acquisition landing pages: a reusable system and chassis that the bank’s designers now use for every segment.',
     index: '02',
-    title: 'Uniclass card-first acquisition',
+    // The slug keeps its first name so links to the page do not break; the
+    // case is now the bank-wide standard, of which Uniclass was the first page.
+    title: 'Itaú acquisition landing pages',
     // Still naming both products, but not as a swap performed on someone.
     // "The card they came for, the account they left with" described the same
     // journey as a bait — which is not what the work was, and not a thing to
     // put at the top of a page. This is the overview's own phrase.
-    headline: 'One journey, two products',
+    headline: 'One standard for the whole bank',
     tag: 'Product design',
     client: 'Itaú Unibanco',
     year: '2026',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '3 weeks',
 
-    // One screen is a still, not a clip: the benefits and savings figure
-    // (one frame of each recording, mouse cursors painted out; see
-    // scripts/compose-case-video.py).
-    images: [
-      {
-        src: '01-benefits-and-savings.jpg',
-        alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
-        // One argument, two screens: the page leading with what the card gives
-        // you, and the panel that turns that into a number.
-        placement: 'after-takeaway-01',
-        width: 'full',
-      },
-    ],
-
-    // Each clip is composed in the Mercado Play figures' style by
-    // scripts/compose-case-video.py: the recordings play inside complete phones
-    // on a background made of the screens themselves. Dimensions are the
-    // encoded size, carried here so the renderer can reserve the box before the
-    // file lands.
     videos: [
       {
-        src: '06-decline-to-signature.mp4',
-        poster: '06-decline-to-signature.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'The decline sequence, moving from the refusal to the alternative card and its limit',
+        // The case's main visual, on its own under the header: the landing
+        // page as it went live, scrolled top to bottom, beside the approval
+        // screen it leads to. Two phones with no backdrop, cut close
+        // (scripts/compose-case-video.py, '00-landing-page').
+        src: '00-landing-page.mp4',
+        poster: '00-landing-page.jpg',
+        w: 1892,
+        h: 1958,
+        width: 'cover',
+        alt: 'Two phones. On the left, the live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ. On the right, the approval screen: “Congratulations. Your Uniclass Black card has been approved.”',
+        placement: 'after-hero',
+      },
+      {
+        // The parts of the page and the journey after it, in one piece: the
+        // benefits carousel and the savings panel (stills), beside the decline
+        // that turns into the alternative card (playing). No backdrop: the
+        // two are composed on the page's colour
+        // (scripts/compose-case-video.py, '01-benefits-and-savings-plain' and
+        // '06-decline-plain'), then cut to their content and set side by side
+        // with ffmpeg, 100px apart, as the two screens on the left are.
+        src: '06-benefits-and-decline.mp4',
+        poster: '06-benefits-and-decline.jpg',
+        w: 1438,
+        h: 940,
+        width: 'plain',
+        alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
         placement: 'after-takeaway-02',
-      },
-      {
-        src: '05-black-approval.mp4',
-        poster: '05-black-approval.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'The approval screen for the premium card, showing the approved limit',
-        // On its own: the finished journey in the conservative style the last
-        // chapter describes.
-        placement: 'after-takeaway-03',
-      },
-      {
-        // The page's opening asset: the whole journey, twice, before the
-        // overview and before any of the chapters start pulling single screens
-        // out of it.
-        src: '03-walkthroughs.mp4',
-        poster: '03-walkthroughs.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'Two walkthroughs of the same landing page in two design directions, version A on the left and version B on the right',
-        caption:
-          'Version A on the left, B on the right. Both went to A/B test.',
-        // Before the overview, not after it: the video is the first thing the
-        // body of the page shows (and it is not repeated anywhere else).
-        placement: 'before-overview',
       },
       {
         src: '07-personnalite-studies.mp4',
@@ -418,19 +396,17 @@ export const CASES = [
         w: 1700,
         h: 1176,
         alt: 'Studies for the Itaú Personnalité landing page',
-        // The one caption that does work the image cannot: without it these
-        // read as part of the Uniclass page rather than as the project the
-        // Uniclass result won.
-        caption:
-          'A separate project, for Itaú Personnalité, briefed after the Uniclass page worked.',
+        // The one caption that does work the image cannot: it says these are
+        // another segment on the same standard, not more of the Uniclass page.
+        caption: 'The same system, for Itaú Personnalité.',
         placement: 'closing',
       },
     ],
 
     whatWeDid: [
+      'The redesign of the bank’s customer-acquisition landing pages, first proven on Uniclass',
+      'A reusable system and chassis, carried from design through development',
       'Journey audit and analysis of real sessions in FullStory',
-      'A workshop on pain points and hypotheses',
-      'Interaction and content design, including an alternative offer for declined profiles',
     ],
 
     // No outcomes block. The lift figures this case used to show were removed
@@ -438,40 +414,41 @@ export const CASES = [
     // rather than printing a label over empty space.
 
     overview: [
-      'The brief was to raise account-opening conversion for Uniclass, Itaú’s mid-income segment. We entered through the credit card, which is what people shop for, and the account came with it, with a fallback offer for anyone who didn’t clear the premium tier.',
-      'Session recordings and funnel data showed three drop-offs: the landing page, the final offer screen and the in-app resumption screen. Each described the bank’s process instead of the customer’s reason for being there.',
+      'Itaú sells accounts and cards to very different people, and each of its landing pages used to be built on its own. I redesigned them and set the new standard the whole bank now uses for customer acquisition, in every segment and for every audience.',
+      'The standard is a reusable system and chassis that shortened every stage, from design to development. Other designers at the bank now build their pages on it.',
+      'Uniclass was the first page on it: account opening led by the credit card people came for. The recordings on this page come from it.',
     ],
 
     takeaways: [
       {
         index: '01',
-        title: 'Selling the reason, not the process',
+        title: 'A system of parts',
         sections: [
           {
             body: [
-              'Real sessions showed people leaving before deciding it was worth starting. So the page adds the benefits up: one monthly figure that opens into the cashback, the loyalty programme and the waived fee. The promise becomes an amount they can check.',
+              'Every new landing page started from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
             ],
           },
         ],
       },
       {
         index: '02',
-        title: 'A decline that keeps the customer',
+        title: 'One chassis, from design to development',
         sections: [
           {
             body: [
-              'The alternative card appears only after credit analysis, so it reads as an approved offer, not a hedge. The sequence states the decline once, plainly, then spends the rest of the screen on what the customer can have.',
+              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
             ],
           },
         ],
       },
       {
         index: '03',
-        title: 'Structure outperformed style',
+        title: 'A break in look and in build',
         sections: [
           {
             body: [
-              'I designed versions from a digital-bank look to the bank’s traditional voice. Directors chose the conservative one, and the results came anyway. The gain was in the order of the journey and the words on each screen, not the style.',
+              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front. In build: assembled from one shared chassis.',
             ],
           },
         ],
@@ -481,11 +458,11 @@ export const CASES = [
     notes: [
       {
         title: 'What it became',
-        body: 'The chassis I built for this page became the standard for all of the bank’s account-opening and card-contracting landing pages.',
+        body: 'The standard for all of the bank’s customer-acquisition landing pages, in every segment and for every audience, used by the other designers at the company.',
       },
       {
         title: 'Adjacent work',
-        body: 'Studies for the Personnalité landing page. The Uniclass result won that brief.',
+        body: 'Studies for Itaú Personnalité on the same system.',
       },
     ],
 
@@ -499,9 +476,6 @@ export const CASES = [
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case02selecaodepremios.md. Two notes carried over from the
   // brief's own annotations:
-  //
-  //   [[ confirmar ]]  `duration` is the campaign length, not necessarily how
-  //                    long you were on it. Confirm before publishing.
   //
   //   [[ sigilo ]]     If outcomes are added back, note that the absolute
   //                    figures in the brief (customer counts, mission and spin
@@ -582,8 +556,8 @@ export const CASES = [
     ],
 
     overview: [
-      'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. The question: how could the app use the recommendations people already trade with friends and family?',
-      'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way. The project fits in one line: no recommendation from someone you trust gets lost.',
+      'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. It asks how the app could use the recommendations people already trade with friends and family.',
+      'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way.',
     ],
 
     takeaways: [
@@ -615,8 +589,8 @@ export const CASES = [
         sections: [
           {
             body: [
-              'The riskier question was why anyone would send a recommendation through the app instead of WhatsApp. The answer is what WhatsApp can’t give: knowing the other person watched it. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
-              'That return is the riskiest assumption, so I would test it first: a fake door that swaps Share for Recommend, then an A/B test on sessions per user.',
+              'Why send a recommendation through the app at all? Because the app can tell you when the other person has watched it. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
+              'That is the riskiest assumption, so I would test it first: a fake door that swaps Share for Recommend, then an A/B test on sessions per user.',
             ],
           },
         ],
