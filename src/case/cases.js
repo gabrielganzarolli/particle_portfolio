@@ -117,7 +117,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'Chances were earned by doing things in the programme, never bought. With no loss to explain, every screen was shorter and easier to write.',
+              'Every chance came from something done in the programme. With no loss to explain, every screen was shorter and easier to write.',
             ],
           },
         ],
@@ -232,7 +232,7 @@ export const CASES = [
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
-      'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place instead of across separate channels.',
+      'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place.',
     index: '04',
     title: 'Retiree Hub',
     headline: 'Every benefit in one place',
@@ -422,7 +422,7 @@ export const CASES = [
     takeaways: [
       {
         index: '01',
-        title: 'A system, not a page',
+        title: 'A system of parts',
         sections: [
           {
             body: [
@@ -437,7 +437,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and a page is no longer redrawn at every handoff. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
+              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
             ],
           },
         ],
@@ -448,7 +448,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front instead of the bank’s process. In build: assembled from one shared chassis instead of made from scratch each time.',
+              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front. In build: assembled from one shared chassis.',
             ],
           },
         ],
@@ -589,7 +589,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'Why would anyone send a recommendation through the app instead of WhatsApp? Because the app can tell you the other person watched it, and WhatsApp can’t. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
+              'Why send a recommendation through the app at all? Because the app can tell you when the other person has watched it. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
               'That is the riskiest assumption, so I would test it first: a fake door that swaps Share for Recommend, then an A/B test on sessions per user.',
             ],
           },

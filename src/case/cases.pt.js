@@ -40,7 +40,7 @@ export const CASES_PT = {
 
     takeaways: [
       {
-        title: 'Um sistema, não uma página',
+        title: 'Um sistema de partes',
         body: [
           'Toda landing page nova começava de um arquivo em branco. Eu separei o que todas têm em comum: uma abertura com o produto e onde se cadastrar, os benefícios, o que vem com a conta, as perguntas que as pessoas fazem. Desenhei cada parte uma vez, para servir a qualquer segmento e qualquer público. Uma página nova agora é escolher as partes e escrever o conteúdo.',
         ],
@@ -48,13 +48,13 @@ export const CASES_PT = {
       {
         title: 'Um chassi do design ao desenvolvimento',
         body: [
-          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e a página não é mais redesenhada a cada handoff. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
+          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e o handoff entrega a página como foi desenhada. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
         ],
       },
       {
         title: 'Uma ruptura no visual e na construção',
         body: [
-          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente em vez do processo do banco. Na construção: montadas a partir de um chassi comum em vez de feitas do zero a cada vez.',
+          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente. Na construção: montadas a partir de um chassi comum.',
         ],
       },
     ],
@@ -127,7 +127,7 @@ export const CASES_PT = {
       {
         title: 'Nada a perder',
         body: [
-          'As chances eram ganhas fazendo coisas no programa, nunca compradas. Sem perda para explicar, cada tela ficou mais curta e mais fácil de escrever.',
+          'Toda chance vinha de algo feito no programa. Sem perda para explicar, cada tela ficou mais curta e mais fácil de escrever.',
         ],
       },
       {
@@ -172,7 +172,7 @@ export const CASES_PT = {
     title: 'Hub do Aposentado',
     headline: 'Todos os benefícios num lugar só',
     description:
-      'Um espaço dentro do app do Itaú onde aposentados vinculam e acompanham benefícios do INSS, pensões e auxílios em um lugar só, em vez de espalhados por canais diferentes.',
+      'Um espaço dentro do app do Itaú onde aposentados vinculam e acompanham benefícios do INSS, pensões e auxílios em um lugar só.',
     tag: 'Banking',
     discipline: 'Product design',
     role: 'Product designer',
@@ -311,7 +311,7 @@ export const CASES_PT = {
       {
         title: 'Um motivo para quem indica voltar',
         body: [
-          'Por que alguém indicaria pelo app e não pelo WhatsApp? Porque o app consegue avisar que o outro assistiu, e o WhatsApp não. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
+          'Por que indicar pelo app? Porque o app avisa quando o outro assistiu. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
           'Essa é a premissa mais arriscada, então eu testaria primeiro: uma porta falsa que troca Compartilhar por Indicar, depois um teste A/B de sessões por usuário.',
         ],
       },
