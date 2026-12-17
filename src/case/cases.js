@@ -358,25 +358,6 @@ export const CASES = [
     discipline: 'Product design',
     role: 'Product designer',
 
-    // One screen is a still, not a clip: the benefits and savings figure
-    // (one frame of each recording, mouse cursors painted out; see
-    // scripts/compose-case-video.py).
-    images: [
-      {
-        src: '01-benefits-and-savings.jpg',
-        alt: 'Two phones: the landing page opening with the card’s benefits, and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure',
-        // One argument, two screens: the page leading with what the card gives
-        // you, and the panel that turns that into a number.
-        placement: 'after-takeaway-01',
-        width: 'full',
-      },
-    ],
-
-    // Each clip is composed in the Mercado Play figures' style by
-    // scripts/compose-case-video.py: the recordings play inside complete phones
-    // on a background made of the screens themselves. Dimensions are the
-    // encoded size, carried here so the renderer can reserve the box before the
-    // file lands.
     videos: [
       {
         // The case's main visual, on its own under the header: the landing
@@ -392,11 +373,15 @@ export const CASES = [
         placement: 'after-hero',
       },
       {
-        src: '06-decline-to-signature.mp4',
-        poster: '06-decline-to-signature.jpg',
-        w: 1700,
+        // The parts of the page and the journey after it, in one piece: the
+        // benefits carousel and the savings panel (stills), beside the decline
+        // that turns into the alternative card (playing). Joined from the two
+        // composed figures with ffmpeg, their backdrops cross-faded.
+        src: '06-benefits-and-decline.mp4',
+        poster: '06-benefits-and-decline.jpg',
+        w: 1556,
         h: 1176,
-        alt: 'The decline sequence, moving from the refusal to the alternative card and its limit',
+        alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
         placement: 'after-takeaway-02',
       },
       {
