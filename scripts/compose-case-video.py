@@ -29,7 +29,9 @@ _spec = importlib.util.spec_from_file_location('art', Path(__file__).with_name('
 art = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(art)
 
-SCALE = 0.5
+# Half the stills' size, unless COMPOSE_SCALE says otherwise (the Uniclass
+# cover is shown large on its own and is composed at 1).
+SCALE = float(__import__('os').environ.get('COMPOSE_SCALE', 0.5))
 CANVAS = (round(art.FIGURE[0] * SCALE), round(art.FIGURE[1] * SCALE) // 2 * 2)
 FPS = 30
 
@@ -325,7 +327,12 @@ def compose(name, spec, src, dst):
             )
             for f, d, s, (x, y) in zip(files, durations, spec['screens'], positions)
         ]
-        art.ambient(CANVAS, placed).save(tmp / 'bg.png')
+        if spec.get('background'):
+            # A plain ground instead of the lit one: the page's own colour, for
+            # a clip that sits on the page with no backdrop of its own.
+            Image.new('RGB', CANVAS, spec['background']).save(tmp / 'bg.png')
+        else:
+            art.ambient(CANVAS, placed).save(tmp / 'bg.png')
         segs = [light_segments(f, d, s, still) for f, d, s in zip(files, durations, spec['screens'])]
         print(name, 'light on screen at:', segs)
         frames_png(positions, outer, bz, tmp / 'frames.png')
@@ -367,6 +374,13 @@ def compose(name, spec, src, dst):
         for j, (_, expr) in enumerate(glyphs):
             graph.append(f"[{last}][{n + 3 + j}:v]overlay=0:0:enable='{expr}'[gl{j}]")
             last = f'gl{j}'
+        tight = spec.get('tight')
+        if tight is not None:
+            # Cut to the phone alone, `tight` px of ground around it.
+            (px, py), = positions
+            cw, ch = even(outer[0] + 2 * tight), even(outer[1] + 2 * tight)
+            graph.append(f'[{last}]crop={cw}:{ch}:{px - tight}:{py - tight}[cut]')
+            last = 'cut'
         graph.append(f'[{last}]format={"rgb24" if still else "yuv420p"}[out]')
 
         if still:
@@ -386,7 +400,7 @@ def compose(name, spec, src, dst):
         # The poster: a frame near the end, where every screen has finished
         # building (several open on black or on a blank transition).
         subprocess.run(
-            ['ffmpeg', '-v', 'error', '-y', '-ss', f'{length * 0.85:.2f}', '-i', str(out),
+            ['ffmpeg', '-v', 'error', '-y', '-ss', f"{spec.get('poster_at', length * 0.85):.2f}", '-i', str(out),
              '-frames:v', '1', '-q:v', '3', str(dst / f'{name}.jpg')],
             check=True,
         )
@@ -413,7 +427,17 @@ LAYOUTS = {
         # The cover: the live landing page scrolled top to bottom on a phone
         # (an iOS screen recording, the browser's bars already cut away, so the
         # whole capture is the page; it has no status bar of its own).
-        '00-landing-page': {'screens': [{'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)}]},
+        # No backdrop: the phone alone on the page's colour (--bg in case.css),
+        # cut close, so it is as large as the cover's column allows. The
+        # poster is the page's opening. Composed at full size, since it is
+        # shown large on its own (COMPOSE_SCALE=1):
+        #   COMPOSE_SCALE=1 python3 scripts/compose-case-video.py \
+        #     uniclass-card-first-acquisition <src-dir> <out-dir> 00-landing-page
+        # then re-encoded at -crf 27 (5.8 MB -> 4.1 MB, no visible loss).
+        '00-landing-page': {
+            'screens': [{'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)}],
+            'background': '#07060c', 'tight': 4, 'poster_at': 1.0,
+        },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
         # A still, not a video: one frame of each recording, with the mouse

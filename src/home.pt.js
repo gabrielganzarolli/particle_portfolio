@@ -20,7 +20,7 @@ export const HOME_PT = {
 
   selectedWork: 'Trabalhos selecionados',
 
-  c1: 'Aquisição Uniclass pelo cartão',
+  c1: 'Landing pages de aquisição do Itaú',
   c2: 'Seleção de Prêmios',
   c3: 'Hub do Aposentado',
   c5: 'Console do Minhas Vantagens',

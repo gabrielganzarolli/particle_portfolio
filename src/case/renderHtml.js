@@ -542,6 +542,9 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
   // Page order is fixed by the brief; images sit between sections rather than
   // inside them, so they run the full width of the container.
   const body = [
+    // A case's main visual when it stands on its own under the header rather
+    // than beside it.
+    media(c, 'after-hero', resolve),
     compare(c, resolve),
     outcomes(c),
     media(c, 'before-overview', resolve),

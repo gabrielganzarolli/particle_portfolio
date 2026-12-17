@@ -473,6 +473,15 @@ a {
   width: min(100%, 24rem);
 }
 
+/* A phone shown as the case's main visual, on its own under the header:
+   larger than the phones in the body, still well short of a screen tall. */
+.case-figure[data-width='cover'] .case-video {
+  /* Never taller than the screen, so the whole phone is seen at once. */
+  width: min(100%, 30rem, calc((100svh - 6rem) * 870 / 1942));
+  border-radius: 0;
+  background: none;
+}
+
 .video-figure {
   display: grid;
   justify-items: center;

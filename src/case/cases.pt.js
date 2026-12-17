@@ -16,45 +16,46 @@
 
 export const CASES_PT = {
   'uniclass-card-first-acquisition': {
-    title: 'Aquisição Uniclass pelo cartão',
-    headline: 'Uma jornada, dois produtos',
+    title: 'Landing pages de aquisição do Itaú',
+    headline: 'Um padrão para o banco inteiro',
     description:
-      'Elevar a conversão de abertura de conta no Itaú Uniclass começando pelo cartão de crédito que as pessoas vinham procurar, e segurando os clientes que uma recusa no premium teria perdido.',
+      'O novo padrão das landing pages de aquisição de clientes do Itaú: um sistema e um chassi reutilizáveis, hoje usados em todos os segmentos do banco, para todos os públicos, e pelos outros designers.',
     tag: 'Product design',
     discipline: 'Product design',
     role: 'Product designer',
     duration: '3 semanas',
 
     whatWeDid: [
+      'Redesenho das landing pages de aquisição de clientes do banco, provado primeiro no Uniclass',
+      'Um sistema e um chassi reutilizáveis, do design ao desenvolvimento',
       'Auditoria da jornada e análise de sessões reais no FullStory',
-      'Workshop de dores e hipóteses',
-      'Design de interação e conteúdo, com uma oferta alternativa para perfis recusados',
     ],
 
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-      'O briefing era aumentar a conversão de abertura de conta no Uniclass, o segmento de renda média do Itaú. Entramos pelo cartão de crédito, que é o que as pessoas procuram, e a conta vinha junto, com uma oferta reserva para quem não passasse no premium.',
-      'Gravações de sessão e dados de funil mostraram três quedas: a landing page, a tela final de oferta e a de retomada no app. Todas descreviam o processo do banco em vez do motivo que levou o cliente até ali.',
+      'O Itaú vende conta e cartão para gente muito diferente, e cada landing page era feita por conta própria. Eu redesenhei essas páginas e criei o novo padrão que o banco inteiro usa hoje para aquisição de clientes, em todos os segmentos e para todos os públicos.',
+      'No centro está um sistema e um chassi reutilizáveis, que facilitaram todas as etapas, do design ao desenvolvimento. Os outros designers do banco passaram a montar as páginas deles sobre ele. Foi uma ruptura com o que existia antes, no visual e na forma de construir.',
+      'O Uniclass foi a primeira página nesse padrão: abertura de conta puxada pelo cartão de crédito que as pessoas vinham procurar. As gravações desta página são dela.',
     ],
 
     takeaways: [
       {
-        title: 'Vender o motivo, não o processo',
+        title: 'Um sistema, não uma página',
         body: [
-          'As sessões mostravam gente saindo antes de decidir que valia começar. Então a página soma os benefícios: um valor mensal que se abre em cashback, programa de pontos e anuidade isenta. A promessa vira um número que dá para conferir.',
+          'Toda landing page nova começava de um arquivo em branco. Eu separei o que todas têm em comum: uma abertura com o produto e onde se cadastrar, os benefícios, o que vem com a conta, as perguntas que as pessoas fazem. Desenhei cada parte uma vez, para servir a qualquer segmento e qualquer público. Uma página nova agora é escolher as partes e escrever o conteúdo.',
         ],
       },
       {
-        title: 'Uma recusa que não perde o cliente',
+        title: 'Um chassi do design ao desenvolvimento',
         body: [
-          'O cartão alternativo só aparece depois da análise de crédito, então se lê como oferta aprovada e não como reserva. A sequência diz o não uma vez, direto, e gasta o resto da tela no que o cliente pode ter.',
+          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e a página não é mais redesenhada a cada handoff. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
         ],
       },
       {
-        title: 'A estrutura rendeu mais que o estilo',
+        title: 'Uma ruptura no visual e na construção',
         body: [
-          'Desenhei versões da estética de banco digital à voz tradicional do banco. A diretoria escolheu a conservadora, e os resultados vieram mesmo assim. O ganho estava na ordem da jornada e nas palavras de cada tela, não no estilo.',
+          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente em vez do processo do banco. Na construção: montadas a partir de um chassi comum em vez de feitas do zero a cada vez. Os outros designers adotaram o padrão, e hoje ele sustenta páginas de todos os segmentos.',
         ],
       },
     ],
@@ -62,11 +63,11 @@ export const CASES_PT = {
     notes: [
       {
         title: 'No que virou',
-        body: 'O chassi que eu criei para esta página virou o padrão para todas as landing pages de abertura de conta e de contratação de cartão do banco.',
+        body: 'O padrão de todas as landing pages de aquisição de clientes do banco, em todos os segmentos e para todos os públicos, usado pelos outros designers da empresa.',
       },
       {
         title: 'Trabalho adjacente',
-        body: 'Estudos para a landing page do Personnalité. O resultado do Uniclass ganhou esse briefing.',
+        body: 'Estudos para o Itaú Personnalité no mesmo sistema.',
       },
     ],
 
@@ -97,8 +98,7 @@ export const CASES_PT = {
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',
-        caption:
-          'Um projeto separado, para o Itaú Personnalité, briefado depois que a página do Uniclass funcionou.',
+        caption: 'O mesmo sistema, para o Itaú Personnalité.',
       },
     },
   },

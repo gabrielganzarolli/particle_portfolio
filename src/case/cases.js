@@ -343,14 +343,16 @@ export const CASES = [
     // opaque cover.
     confidential: false,
     description:
-      'Raising account-opening conversion at Itaú Uniclass by leading with the credit card people came for, and keeping customers a premium decline would have lost.',
+      'The new standard for Itaú’s customer-acquisition landing pages: a reusable system and chassis, now used across every segment of the bank, for every audience, and by its other designers.',
     index: '02',
-    title: 'Uniclass card-first acquisition',
+    // The slug keeps its first name so links to the page do not break; the
+    // case is now the bank-wide standard, of which Uniclass was the first page.
+    title: 'Itaú acquisition landing pages',
     // Still naming both products, but not as a swap performed on someone.
     // "The card they came for, the account they left with" described the same
     // journey as a bait — which is not what the work was, and not a thing to
     // put at the top of a page. This is the overview's own phrase.
-    headline: 'One journey, two products',
+    headline: 'One standard for the whole bank',
     tag: 'Product design',
     client: 'Itaú Unibanco',
     year: '2026',
@@ -379,17 +381,17 @@ export const CASES = [
     // file lands.
     videos: [
       {
-        // The cover: the landing page as it went live, scrolled top to bottom.
-        // The case's main visual, beside the title. Composed like the other
-        // clips (scripts/compose-case-video.py, '00-landing-page'), then cut
-        // square around the phone so it is large in the cover's column:
-        // ffmpeg -vf crop=1176:1176:262:0.
+        // The case's main visual: the landing page as it went live, scrolled
+        // top to bottom, on its own under the header. A phone with no
+        // backdrop, cut close (scripts/compose-case-video.py,
+        // '00-landing-page').
         src: '00-landing-page.mp4',
         poster: '00-landing-page.jpg',
-        w: 1176,
-        h: 1176,
+        w: 870,
+        h: 1942,
+        width: 'cover',
         alt: 'The live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ',
-        placement: 'after-cover',
+        placement: 'after-hero',
       },
       {
         src: '06-decline-to-signature.mp4',
@@ -410,9 +412,8 @@ export const CASES = [
         placement: 'after-takeaway-03',
       },
       {
-        // The page's opening asset: the whole journey, twice, before the
-        // overview and before any of the chapters start pulling single screens
-        // out of it.
+        // The whole journey, twice, in the two directions that went to test,
+        // before the chapters start pulling single screens out of it.
         src: '03-walkthroughs.mp4',
         poster: '03-walkthroughs.jpg',
         w: 1700,
@@ -420,9 +421,9 @@ export const CASES = [
         alt: 'Two walkthroughs of the same landing page in two design directions, version A on the left and version B on the right',
         caption:
           'Version A on the left, B on the right. Both went to A/B test.',
-        // Before the overview, not after it: the video is the first thing the
-        // body of the page shows (and it is not repeated anywhere else).
-        placement: 'before-overview',
+        // After the overview now: the landing page is the first thing the
+        // page shows, and two clips in a row before any text read as a reel.
+        placement: 'after-overview',
       },
       {
         src: '07-personnalite-studies.mp4',
@@ -432,19 +433,17 @@ export const CASES = [
         w: 1700,
         h: 1176,
         alt: 'Studies for the Itaú Personnalité landing page',
-        // The one caption that does work the image cannot: without it these
-        // read as part of the Uniclass page rather than as the project the
-        // Uniclass result won.
-        caption:
-          'A separate project, for Itaú Personnalité, briefed after the Uniclass page worked.',
+        // The one caption that does work the image cannot: it says these are
+        // another segment on the same standard, not more of the Uniclass page.
+        caption: 'The same system, for Itaú Personnalité.',
         placement: 'closing',
       },
     ],
 
     whatWeDid: [
+      'The redesign of the bank’s customer-acquisition landing pages, first proven on Uniclass',
+      'A reusable system and chassis, carried from design through development',
       'Journey audit and analysis of real sessions in FullStory',
-      'A workshop on pain points and hypotheses',
-      'Interaction and content design, including an alternative offer for declined profiles',
     ],
 
     // No outcomes block. The lift figures this case used to show were removed
@@ -452,40 +451,41 @@ export const CASES = [
     // rather than printing a label over empty space.
 
     overview: [
-      'The brief was to raise account-opening conversion for Uniclass, Itaú’s mid-income segment. We entered through the credit card, which is what people shop for, and the account came with it, with a fallback offer for anyone who didn’t clear the premium tier.',
-      'Session recordings and funnel data showed three drop-offs: the landing page, the final offer screen and the in-app resumption screen. Each described the bank’s process instead of the customer’s reason for being there.',
+      'Itaú sells accounts and cards to very different people, and each of its landing pages used to be built on its own. I redesigned them and set the new standard the whole bank now uses for customer acquisition, in every segment and for every audience.',
+      'At its core is a reusable system and chassis that made every stage easier, from design to development. Other designers at the bank now build their pages on it. It was a break with what came before, in how the pages look and in how they are built.',
+      'Uniclass was the first page on it: account opening led by the credit card people came for. The recordings on this page come from it.',
     ],
 
     takeaways: [
       {
         index: '01',
-        title: 'Selling the reason, not the process',
+        title: 'A system, not a page',
         sections: [
           {
             body: [
-              'Real sessions showed people leaving before deciding it was worth starting. So the page adds the benefits up: one monthly figure that opens into the cashback, the loyalty programme and the waived fee. The promise becomes an amount they can check.',
+              'Every new landing page used to start from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
             ],
           },
         ],
       },
       {
         index: '02',
-        title: 'A decline that keeps the customer',
+        title: 'One chassis, from design to development',
         sections: [
           {
             body: [
-              'The alternative card appears only after credit analysis, so it reads as an approved offer, not a hedge. The sequence states the decline once, plainly, then spends the rest of the screen on what the customer can have.',
+              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and a page is no longer redrawn at every handoff. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
             ],
           },
         ],
       },
       {
         index: '03',
-        title: 'Structure outperformed style',
+        title: 'A break in look and in build',
         sections: [
           {
             body: [
-              'I designed versions from a digital-bank look to the bank’s traditional voice. Directors chose the conservative one, and the results came anyway. The gain was in the order of the journey and the words on each screen, not the style.',
+              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front instead of the bank’s process. In build: assembled from one shared chassis instead of made from scratch each time. Other designers picked the standard up, and it now carries pages for every segment.',
             ],
           },
         ],
@@ -495,11 +495,11 @@ export const CASES = [
     notes: [
       {
         title: 'What it became',
-        body: 'The chassis I built for this page became the standard for all of the bank’s account-opening and card-contracting landing pages.',
+        body: 'The standard for all of the bank’s customer-acquisition landing pages, in every segment and for every audience, used by the other designers at the company.',
       },
       {
         title: 'Adjacent work',
-        body: 'Studies for the Personnalité landing page. The Uniclass result won that brief.',
+        body: 'Studies for Itaú Personnalité on the same system.',
       },
     ],
 
