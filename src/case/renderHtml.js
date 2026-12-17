@@ -158,6 +158,8 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media, hold })
   // in the design. The stylesheet scales by its reciprocal.
   const styles = [
     width && height ? `aspect-ratio:${esc(width)}/${esc(height)}` : '',
+    // The same ratio as a number, for a width capped by the screen's height.
+    width && height ? `--ar:${(width / height).toFixed(4)}` : '',
     contentWidth && contentWidth < 1 ? `--content-w:${esc(contentWidth)}` : '',
   ].filter(Boolean);
   const ratio = styles.length ? ` style="${styles.join(';')}"` : '';

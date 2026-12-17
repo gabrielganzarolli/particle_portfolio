@@ -545,6 +545,8 @@ a {
 /* A piece composed on the page's own colour, with no backdrop: no frame
    either, so its edge disappears into the page. */
 .case-figure[data-width='plain'] .case-video {
+  /* Never taller than the screen, so a tall piece is seen whole. */
+  width: min(100%, calc((100svh - 7rem) * var(--ar, 10)));
   border-radius: 0;
   background: none;
 }

@@ -393,8 +393,9 @@ export const CASES = [
         poster: '07-personnalite-studies.jpg',
         // Rests on the finished pair for 3s before playing again.
         hold: 3,
-        w: 1700,
-        h: 1176,
+        w: 1892,
+        h: 1840,
+        width: 'plain',
         alt: 'Studies for the Itaú Personnalité landing page',
         // The one caption that does work the image cannot: it says these are
         // another segment on the same standard, not more of the Uniclass page.
