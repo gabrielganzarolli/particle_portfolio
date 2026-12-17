@@ -286,7 +286,6 @@ function hero(c, resolve) {
     [ui.year, c.year],
     [ui.discipline, c.discipline],
     [ui.role, c.role],
-    [ui.duration, c.duration],
   ]
     // Each pair is wrapped so it stays together as one grid cell. Loose dt/dd
     // children flow independently and split across rows once the column

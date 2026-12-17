@@ -11,7 +11,7 @@
  *   index       the "01" shown in the list and hero
  *   title       project name
  *   headline    one-line statement of what the work achieved
- *   year, discipline, role, duration — the meta row
+ *   year, discipline, role — the meta row
  *   whatWeDid   flat list of disciplines
  *   outcomes    big numerals: { prefix, value, unit, caption }
  *   overview    array of paragraphs
@@ -36,7 +36,6 @@ export const CASES = [
     year: '2026',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '12-week campaign',
 
     // Order is fixed by the brief. Entries whose file is not yet in
     // src/images/selecao-de-premios/ are skipped at render time.
@@ -358,7 +357,6 @@ export const CASES = [
     year: '2026',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '3 weeks',
 
     // One screen is a still, not a clip: the benefits and savings figure
     // (one frame of each recording, mouse cursors painted out; see
@@ -489,9 +487,6 @@ export const CASES = [
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case02selecaodepremios.md. Two notes carried over from the
   // brief's own annotations:
-  //
-  //   [[ confirmar ]]  `duration` is the campaign length, not necessarily how
-  //                    long you were on it. Confirm before publishing.
   //
   //   [[ sigilo ]]     If outcomes are added back, note that the absolute
   //                    figures in the brief (customer counts, mission and spin

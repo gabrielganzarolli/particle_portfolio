@@ -23,7 +23,6 @@ export const CASES_PT = {
     tag: 'Product design',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: '3 semanas',
 
     whatWeDid: [
       'Redesenho das landing pages de aquisição de clientes do banco, provado primeiro no Uniclass',
@@ -106,7 +105,6 @@ export const CASES_PT = {
     tag: 'Gamification',
     discipline: 'Product design',
     role: 'Product designer',
-    duration: 'Campanha de 12 semanas',
 
     whatWeDid: [
       'Design da mecânica do jogo, com produto, engenharia e a empresa parceira dos sorteios',
