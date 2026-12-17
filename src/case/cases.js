@@ -166,13 +166,15 @@ export const CASES = [
     role: 'Product designer',
 
     // A looping walkthrough in a laptop, composed by
-    // scripts/compose-console-laptop.py from the original recording.
+    // scripts/compose-console-laptop.py --plain from the original recording:
+    // on the page's colour, no backdrop.
     videos: [
       {
         src: 'console-laptop.mp4',
         poster: 'console-laptop.jpg',
-        w: 1700,
-        h: 1176,
+        w: 1338,
+        h: 924,
+        width: 'plain',
         alt: 'A walkthrough of the console on a laptop: the client overview, the step history, and the history filtered by event type and date',
         caption: 'The console end to end: the client overview, then the step history filtered.',
         placement: 'after-overview',

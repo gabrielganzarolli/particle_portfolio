@@ -3,7 +3,7 @@
   --ink: rgba(244, 236, 220, 0.88);
   --ink-dim: rgba(244, 236, 220, 0.44);
   --line: rgba(244, 236, 220, 0.14);
-  --ink-soft: rgba(244, 236, 220, 0.72);
+  --ink-soft: rgba(244, 236, 220, 0.74);
 
   /* The grid. One twelve-column grid, the same on every page of the site
      (styles.css repeats these values for the home page): the margins are the
@@ -29,13 +29,17 @@
        lede     a section's opening line, quotes, the prototype caption
        title    chapter titles, case titles in lists, the pull quote
        display  the case headline
-     The outcome numerals are the one display figure outside it. */
+     One weight, 400, throughout. */
   --fs-micro: 0.75rem;
   --fs-body: 1rem;
   --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
   --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
   --fs-display: clamp(2.25rem, 4.8vw, 4.25rem);
   --track-caps: 0.09em;
+  /* Tracking per size: a touch tighter as the type grows. */
+  --track-lede: -0.005em;
+  --track-title: -0.02em;
+  --track-display: -0.025em;
 
   /* Motion. Every transition on the site uses these, so the same kind of
      change moves the same way on every page. The particle field's own timing
@@ -211,7 +215,7 @@ a {
   font-size: var(--fs-display);
   font-weight: 400;
   line-height: 1.02;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-display);
   text-wrap: balance;
 }
 
@@ -343,7 +347,7 @@ a {
   grid-column: 1 / -1;
   font-size: var(--fs-lede);
   line-height: 1.38;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--track-lede);
   color: var(--ink);
 }
 
@@ -361,7 +365,7 @@ a {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);
   font-size: var(--fs-body);
-  color: rgba(244, 236, 220, 0.74);
+  color: var(--ink-soft);
 }
 
 /* Outcomes --------------------------------------------------------------- */
@@ -378,21 +382,19 @@ a {
   display: flex;
   align-items: flex-start;
   line-height: 0.86;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--track-display);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .outcome-value {
-  font-size: clamp(2.7625rem, 6.8vw, 5.1rem);
-  font-weight: 800;
+  font-size: var(--fs-display);
 }
 
 /* Prefix and unit ride at the cap-height of the numeral, like the reference's
    $100M — raised and much smaller, not baseline-aligned. */
 .outcome-prefix,
 .outcome-unit {
-  font-size: clamp(1.0625rem, 2.21vw, 1.7rem);
-  font-weight: 800;
+  font-size: var(--fs-title);
   padding-top: 0.14em;
 }
 
@@ -466,9 +468,8 @@ a {
 
 .stat-value {
   font-size: var(--fs-lede);
-  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-lede);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -819,7 +820,7 @@ a {
   margin: 0 0 1.5rem;
   font-size: var(--fs-title);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-title);
   text-wrap: balance;
 }
 
@@ -849,7 +850,7 @@ a {
   font-size: var(--fs-title);
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   text-wrap: balance;
 }
 
@@ -879,7 +880,7 @@ a {
   margin: 0 0 0.5rem;
   font-size: var(--fs-lede);
   line-height: 1.38;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--track-lede);
 }
 
 .inline-quote figcaption {
@@ -917,6 +918,7 @@ a {
 .more-title {
   font-size: var(--fs-title);
   line-height: 1.1;
+  letter-spacing: var(--track-title);
   display: inline-block;
   transition: transform var(--dur-move) var(--ease-out);
 }
@@ -1160,7 +1162,7 @@ a {
   max-width: 24rem;
   font-size: var(--fs-lede);
   line-height: 1.38;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-lede);
   color: var(--ink);
   text-wrap: pretty;
 }
