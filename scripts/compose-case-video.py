@@ -410,6 +410,10 @@ BAR_LOW = 0.079
 BAR_06 = 0.04
 LAYOUTS = {
     'uniclass-card-first-acquisition': {
+        # The cover: the live landing page scrolled top to bottom on a phone
+        # (an iOS screen recording, the browser's bars already cut away, so the
+        # whole capture is the page; it has no status bar of its own).
+        '00-landing-page': {'screens': [{'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)}]},
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
         # A still, not a video: one frame of each recording, with the mouse

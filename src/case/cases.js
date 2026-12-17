@@ -332,7 +332,8 @@ export const CASES = [
 
   // ── REAL CASE ────────────────────────────────────────────────────────────
   // Transcribed from case-01-uniclass-card-first.md. Everything is a screen
-  // recording, except the first figure of the chapters, which is a still.
+  // recording, except the first figure of the chapters, which is a still. The
+  // cover is the live landing page.
   //
   //   [[ confirmar ]]  Which of the two walkthrough directions won the A/B
   //                    test. The caption says only that both were tested.
@@ -377,6 +378,19 @@ export const CASES = [
     // encoded size, carried here so the renderer can reserve the box before the
     // file lands.
     videos: [
+      {
+        // The cover: the landing page as it went live, scrolled top to bottom.
+        // The case's main visual, beside the title. Composed like the other
+        // clips (scripts/compose-case-video.py, '00-landing-page'), then cut
+        // square around the phone so it is large in the cover's column:
+        // ffmpeg -vf crop=1176:1176:262:0.
+        src: '00-landing-page.mp4',
+        poster: '00-landing-page.jpg',
+        w: 1176,
+        h: 1176,
+        alt: 'The live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ',
+        placement: 'after-cover',
+      },
       {
         src: '06-decline-to-signature.mp4',
         poster: '06-decline-to-signature.jpg',

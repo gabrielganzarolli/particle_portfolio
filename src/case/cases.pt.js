@@ -79,6 +79,9 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
+      '00-landing-page.mp4': {
+        alt: 'A landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes',
+      },
       '01-benefits-and-savings.jpg': {
         alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
       },
