@@ -3,17 +3,39 @@
   --ink: rgba(244, 236, 220, 0.88);
   --ink-dim: rgba(244, 236, 220, 0.44);
   --line: rgba(244, 236, 220, 0.14);
-  --edge: clamp(1.25rem, 4vw, 4rem);
+  --ink-soft: rgba(244, 236, 220, 0.72);
 
-  /* The layout primitive: a narrow label gutter, then the content column.
-     Everything on the page hangs off this one grid. */
-  --gutter: clamp(6rem, 18vw, 15rem);
-  --gap: clamp(1.5rem, 4vw, 4rem);
-  --measure: 62ch;
-  /* Body figures are capped well inside the container: at full width the
-     screenshots dominate the page and read larger than the prose they
-     support. Captions share the cap so they align with the image edge. */
-  --figure-max: 60rem;
+  /* The grid. One twelve-column grid, the same on every page of the site
+     (styles.css repeats these values for the home page): the margins are the
+     nav's, and every block of text and every figure starts and ends on one of
+     its column lines. Three columns on the left are the rail, which holds the
+     labels; text and figures hang from the fourth column's line. Below 1000px
+     the rail folds away and everything hangs from the margin, and on a phone
+     every block takes the full width.
+       --start     the column text and figures hang from
+       --sp-text   body paragraphs, captions, sub-titles
+       --sp-lede   a section's opening paragraph
+       --sp-title  chapter titles and the pull quote */
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  --col-gap: clamp(1rem, 1.8vw, 1.75rem);
+  --start: 4;
+  --sp-text: 5;
+  --sp-lede: 6;
+  --sp-title: 7;
+
+  /* The type scale, shared with the home page. Five sizes and no others:
+       micro    nav, labels, meta, captions, years
+       body     running text
+       lede     a section's opening line, quotes, the prototype caption
+       title    chapter titles, case titles in lists, the pull quote
+       display  the case headline
+     The outcome numerals are the one display figure outside it. */
+  --fs-micro: 0.75rem;
+  --fs-body: 1rem;
+  --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
+  --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
+  --fs-display: clamp(2.25rem, 4.8vw, 4.25rem);
+  --track-caps: 0.09em;
 
   /* Motion. Every transition on the site uses these, so the same kind of
      change moves the same way on every page. The particle field's own timing
@@ -52,7 +74,7 @@ body {
      installed; Barlow, a free DIN-derived grotesque like it, everywhere else.
      The fur words keep Archivo (textTargets.js). */
   font-family: 'Brutal Type', 'Barlow', 'Helvetica Neue', Arial, sans-serif;
-  font-size: 0.85rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -79,8 +101,8 @@ a {
   padding: 1.1rem var(--edge);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
-  font-size: 0.6875rem;
-  letter-spacing: 0.09em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -130,79 +152,100 @@ a {
   color: var(--ink);
 }
 
-/* Hero ------------------------------------------------------------------- */
+/* Hero -------------------------------------------------------------------
 
-/* Gutter, text, image. The gutter is empty (no tag pill), the type keeps the
-   treatment it had, and the cover sits alongside rather than underneath. */
-.case-hero {
-  padding: clamp(3.5rem, 12vh, 8rem) var(--edge) clamp(3rem, 9vh, 6rem);
+   On the grid: the rail holds the project's name and its facts as a small
+   table, the headline hangs from the fourth column beside them, and the cover
+   follows under the headline on the same line. */
+
+/* Every band of the page is the same twelve-column grid inside the same
+   margins, so a line drawn down from any column edge meets the same edges all
+   the way down. */
+.case-hero,
+.row,
+.chapter-head,
+.chapter-section,
+.case-figure,
+.compare,
+.pull-quote {
   display: grid;
-  /* The hero uses a narrower gutter than the body rows: it holds only the
-     index, so the full --gutter width is dead space that was
-     costing the image its size. */
-  grid-template-columns: clamp(7.5rem, 10vw, 9rem) minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 0 var(--gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-inline: var(--edge);
+}
+
+.case-hero {
+  padding-block: clamp(3.5rem, 12vh, 8rem) clamp(3rem, 9vh, 6rem);
   align-items: start;
 }
 
-/* The project name is a label for the statement below it, not a peer of it.
-   At near-identical size and weight the two read as one block; this pulls the
-   name down to roughly 40% of the headline and dims it so the statement leads. */
+/* With no cover of its own, the figure that opens the body is the cover, and
+   it carries its own space above. */
+.case-hero.is-textonly {
+  padding-bottom: 0;
+}
+
+/* The project name is a label, set like the nav, at the top of the rail. */
 .case-title {
-  grid-column: 2;
-  font-size: clamp(0.7969rem, 1.1475vw, 0.9562rem);
+  grid-column: 1 / span 3;
+  grid-row: 1;
+  /* Down to the headline's cap height, so the two tops read as one line. */
+  padding-top: 0.75em;
+  font-size: var(--fs-micro);
   font-weight: 400;
   line-height: 1.3;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-dim);
 }
 
 .case-headline {
-  grid-column: 2;
-  margin-top: 0.9rem;
-  max-width: 22ch;
-  /* Sentence case, sized for the narrower column beside the image but now with
-     clear separation from the project name above it. */
-  font-size: clamp(1.4875rem, 2.975vw, 2.635rem);
+  grid-column: var(--start) / -1;
+  grid-row: 1 / span 2;
+  max-width: 16ch;
+  font-size: var(--fs-display);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
+/* The facts, as a two-column table in the rail: the label on the first
+   column, the value across the other two. */
 .case-meta {
-  grid-column: 2;
-  margin-top: clamp(2rem, 6vh, 4rem);
+  grid-column: 1 / span 3;
+  grid-row: 2;
+  margin-top: 1.75rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 1.25rem 2rem;
-  font-size: 0.6906rem;
+  grid-template-columns: subgrid;
+  row-gap: 0.45rem;
+  font-size: var(--fs-micro);
+  line-height: 1.45;
+}
+
+.case-meta .meta-pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
 }
 
 .case-meta dt {
+  grid-column: 1;
   color: var(--ink-dim);
-  letter-spacing: 0.06em;
-  margin-bottom: 0.2rem;
 }
 
 .case-meta dd {
+  grid-column: 2 / -1;
   margin: 0;
 }
 
-/* The cover, beside the text. It opts out of the full-bleed padding the body
-   figures use — here it is a column, not a band. */
-.case-hero .hero-media {
-  grid-column: 3;
-  /* Must start at row 1 and span the rows column 2 uses (title, headline,
-     meta). Grid's sparse auto-placement never backtracks, so without this the
-     image lands in the last row and floats down beside the meta. `1 / -1` does
-     not work here: with no grid-template-rows the explicit grid has no rows for
-     -1 to resolve against, so it collapses to row 1 and stretches it. */
-  grid-row: 1 / span 3;
-  /* Top-aligned with the project title; the nudge matches its cap-height. */
-  align-self: start;
-  margin: 0.55rem 0 0;
+/* The cover, under the headline, on the same line. */
+.case-hero .hero-media,
+.case-hero .video-figure {
+  grid-column: var(--start) / -1;
+  grid-row: 3;
+  display: block;
+  margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
   padding: 0;
 }
 
@@ -212,34 +255,39 @@ a {
   border-radius: clamp(6px, 0.7vw, 10px);
 }
 
-/* No cover supplied: fall back to the two-column layout this hero had before. */
-.case-hero.is-textonly {
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-}
-
-.case-hero.is-textonly .case-headline {
-  font-size: clamp(1.7rem, 5.44vw, 4.25rem);
-}
-
-/* Stack before the columns get too tight for the headline. */
+/* Below 1000px the rail folds away: name, headline, facts and cover stack
+   from the margin, and the facts run in a row. */
 @media (max-width: 1000px) {
-  .case-hero {
-    grid-template-columns: clamp(7.5rem, 10vw, 9rem) minmax(0, 1fr);
+  .case-title,
+  .case-headline,
+  .case-meta,
+  .case-hero .hero-media,
+  .case-hero .video-figure {
+    grid-column: 1 / -1;
+    grid-row: auto;
   }
 
-  .case-hero .hero-media {
-    grid-column: 2;
-    margin-top: clamp(1.75rem, 4vh, 2.75rem);
+  .case-title {
+    padding-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .case-meta {
+    margin-top: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1rem var(--col-gap);
+  }
+
+  .case-meta .meta-pair {
+    grid-column: auto;
+    display: block;
   }
 }
 
 /* The label/content row -------------------------------------------------- */
 
 .row {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  gap: 0 var(--gap);
-  padding: clamp(3rem, 10vh, 7rem) var(--edge);
+  padding-block: clamp(3rem, 10vh, 7rem);
 }
 
 /* Sections run without dividers or margin labels: the label stays for screen
@@ -255,20 +303,42 @@ a {
 }
 
 .row > .row-body {
-  grid-column: 2;
+  grid-column: var(--start) / -1;
+  display: grid;
+  grid-template-columns: subgrid;
 }
 
+.row-body > * {
+  grid-column: 1 / -1;
+}
+
+/* Paragraphs on the text measure; a section's opening one on the lede's. */
 .prose {
-  max-width: var(--measure);
   display: grid;
-  gap: 1.25rem;
-  color: rgba(244, 236, 220, 0.72);
+  grid-template-columns: subgrid;
+  row-gap: 1.25rem;
+  color: var(--ink-soft);
   text-wrap: pretty;
 }
 
-.prose p:first-child {
-  font-size: clamp(0.9031rem, 1.36vw, 1.1156rem);
-  line-height: 1.5;
+.row-body > .prose,
+.chapter-section > .prose {
+  grid-column: 1 / span var(--sp-lede);
+}
+
+.chapter-section > .prose {
+  grid-column: var(--start) / span var(--sp-lede);
+}
+
+.prose p {
+  grid-column: 1 / span var(--sp-text);
+}
+
+.row-body > .prose p:first-child {
+  grid-column: 1 / -1;
+  font-size: var(--fs-lede);
+  line-height: 1.38;
+  letter-spacing: -0.005em;
   color: var(--ink);
 }
 
@@ -279,14 +349,13 @@ a {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.6rem 2rem;
-  max-width: 52rem;
+  gap: 0.6rem var(--col-gap);
 }
 
 .did-list li {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);
-  font-size: 0.7969rem;
+  font-size: var(--fs-body);
   color: rgba(244, 236, 220, 0.74);
 }
 
@@ -294,8 +363,10 @@ a {
 
 .outcomes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  gap: clamp(2rem, 5vh, 3.5rem) var(--gap);
+  /* Three equal tracks with the grid's gap fall exactly on every third
+     column line of the nine columns they span. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 5vh, 3.5rem) var(--col-gap);
 }
 
 .outcome-figure {
@@ -323,7 +394,7 @@ a {
 .outcome-caption {
   margin-top: 1rem;
   max-width: 26ch;
-  font-size: 0.7438rem;
+  font-size: var(--fs-micro);
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -334,8 +405,7 @@ a {
 /* Sits in the same frame and width cap as a single figure, so a group and a
    lone screenshot occupy the same measure down the page. */
 .gallery-figure .gallery {
-  max-width: var(--figure-max);
-  margin-inline: auto;
+  grid-column: var(--start) / -1;
 }
 
 /* One tall piece leading, the wider ones stacked beside it. The column ratio
@@ -380,18 +450,17 @@ a {
 /* Supporting figures ------------------------------------------------------ */
 
 .stat-list {
-  grid-column: 2;
+  grid-column: var(--start) / span var(--sp-text);
   margin: clamp(1.5rem, 4vh, 2.25rem) 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 1.5rem 2rem;
-  max-width: var(--measure);
+  gap: 1.5rem var(--col-gap);
   border-top: 1px solid var(--line);
   padding-top: clamp(1.25rem, 3vh, 1.75rem);
 }
 
 .stat-value {
-  font-size: clamp(1.1687rem, 2.04vw, 1.5938rem);
+  font-size: var(--fs-lede);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -400,7 +469,7 @@ a {
 
 .stat-label {
   margin: 0.45rem 0 0;
-  font-size: 0.6906rem;
+  font-size: var(--fs-micro);
   line-height: 1.4;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -414,38 +483,39 @@ a {
    are light-on-photo and carry their own edge. */
 .case-figure {
   margin: 0;
-  padding: clamp(2.5rem, 7vh, 5rem) var(--edge);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
+}
+
+/* Figures hang from the same line as the text and run to the right margin. */
+.case-figure > * {
+  grid-column: var(--start) / -1;
+  justify-self: start;
 }
 
 .case-figure img {
   display: block;
   width: 100%;
   height: auto;
-  max-width: var(--figure-max);
-  margin-inline: auto;
 }
 
 /* <picture> is an inline wrapper; without this it would not fill the figure
    and the image inside it would ignore the width cap. */
-.case-figure picture {
+.case-figure picture,
+.case-figure .frost {
   display: block;
+  width: 100%;
 }
 
-/* The closing piece is vertical (9:16) — centred at its natural size rather
-   than stretched across the container. */
-.case-figure[data-width] {
-  display: grid;
-  justify-items: center;
-}
-
+/* The closing piece is vertical (9:16): at its natural size, on the line,
+   rather than stretched across the columns. */
 .case-figure[data-width] img {
   max-width: 480px;
 }
 
 .case-figure figcaption {
-  max-width: var(--figure-max);
-  margin: 0.9rem auto 0;
-  font-size: 0.6906rem;
+  grid-column: var(--start) / span var(--sp-text);
+  margin: 0.9rem 0 0;
+  font-size: var(--fs-micro);
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -457,7 +527,6 @@ a {
   display: block;
   width: 100%;
   height: auto;
-  max-width: var(--figure-max);
   border-radius: clamp(5px, 0.5vw, 8px);
   /* Black behind the frame so any letterboxing disappears into the page rather
      than showing as a lighter band while the first frame decodes. */
@@ -476,15 +545,11 @@ a {
 /* A phone shown as the case's main visual, on its own under the header:
    larger than the phones in the body, still well short of a screen tall. */
 .case-figure[data-width='cover'] .case-video {
-  /* Never taller than the screen, so the whole phone is seen at once. */
-  width: min(100%, 30rem, calc((100svh - 6rem) * 870 / 1942));
+  /* Never taller than the screen, so the whole of both phones is seen at
+     once. The ratio is the clip's (1892 x 1958). */
+  width: min(100%, calc((100svh - 7rem) * 1892 / 1958));
   border-radius: 0;
   background: none;
-}
-
-.video-figure {
-  display: grid;
-  justify-items: center;
 }
 
 /* Two clips at the same point in the page, shown as one piece. The width is
@@ -494,8 +559,8 @@ a {
 .video-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 2rem);
-  width: min(100%, var(--figure-max));
+  gap: var(--col-gap);
+  width: 100%;
   align-items: start;
 }
 
@@ -516,50 +581,26 @@ a {
   }
 }
 
-/* The cover video shares the hero's right-hand column with no band padding.
-   No case uses a cover clip today, but the rule is what makes one possible. */
-.case-hero .video-figure {
-  grid-column: 3;
-  grid-row: 1 / span 3;
-  align-self: start;
-  margin: 0.55rem 0 0;
-  padding: 0;
-}
-
-/* Narrower again in the hero: it would share the fold with the headline, which
-   is what should be read first. */
-.case-hero .case-figure[data-width='phone'] .case-video {
-  width: min(100%, 21rem);
-}
-
-@media (max-width: 1000px) {
-  .case-hero .video-figure {
-    grid-column: 2;
-    margin-top: clamp(1.75rem, 4vh, 2.75rem);
-  }
-}
-
 /* Two versions side by side ------------------------------------------------ */
 
 .compare-video .cv-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 2rem);
-  max-width: var(--figure-max);
-  margin-inline: auto;
+  gap: var(--col-gap);
+  width: 100%;
   align-items: start;
 }
 
 .compare-video .cv-side {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 0.7rem;
 }
 
 .compare-video .cv-label {
   margin: 0;
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-dim);
 }
@@ -582,12 +623,11 @@ a {
 
 .compare {
   margin: 0;
-  padding: clamp(2.5rem, 7vh, 5rem) var(--edge);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
 }
 
 .compare-frame {
-  max-width: var(--figure-max);
-  margin-inline: auto;
+  grid-column: var(--start) / -1;
   --pos: 50%;
   position: relative;
   overflow: hidden;
@@ -618,8 +658,8 @@ a {
 .compare-tag {
   position: absolute;
   top: clamp(0.6rem, 2vw, 1rem);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink);
   background: var(--bg);
@@ -707,9 +747,9 @@ a {
 }
 
 .compare figcaption {
-  margin: 0.9rem auto 0;
-  max-width: var(--figure-max);
-  font-size: 0.6906rem;
+  grid-column: var(--start) / span var(--sp-text);
+  margin: 0.9rem 0 0;
+  font-size: var(--fs-micro);
   line-height: 1.5;
   color: var(--ink-dim);
   text-wrap: pretty;
@@ -757,25 +797,23 @@ a {
 
 .pull-quote {
   margin: 0;
-  padding: clamp(3rem, 10vh, 7rem) var(--edge);
+  padding-block: clamp(3rem, 10vh, 7rem);
 }
 
 .pull-quote blockquote {
+  grid-column: var(--start) / span var(--sp-title);
   margin: 0 0 1.5rem;
-  max-width: 26ch;
-  margin-inline: auto;
-  font-size: clamp(1.1687rem, 2.89vw, 2.125rem);
-  line-height: 1.18;
+  font-size: var(--fs-title);
+  line-height: 1.15;
   letter-spacing: -0.015em;
-  text-align: center;
   text-wrap: balance;
 }
 
 .pull-quote figcaption {
+  grid-column: var(--start) / span var(--sp-text);
   display: grid;
   gap: 0.15rem;
-  text-align: center;
-  font-size: 0.6906rem;
+  font-size: var(--fs-micro);
 }
 
 .quote-role {
@@ -785,30 +823,20 @@ a {
 /* Takeaways -------------------------------------------------------------- */
 
 .chapter {
-  padding: clamp(3.5rem, 12vh, 8rem) var(--edge);
+  padding-block: clamp(3.5rem, 12vh, 8rem);
 }
 
 .chapter-head {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  gap: 0 var(--gap);
   margin-bottom: clamp(2rem, 6vh, 4rem);
 }
 
 .chapter-title {
-  grid-column: 2;
-  font-size: clamp(1.4875rem, 4.25vw, 2.975rem);
+  grid-column: var(--start) / span var(--sp-title);
+  font-size: var(--fs-title);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.02em;
-  max-width: 18ch;
   text-wrap: balance;
-}
-
-.chapter-section {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  gap: 0 var(--gap);
 }
 
 .chapter-section + .chapter-section {
@@ -817,41 +845,31 @@ a {
 
 .chapter-sub {
   /* Above its paragraph, not in the margin. */
-  grid-column: 2;
+  grid-column: var(--start) / span var(--sp-text);
   margin-bottom: 0.75rem;
-  font-size: 0.6906rem;
+  font-size: var(--fs-micro);
   font-weight: 400;
   line-height: 1.35;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   color: var(--ink-dim);
-  padding-top: 0.3rem;
 }
 
-.chapter-section .prose {
-  grid-column: 2;
-}
-
-.chapter-section .prose p:first-child {
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: rgba(244, 236, 220, 0.72);
-}
-
+/* No hanging rule or indent: the quote keeps the text's line. */
 .inline-quote {
-  grid-column: 2;
-  margin: 1.5rem 0 0;
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--line);
-  max-width: var(--measure);
+  grid-column: var(--start) / span var(--sp-text);
+  margin: 1.75rem 0 0;
 }
 
 .inline-quote blockquote {
   margin: 0 0 0.5rem;
-  font-size: 0.9031rem;
-  line-height: 1.45;
+  font-size: var(--fs-lede);
+  line-height: 1.38;
+  letter-spacing: -0.005em;
 }
 
 .inline-quote figcaption {
-  font-size: 0.6906rem;
+  font-size: var(--fs-micro);
   color: var(--ink-dim);
 }
 
@@ -871,19 +889,20 @@ a {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
-  gap: 1rem;
+  gap: var(--col-gap);
   padding: clamp(0.9rem, 2.2vh, 1.5rem) 0;
   text-decoration: none;
 }
 
 .more-meta {
-  font-size: 0.6906rem;
+  font-size: var(--fs-micro);
   color: var(--ink-dim);
   transition: color var(--dur-micro) var(--ease-out);
 }
 
 .more-title {
-  font-size: clamp(0.9562rem, 2.21vw, 1.5938rem);
+  font-size: var(--fs-title);
+  line-height: 1.1;
   display: inline-block;
   transition: transform var(--dur-move) var(--ease-out);
 }
@@ -902,8 +921,9 @@ a {
 
 .case-foot {
   padding: clamp(3rem, 9vh, 6rem) var(--edge);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   color: var(--ink-dim);
   display: flex;
   justify-content: space-between;
@@ -953,59 +973,23 @@ a {
   }
 }
 
-/* Narrow screens: the gutter becomes a stacked label rather than a column. */
+/* Below 1000px the rail folds away: text hangs from the margin, on longer
+   measures, since the columns are narrower. */
+@media (max-width: 1000px) {
+  :root {
+    --start: 1;
+    --sp-text: 9;
+    --sp-lede: 10;
+    --sp-title: 11;
+  }
+}
+
+/* A phone: every block takes the full width. */
 @media (max-width: 720px) {
   :root {
-    --gutter: 1fr;
-  }
-
-  .case-hero,
-  .row,
-  .chapter-head,
-  .chapter-section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  /* The hero, image or not, is a single column here. `.is-textonly` sets
-     its own two-column template with higher specificity, and the cover kept
-     its `grid-column: 2` / `grid-row: span 3` from the wider layouts: in a
-     one-column grid that spawns an implicit second column and the image lands
-     on top of the title. Everything goes back to column 1, in flow, with the
-     cover after the headline and before the meta. */
-  .case-hero.is-textonly {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .case-hero .hero-media,
-  .case-hero .video-figure {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .case-hero .hero-media,
-  .case-hero .video-figure {
-    order: 1;
-    margin-top: 2rem;
-  }
-
-  .case-hero .case-meta {
-    order: 2;
-  }
-
-  .case-title,
-  .case-headline,
-  .case-meta,
-  .chapter-title,
-  .chapter-section .prose,
-  .inline-quote {
-    grid-column: 1;
-  }
-
-  /* The label stays visually hidden here too; the content takes the one
-     column instead of spawning an implicit second one. */
-  .row > .row-body {
-    grid-column: 1;
+    --sp-text: 12;
+    --sp-lede: 12;
+    --sp-title: 12;
   }
 
   .chapter-sub {
@@ -1061,7 +1045,7 @@ a {
      than a long single file down the page. */
   .outcomes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.25rem 1.25rem;
+    gap: 2.25rem var(--col-gap);
   }
 
   .outcome-caption {
@@ -1128,8 +1112,7 @@ a {
    a phone-shaped window onto the Figma prototype embed on the right. Stacks
    and centres on narrow screens. */
 .proto-stage {
-  max-width: var(--figure-max);
-  margin-inline: auto;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -1153,16 +1136,16 @@ a {
 }
 
 .proto-label {
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--ink-dim);
 }
 
 .proto-caption {
   max-width: 24rem;
-  font-size: clamp(0.9562rem, 1.53vw, 1.275rem);
-  line-height: 1.35;
+  font-size: var(--fs-lede);
+  line-height: 1.38;
   letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: pretty;
@@ -1199,8 +1182,9 @@ a {
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.7438rem;
-  letter-spacing: 0.02em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   text-decoration: none;
   transition:
     border-color var(--dur-micro) var(--ease-out),

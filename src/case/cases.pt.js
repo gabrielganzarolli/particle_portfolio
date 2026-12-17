@@ -81,20 +81,13 @@ export const CASES_PT = {
     // description to the wrong clip.
     media: {
       '00-landing-page.mp4': {
-        alt: 'A landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes',
+        alt: 'Dois celulares. À esquerda, a landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes. À direita, a tela de aprovação: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
       },
       '01-benefits-and-savings.jpg': {
         alt: 'Dois celulares: a landing page abrindo com os benefícios do cartão, e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal',
       },
       '06-decline-to-signature.mp4': {
         alt: 'A sequência de recusa, indo do não até o cartão alternativo e seu limite',
-      },
-      '05-black-approval.mp4': {
-        alt: 'A tela de aprovação do cartão premium, mostrando o limite aprovado',
-      },
-      '03-walkthroughs.mp4': {
-        alt: 'Dois percursos pela mesma landing page em duas direções de design, a versão A à esquerda e a versão B à direita',
-        caption: 'Versão A à esquerda, B à direita. As duas foram para teste A/B.',
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',

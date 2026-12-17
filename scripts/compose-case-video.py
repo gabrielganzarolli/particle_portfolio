@@ -376,9 +376,10 @@ def compose(name, spec, src, dst):
             last = f'gl{j}'
         tight = spec.get('tight')
         if tight is not None:
-            # Cut to the phone alone, `tight` px of ground around it.
-            (px, py), = positions
-            cw, ch = even(outer[0] + 2 * tight), even(outer[1] + 2 * tight)
+            # Cut to the phones alone, `tight` px of ground around them.
+            px, py = positions[0]
+            right = positions[-1][0] + outer[0]
+            cw, ch = even(right - px + 2 * tight), even(outer[1] + 2 * tight)
             graph.append(f'[{last}]crop={cw}:{ch}:{px - tight}:{py - tight}[cut]')
             last = 'cut'
         graph.append(f'[{last}]format={"rgb24" if still else "yuv420p"}[out]')
@@ -427,16 +428,23 @@ LAYOUTS = {
         # The cover: the live landing page scrolled top to bottom on a phone
         # (an iOS screen recording, the browser's bars already cut away, so the
         # whole capture is the page; it has no status bar of its own).
-        # No backdrop: the phone alone on the page's colour (--bg in case.css),
-        # cut close, so it is as large as the cover's column allows. The
-        # poster is the page's opening. Composed at full size, since it is
-        # shown large on its own (COMPOSE_SCALE=1):
+        # The case's main visual, under the header: the live landing page
+        # scrolled top to bottom, beside the approval screen it leads to
+        # (which loops in its own phone). The landing page is an iOS screen
+        # recording with the browser's bars already cut away and no status bar.
+        # No backdrop: the phones alone on the page's colour (--bg in
+        # case.css), cut close, so they are as large as the column allows. The
+        # poster is both screens' opening. Composed at full size, since it is
+        # shown large (COMPOSE_SCALE=1):
         #   COMPOSE_SCALE=1 python3 scripts/compose-case-video.py \
         #     uniclass-card-first-acquisition <src-dir> <out-dir> 00-landing-page
-        # then re-encoded at -crf 27 (5.8 MB -> 4.1 MB, no visible loss).
+        # then re-encoded at -crf 27 to keep the file small.
         '00-landing-page': {
-            'screens': [{'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)}],
-            'background': '#07060c', 'tight': 4, 'poster_at': 1.0,
+            'screens': [
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)},
+                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
+            ],
+            'background': '#07060c', 'tight': 4, 'poster_at': 1.0, 'gap': 160,
         },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.

@@ -381,16 +381,16 @@ export const CASES = [
     // file lands.
     videos: [
       {
-        // The case's main visual: the landing page as it went live, scrolled
-        // top to bottom, on its own under the header. A phone with no
-        // backdrop, cut close (scripts/compose-case-video.py,
-        // '00-landing-page').
+        // The case's main visual, on its own under the header: the landing
+        // page as it went live, scrolled top to bottom, beside the approval
+        // screen it leads to. Two phones with no backdrop, cut close
+        // (scripts/compose-case-video.py, '00-landing-page').
         src: '00-landing-page.mp4',
         poster: '00-landing-page.jpg',
-        w: 870,
-        h: 1942,
+        w: 1892,
+        h: 1958,
         width: 'cover',
-        alt: 'The live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ',
+        alt: 'Two phones. On the left, the live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ. On the right, the approval screen: “Congratulations. Your Uniclass Black card has been approved.”',
         placement: 'after-hero',
       },
       {
@@ -400,30 +400,6 @@ export const CASES = [
         h: 1176,
         alt: 'The decline sequence, moving from the refusal to the alternative card and its limit',
         placement: 'after-takeaway-02',
-      },
-      {
-        src: '05-black-approval.mp4',
-        poster: '05-black-approval.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'The approval screen for the premium card, showing the approved limit',
-        // On its own: the finished journey in the conservative style the last
-        // chapter describes.
-        placement: 'after-takeaway-03',
-      },
-      {
-        // The whole journey, twice, in the two directions that went to test,
-        // before the chapters start pulling single screens out of it.
-        src: '03-walkthroughs.mp4',
-        poster: '03-walkthroughs.jpg',
-        w: 1700,
-        h: 1176,
-        alt: 'Two walkthroughs of the same landing page in two design directions, version A on the left and version B on the right',
-        caption:
-          'Version A on the left, B on the right. Both went to A/B test.',
-        // After the overview now: the landing page is the first thing the
-        // page shows, and two clips in a row before any text read as a reel.
-        placement: 'after-overview',
       },
       {
         src: '07-personnalite-studies.mp4',

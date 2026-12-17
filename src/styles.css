@@ -2,8 +2,21 @@
   --bg: #07060c;
   --ink: rgba(244, 236, 220, 0.86);
   --ink-dim: rgba(244, 236, 220, 0.42);
+  --ink-soft: rgba(244, 236, 220, 0.74);
   --line: rgba(244, 236, 220, 0.14);
-  --edge: clamp(1.25rem, 3.2vw, 2.75rem);
+
+  /* The grid and the type scale, shared with the case pages (case.css says
+     what each is for). Twelve columns inside the nav's margins; on the home
+     page the copy hangs from the margin, in the left five columns. */
+  --edge: clamp(1.25rem, 4vw, 4rem);
+  --col-gap: clamp(1rem, 1.8vw, 1.75rem);
+  --sp-copy: 5;
+
+  --fs-micro: 0.75rem;
+  --fs-body: 1rem;
+  --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
+  --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
+  --track-caps: 0.09em;
 
   /* Motion. Every transition on the site uses these, so the same kind of
      change moves the same way on every page. The particle field's own timing
@@ -41,6 +54,8 @@ body {
      installed; Barlow, a free DIN-derived grotesque like it, everywhere else.
      The fur words keep Archivo (textTargets.js). */
   font-family: 'Brutal Type', 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -86,21 +101,10 @@ body {
 .name {
   grid-column: 1;
   grid-row: 1;
-  font-size: 0.8125rem;
+  font-size: var(--fs-micro);
   font-weight: 400;
-  letter-spacing: 0.09em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-}
-
-.bio {
-  grid-column: 1;
-  grid-row: 3;
-  align-self: end;
-  max-width: 30ch;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--ink-dim);
-  text-wrap: pretty;
 }
 
 /* Scrolling content ------------------------------------------------------ */
@@ -117,6 +121,56 @@ main {
 .about,
 .foot {
   pointer-events: auto;
+}
+
+/* A line about who this is, under the name, on the copy's column. It sits in
+   the first screen of the page and scrolls away with it, as the About copy
+   does. */
+.intro {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-content: end;
+  padding: var(--edge);
+}
+
+.intro p {
+  grid-column: 1 / span var(--sp-copy);
+  max-width: 24ch;
+  font-size: var(--fs-lede);
+  line-height: 1.38;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* It arrives the way the reveals do, but on load: it sits at the foot of the
+   first screen, below the line the scroll reveals wait for, so on a phone it
+   would never be let in. */
+.js .intro p {
+  animation: intro-in var(--dur-reveal) var(--ease-out) 300ms both;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .intro p {
+    animation-name: intro-fade;
+  }
+
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 .hero-space {
@@ -142,6 +196,9 @@ main {
 /* Content sections fade in at the top so the particle field dissolves behind
    them instead of being cut off by a hard edge. */
 .about {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
   padding: clamp(3rem, 9vh, 6rem) var(--edge) clamp(5rem, 16vh, 11rem);
   /* No backdrop and no shadow, as on .work: ABOUT ME stays visible, dimmed,
      and the copy runs straight over the fur. */
@@ -162,6 +219,7 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
   margin: 0 0 clamp(1.5rem, 4vh, 2.5rem);
+  grid-column: 1 / -1;
 }
 
 .visually-hidden {
@@ -220,14 +278,14 @@ main {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
-  gap: clamp(1rem, 3vw, 3rem);
+  gap: var(--col-gap);
   padding: clamp(3.25rem, 8vh, 5.5rem) 0;
   text-decoration: none;
   color: inherit;
 }
 
 .case-title {
-  font-size: clamp(1.25rem, 3.4vw, 2.25rem);
+  font-size: var(--fs-title);
   line-height: 1.1;
   color: var(--ink);
   /* Shifts right on hover. The transition lives on this inner span so it never
@@ -237,7 +295,8 @@ main {
 }
 
 .case-year {
-  font-size: 0.8125rem;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   color: var(--ink-dim);
   transition: color var(--dur-micro) var(--ease-out);
 }
@@ -257,19 +316,20 @@ main {
 }
 
 .about-body {
+  grid-column: 1 / span var(--sp-copy);
   display: grid;
   gap: 1.25rem;
-  max-width: 46ch;
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: var(--fs-body);
+  line-height: 1.6;
   /* Brighter and more opaque than --ink-dim: this copy sits on the word. */
-  color: rgba(244, 236, 220, 0.74);
+  color: var(--ink-soft);
   text-wrap: pretty;
 }
 
 .about-body .lede {
-  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-  line-height: 1.4;
+  font-size: var(--fs-lede);
+  line-height: 1.38;
+  letter-spacing: -0.005em;
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -279,15 +339,14 @@ main {
 .about-facts {
   margin: 0.5rem 0 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1.25rem 2rem;
-  font-size: 0.8125rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem var(--col-gap);
+  font-size: var(--fs-micro);
   line-height: 1.5;
 }
 
 .about-facts dt {
   color: var(--ink-dim);
-  letter-spacing: 0.06em;
   margin-bottom: 0.2rem;
 }
 
@@ -299,7 +358,10 @@ main {
 .about-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: var(--col-gap);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
 }
 
 .about-link {
@@ -317,8 +379,8 @@ main {
 
 .foot {
   padding: 0 var(--edge) clamp(2rem, 6vh, 4rem);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   color: var(--ink-dim);
 }
 
@@ -381,8 +443,8 @@ main {
   padding: 0.25rem;
   margin: 0;
   font: inherit;
-  font-size: 0.75rem;
-  letter-spacing: 0.09em;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: rgba(244, 236, 220, 0.55);
   cursor: pointer;
@@ -407,4 +469,18 @@ html.js.lang-swapping.lang-out [data-i18n],
 html.js.lang-swapping.lang-out [data-lang-toggle] {
   opacity: 0 !important;
   transition: opacity var(--dur-out) var(--ease-in);
+}
+
+/* The copy's column widens as the columns narrow, and takes the full width on
+   a phone. */
+@media (max-width: 1000px) {
+  :root {
+    --sp-copy: 8;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --sp-copy: 12;
+  }
 }
