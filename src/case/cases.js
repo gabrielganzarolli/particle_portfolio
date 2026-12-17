@@ -27,10 +27,10 @@ export const CASES = [
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
-      'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions built to reward customers, never to feel like a bet.',
+      'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions that reward customers for what they already do, with nothing staked.',
     index: '01',
     title: 'Seleção de Prêmios',
-    headline: 'Prizes with Ronaldo that had to feel like a bank, not a bet',
+    headline: 'A World Cup prize campaign with nothing to bet',
     tag: 'Gamification',
     client: 'Itaú Unibanco',
     year: '2026',
@@ -96,13 +96,13 @@ export const CASES = [
       {
         value: '580',
         caption:
-          'Support cases across the whole campaign, low friction for the volume',
+          'Support cases in the whole campaign',
       },
     ],
 
     overview: [
       'For the 2026 World Cup, Itaú ran a campaign inside Minhas Vantagens with Ronaldo as its face. Weekly missions earned lucky numbers and spins, which entered customers into instant prizes and draws, up to a million reais in gold bars.',
-      'A spinning wheel with a gold jackpot looks like gambling. This had to look like a bank rewarding its own customers, so nothing was ever staked, every client got a lucky number just for being a client, and the look stayed close to the bank’s own voice.',
+      'A spinning wheel with a gold jackpot looks like gambling. This one had to read as a bank rewarding its customers. Nothing was ever staked, every client got a lucky number for being a client, and the visuals stayed close to the bank’s own.',
     ],
 
     whatMadeItWork: [
@@ -114,22 +114,22 @@ export const CASES = [
     takeaways: [
       {
         index: '01',
-        title: 'Rewarding, never wagering',
+        title: 'Nothing to lose',
         sections: [
           {
             body: [
-              'Nobody could lose anything. Chances were earned by doing things, never bought. That did more for trust than any visual reassurance, and every screen was easier to write because there was no loss to explain.',
+              'Chances were earned by doing things in the programme, never bought. With no loss to explain, every screen was shorter and easier to write.',
             ],
           },
         ],
       },
       {
         index: '02',
-        title: 'Borrowed from games, not from casinos',
+        title: 'A weekly rhythm',
         sections: [
           {
             body: [
-              'A weekly rhythm, an instant reward and a slower progression underneath is what brings people back to a game. A higher programme level meant more lucky numbers, so long-time customers saw their relationship in their odds.',
+              'Missions reset every week, the spin paid out on the spot, and the programme level moved slowly underneath. A higher level meant more lucky numbers, so long-time customers had better odds.',
               'Launching to the whole base meant a spike, and the platform held. Enrolment ran about ten times the previous internal benchmark.',
             ],
           },
@@ -236,7 +236,7 @@ export const CASES = [
       'A space inside the Itaú app where retirees link and manage INSS benefits, pensions and allowances in one place instead of across separate channels.',
     index: '04',
     title: 'Retiree Hub',
-    headline: 'A unified space for financial benefits',
+    headline: 'Every benefit in one place',
     tag: 'Banking',
     client: 'Itaú Unibanco',
     year: '2025',
@@ -288,8 +288,8 @@ export const CASES = [
     // there are none rather than printing a label over empty space.
 
     overview: [
-      'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. Not knowing what arrives and when is a constant worry.',
-      'We put it all in one clear view, with an easy way to add, check and update each benefit.',
+      'A space in the Itaú app where retirees link and manage their benefits in one place. They often juggle INSS retirement, pensions and allowances across different channels, each with its own dates. They rarely know what arrives, or when.',
+      'The hub lists every benefit on one screen, where each one can be linked, checked and updated.',
     ],
 
     takeaways: [
@@ -343,7 +343,7 @@ export const CASES = [
     // opaque cover.
     confidential: false,
     description:
-      'The new standard for Itaú’s customer-acquisition landing pages: a reusable system and chassis, now used across every segment of the bank, for every audience, and by its other designers.',
+      'The new standard for Itaú’s customer-acquisition landing pages: a reusable system and chassis that the bank’s designers now use for every segment.',
     index: '02',
     // The slug keeps its first name so links to the page do not break; the
     // case is now the bank-wide standard, of which Uniclass was the first page.
@@ -428,7 +428,7 @@ export const CASES = [
 
     overview: [
       'Itaú sells accounts and cards to very different people, and each of its landing pages used to be built on its own. I redesigned them and set the new standard the whole bank now uses for customer acquisition, in every segment and for every audience.',
-      'At its core is a reusable system and chassis that made every stage easier, from design to development. Other designers at the bank now build their pages on it. It was a break with what came before, in how the pages look and in how they are built.',
+      'The standard is a reusable system and chassis that shortened every stage, from design to development. Other designers at the bank now build their pages on it.',
       'Uniclass was the first page on it: account opening led by the credit card people came for. The recordings on this page come from it.',
     ],
 
@@ -439,7 +439,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'Every new landing page used to start from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
+              'Every new landing page started from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
             ],
           },
         ],
@@ -461,7 +461,7 @@ export const CASES = [
         sections: [
           {
             body: [
-              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front instead of the bank’s process. In build: assembled from one shared chassis instead of made from scratch each time. Other designers picked the standard up, and it now carries pages for every segment.',
+              'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front instead of the bank’s process. In build: assembled from one shared chassis instead of made from scratch each time.',
             ],
           },
         ],
@@ -572,8 +572,8 @@ export const CASES = [
     ],
 
     overview: [
-      'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. The question: how could the app use the recommendations people already trade with friends and family?',
-      'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way. The project fits in one line: no recommendation from someone you trust gets lost.',
+      'A study project on Mercado Play, Mercado Livre’s free, ad-supported streaming service. It asks how the app could use the recommendations people already trade with friends and family.',
+      'Today the home screen splits the catalogue by price and nothing on it is personal. Sharing a title sends a loose link and nothing comes back. People recommend films all the time, on WhatsApp and at dinner, and the recommendation gets lost on the way.',
     ],
 
     takeaways: [
@@ -605,8 +605,8 @@ export const CASES = [
         sections: [
           {
             body: [
-              'The riskier question was why anyone would send a recommendation through the app instead of WhatsApp. The answer is what WhatsApp can’t give: knowing the other person watched it. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
-              'That return is the riskiest assumption, so I would test it first: a fake door that swaps Share for Recommend, then an A/B test on sessions per user.',
+              'Why would anyone send a recommendation through the app instead of WhatsApp? Because the app can tell you the other person watched it, and WhatsApp can’t. The Friends tab shows “Andrés watched Interstellar”, with his reaction and a one-tap reply.',
+              'That is the riskiest assumption, so I would test it first: a fake door that swaps Share for Recommend, then an A/B test on sessions per user.',
             ],
           },
         ],

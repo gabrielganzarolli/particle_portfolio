@@ -19,7 +19,7 @@ export const CASES_PT = {
     title: 'Landing pages de aquisição do Itaú',
     headline: 'Um padrão para o banco inteiro',
     description:
-      'O novo padrão das landing pages de aquisição de clientes do Itaú: um sistema e um chassi reutilizáveis, hoje usados em todos os segmentos do banco, para todos os públicos, e pelos outros designers.',
+      'O novo padrão das landing pages de aquisição de clientes do Itaú: um sistema e um chassi reutilizáveis que os designers do banco usam hoje em todos os segmentos.',
     tag: 'Product design',
     discipline: 'Product design',
     role: 'Product designer',
@@ -35,7 +35,7 @@ export const CASES_PT = {
 
     overview: [
       'O Itaú vende conta e cartão para gente muito diferente, e cada landing page era feita por conta própria. Eu redesenhei essas páginas e criei o novo padrão que o banco inteiro usa hoje para aquisição de clientes, em todos os segmentos e para todos os públicos.',
-      'No centro está um sistema e um chassi reutilizáveis, que facilitaram todas as etapas, do design ao desenvolvimento. Os outros designers do banco passaram a montar as páginas deles sobre ele. Foi uma ruptura com o que existia antes, no visual e na forma de construir.',
+      'O padrão é um sistema e um chassi reutilizáveis, que encurtaram todas as etapas, do design ao desenvolvimento. Os outros designers do banco passaram a montar as páginas deles sobre ele.',
       'O Uniclass foi a primeira página nesse padrão: abertura de conta puxada pelo cartão de crédito que as pessoas vinham procurar. As gravações desta página são dela.',
     ],
 
@@ -55,7 +55,7 @@ export const CASES_PT = {
       {
         title: 'Uma ruptura no visual e na construção',
         body: [
-          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente em vez do processo do banco. Na construção: montadas a partir de um chassi comum em vez de feitas do zero a cada vez. Os outros designers adotaram o padrão, e hoje ele sustenta páginas de todos os segmentos.',
+          'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente em vez do processo do banco. Na construção: montadas a partir de um chassi comum em vez de feitas do zero a cada vez.',
         ],
       },
     ],
@@ -100,9 +100,9 @@ export const CASES_PT = {
     // The campaign name is the campaign's name — it does not get translated
     // into English either, and the English page already carries it as is.
     title: 'Seleção de Prêmios',
-    headline: 'Prêmios com o Ronaldo que tinham que parecer banco, não aposta',
+    headline: 'Uma campanha de prêmios da Copa sem nada para apostar',
     description:
-      'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões feitos para recompensar o cliente, nunca para parecer uma aposta.',
+      'Uma mecânica de prêmios da Copa dentro do programa de relacionamento do Itaú: giros semanais e missões que recompensam o cliente pelo que ele já faz, sem nada em jogo.',
     tag: 'Gamification',
     discipline: 'Product design',
     role: 'Product designer',
@@ -120,25 +120,25 @@ export const CASES_PT = {
       'Giros de prêmio executados',
       'Missões concluídas',
       'Taxa de conversão de adesão à campanha',
-      'Chamados de atendimento na campanha inteira, baixo atrito para o volume',
+      'Chamados de atendimento na campanha inteira',
     ],
 
     overview: [
       'Para a Copa de 2026, o Itaú fez uma campanha dentro do Minhas Vantagens, com o Ronaldo como cara dela. Missões semanais davam números da sorte e giros, que colocavam o cliente em prêmios instantâneos e sorteios, até um milhão de reais em barras de ouro.',
-      'Uma roleta com prêmio dourado parece jogo de azar. Aqui ela tinha que parecer um banco recompensando os próprios clientes: ninguém apostava nada, todo cliente ganhava um número da sorte só por ser cliente, e o visual ficou perto da voz do banco.',
+      'Uma roleta com prêmio dourado parece jogo de azar. Esta tinha que parecer um banco recompensando os clientes. Ninguém apostava nada, todo cliente ganhava um número da sorte por ser cliente, e o visual ficou perto do próprio banco.',
     ],
 
     takeaways: [
       {
-        title: 'Recompensar, nunca apostar',
+        title: 'Nada a perder',
         body: [
-          'Ninguém podia perder nada. As chances eram ganhas fazendo coisas, nunca compradas. Isso fez mais pela confiança do que qualquer reforço visual, e deixou cada tela mais fácil de escrever, porque não havia perda para explicar.',
+          'As chances eram ganhas fazendo coisas no programa, nunca compradas. Sem perda para explicar, cada tela ficou mais curta e mais fácil de escrever.',
         ],
       },
       {
-        title: 'Emprestado de jogos, não de cassinos',
+        title: 'Um ritmo semanal',
         body: [
-          'Ritmo semanal, recompensa imediata e uma progressão mais lenta por baixo é o que faz as pessoas voltarem a um jogo. Nível mais alto no programa dava mais números da sorte, então o cliente antigo via a relação com o banco nas próprias chances.',
+          'As missões renovavam toda semana, o giro pagava na hora e o nível no programa subia devagar por baixo. Nível mais alto dava mais números da sorte, então o cliente antigo tinha mais chances.',
           'Lançar para a base inteira gerou um pico, e a plataforma aguentou. A adesão veio cerca de dez vezes acima do benchmark interno anterior.',
         ],
       },
@@ -175,7 +175,7 @@ export const CASES_PT = {
 
   'retiree-hub': {
     title: 'Hub do Aposentado',
-    headline: 'Um espaço único para os benefícios financeiros',
+    headline: 'Todos os benefícios num lugar só',
     description:
       'Um espaço dentro do app do Itaú onde aposentados vinculam e acompanham benefícios do INSS, pensões e auxílios em um lugar só, em vez de espalhados por canais diferentes.',
     tag: 'Banking',
@@ -191,8 +191,8 @@ export const CASES_PT = {
     // No outcomes: the case does not carry figures any more.
 
     overview: [
-      'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Não saber o que entra e quando é uma preocupação constante.',
-      'Juntamos tudo numa visão clara, com um caminho fácil para adicionar, consultar e atualizar cada benefício.',
+      'Um espaço no app do Itaú onde o aposentado vincula e acompanha seus benefícios em um lugar só. Ele costuma ter aposentadoria do INSS, pensões e auxílios em canais diferentes, cada um com datas próprias. Raramente ele sabe o que entra, nem quando.',
+      'O hub lista todos os benefícios numa tela, onde cada um pode ser vinculado, consultado e atualizado.',
     ],
 
     takeaways: [
@@ -296,8 +296,8 @@ export const CASES_PT = {
     ],
 
     overview: [
-      'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. A pergunta: como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família?',
-      'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho. O projeto cabe numa frase: nenhuma indicação de quem você confia se perde.',
+      'Um projeto de estudo sobre o Mercado Play, o streaming gratuito e com anúncios do Mercado Livre. Ele investiga como o app poderia aproveitar as indicações que as pessoas já trocam com amigos e família.',
+      'Hoje a home divide o catálogo por preço e nada nela é pessoal. Compartilhar manda um link solto e nada volta. As pessoas indicam filmes o tempo todo, no WhatsApp e no almoço de domingo, e a indicação se perde no caminho.',
     ],
 
     takeaways: [
@@ -316,8 +316,8 @@ export const CASES_PT = {
       {
         title: 'Um motivo para quem indica voltar',
         body: [
-          'A pergunta arriscada era por que alguém indicaria pelo app e não pelo WhatsApp. A resposta é o que o WhatsApp não dá: saber que o outro assistiu. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
-          'Esse retorno é a premissa mais arriscada, então eu testaria primeiro: uma porta falsa que troca Compartilhar por Indicar, depois um teste A/B de sessões por usuário.',
+          'Por que alguém indicaria pelo app e não pelo WhatsApp? Porque o app consegue avisar que o outro assistiu, e o WhatsApp não. A aba Amigos mostra “Andrés assistiu Interestelar”, com a reação dele e uma resposta de um toque.',
+          'Essa é a premissa mais arriscada, então eu testaria primeiro: uma porta falsa que troca Compartilhar por Indicar, depois um teste A/B de sessões por usuário.',
         ],
       },
     ],
