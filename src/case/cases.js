@@ -375,12 +375,16 @@ export const CASES = [
       {
         // The parts of the page and the journey after it, in one piece: the
         // benefits carousel and the savings panel (stills), beside the decline
-        // that turns into the alternative card (playing). Joined from the two
-        // composed figures with ffmpeg, their backdrops cross-faded.
+        // that turns into the alternative card (playing). No backdrop: the
+        // two are composed on the page's colour
+        // (scripts/compose-case-video.py, '01-benefits-and-savings-plain' and
+        // '06-decline-plain'), then cut to their content and set side by side
+        // with ffmpeg, 100px apart, as the two screens on the left are.
         src: '06-benefits-and-decline.mp4',
         poster: '06-benefits-and-decline.jpg',
-        w: 1556,
-        h: 1176,
+        w: 1438,
+        h: 940,
+        width: 'plain',
         alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
         placement: 'after-takeaway-02',
       },

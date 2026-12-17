@@ -271,7 +271,8 @@ def compose_frameless(name, spec, src, dst):
     for t in tiles:
         placed.append((t, (x, (CANVAS[1] - t.height) // 2, t.width, t.height)))
         x += t.width + gap
-    board = art.ambient(CANVAS, placed)
+    # `background`: a plain ground (the page's colour) instead of the lit one.
+    board = Image.new('RGB', CANVAS, spec['background']) if spec.get('background') else art.ambient(CANVAS, placed)
     for t, (px, py, w, h) in placed:
         mask = art.rounded_mask((w, h), corner)
         board.paste(t, (px, py), mask)
@@ -489,6 +490,22 @@ LAYOUTS = {
                 {'file': '03-walkthrough-a.mp4', 'box': (4, 0, 724, 1562), 'bar': BAR_LOW},
                 {'file': '04-walkthrough-b.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
+        },
+        # The same two figures on the page's colour, with no backdrop, for the
+        # piece that joins them (06-benefits-and-decline in cases.js).
+        '01-benefits-and-savings-plain': {
+            'frameless': True, 'background': '#07060c',
+            'screens': [
+                {'file': '02-benefits-carousel.mp4', 'at': 4.0, 'crop': (76, 40, 669, 1343)},
+                {
+                    'file': '01-savings-calculator.mp4', 'at': 1.5, 'crop': (4, 0, 724, 1040),
+                    'erase': [(654, 736, 684, 738), (650, 739, 684, 743), (644, 744, 684, 777)],
+                },
+            ],
+        },
+        '06-decline-plain': {
+            'background': '#07060c',
+            'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}],
         },
         '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}]},
         '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
