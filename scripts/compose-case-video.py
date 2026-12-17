@@ -510,7 +510,10 @@ LAYOUTS = {
         '06-decline-to-signature': {'screens': [{'file': '06-decline-to-signature.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'bar': BAR_06}]},
         '05-black-approval': {'screens': [{'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER}]},
         # Two phones already side by side in one capture: each becomes its own.
+        # No backdrop: on the page's colour, cut close to the phones, composed
+        # at full size (COMPOSE_SCALE=1) since the cut shows them large.
         '07-personnalite-studies': {
+            'background': '#07060c', 'tight': 4, 'gap': 160,
             'screens': [
                 {'file': '07-personnalite-studies.mp4', 'box': (110, 47, 495, 898), 'corner': 26, 'bar': BAR_LOW},
                 {'file': '07-personnalite-studies.mp4', 'box': (594, 47, 979, 898), 'corner': 26, 'bar': BAR_LOW},

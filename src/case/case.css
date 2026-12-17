@@ -185,6 +185,11 @@ a {
   padding-bottom: 0;
 }
 
+/* That figure sits as far below the facts as a cover in the header does. */
+.case-hero.is-textonly + .case-body > .case-figure:first-child {
+  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+
 /* The project name is a label, set like the nav, at the top of the rail. */
 .case-title {
   grid-column: 1 / span 3;
@@ -545,6 +550,8 @@ a {
 /* A piece composed on the page's own colour, with no backdrop: no frame
    either, so its edge disappears into the page. */
 .case-figure[data-width='plain'] .case-video {
+  /* Never taller than the screen, so a tall piece is seen whole. */
+  width: min(100%, calc((100svh - 7rem) * var(--ar, 10)));
   border-radius: 0;
   background: none;
 }
