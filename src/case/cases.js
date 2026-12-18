@@ -369,7 +369,7 @@ export const CASES = [
         src: '00-landing-page.mp4',
         poster: '00-landing-page.jpg',
         w: 1892,
-        h: 1720,
+        h: 1958,
         width: 'cover',
         alt: 'Two phones. On the left, the live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ. On the right, the approval screen: “Congratulations. Your Uniclass Black card has been approved.”',
         placement: 'after-hero',

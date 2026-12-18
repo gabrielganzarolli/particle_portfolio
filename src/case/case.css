@@ -561,8 +561,8 @@ a {
    larger than the phones in the body, still well short of a screen tall. */
 .case-figure[data-width='cover'] .case-video {
   /* Never taller than the screen, so the whole of both phones is seen at
-     once. --ar is the clip's own ratio (renderHtml.js). */
-  width: min(100%, calc((100svh - 7rem) * var(--ar, 1)));
+     once. The ratio is the clip's (1892 x 1958). */
+  width: min(100%, calc((100svh - 7rem) * 1892 / 1958));
   border-radius: 0;
   background: none;
 }

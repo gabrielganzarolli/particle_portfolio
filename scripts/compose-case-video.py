@@ -297,10 +297,7 @@ def compose(name, spec, src, dst):
         x0, y0, x1, y1 = trim_box(sc)
         return even((y1 - y0) * iw / (x1 - x0)) + top_band(iw, sc)
 
-    # `fit_height`: the phone is exactly as tall as its screens, even when
-    # that is shorter than the Mercado Play phone, so no band is left.
-    floor = [] if spec.get('fit_height') else [even(art.PHONE[1] * SCALE) - 2 * bz]
-    ih = even(max(floor + [need(sc) for sc in spec['screens']]))
+    ih = even(max([even(art.PHONE[1] * SCALE) - 2 * bz] + [need(sc) for sc in spec['screens']]))
     inner = (iw, ih)
     outer = (iw + 2 * bz, ih + 2 * bz)
     positions = layout(n, outer, gap)
@@ -435,11 +432,7 @@ LAYOUTS = {
         # The case's main visual, under the header: the live landing page
         # scrolled top to bottom, beside the approval screen it leads to
         # (which loops in its own phone). The landing page is an iOS screen
-        # recording (1284 x 2778, 60 fps) with the status bar and Safari's bar
-        # cut away (rows 140-2614) and resampled to 30 fps; where Safari's bar
-        # rose over the page (the opening 1.75 s, a moment at 11.8 s) the strip
-        # is filled with the page itself, and the frames where it folds away
-        # mid-jump (1.75-1.92 s) are dropped.
+        # recording with the browser's bars already cut away and no status bar.
         # No backdrop: the phones alone on the page's colour (--bg in
         # case.css), cut close, so they are as large as the column allows. The
         # poster is both screens' opening. Composed at full size, since it is
@@ -449,13 +442,10 @@ LAYOUTS = {
         # then re-encoded at -crf 27 to keep the file small.
         '00-landing-page': {
             'screens': [
-                {'file': '00-landing-page-2.mp4', 'box': (0, 0, 1284, 2474)},
-                # Cut to the landing page's proportion (89 px off the top and
-                # the bottom), so the two phones are the same height and
-                # neither leaves an empty band under its screen.
-                {'file': '05-black-approval.mp4', 'box': (73, 103, 672, 1257), 'corner': SURROUND_CORNER},
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)},
+                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
-            'background': '#07060c', 'tight': 4, 'poster_at': 1.0, 'gap': 160, 'fit_height': True,
+            'background': '#07060c', 'tight': 4, 'poster_at': 1.0, 'gap': 160,
         },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
