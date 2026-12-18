@@ -316,6 +316,16 @@ def compose(name, spec, src, dst):
     # painted out (`erase`), composed into a single image instead of a video.
     still = spec.get('still', False)
     files = [src / s['file'] for s in spec['screens']]
+    # `hold_end`: the seconds the recording's last frame stays still before it
+    # loops again, baked into a copy so every loop keeps the pause.
+    held = tempfile.TemporaryDirectory()
+    for i, s in enumerate(spec['screens']):
+        if s.get('hold_end') and not still:
+            out = Path(held.name) / f'held{i}.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(files[i]), '-vf',
+                            f"tpad=stop_duration={s['hold_end']:.3f}:stop_mode=clone",
+                            '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-an', str(out)], check=True)
+            files[i] = out
     durations = [1.0 if still else probe_duration(f) - s.get('from', 0) + s.get('hold', 0)
                  for f, s in zip(files, spec['screens'])]
     length = max(durations)
@@ -457,7 +467,9 @@ LAYOUTS = {
                 # up (1.7–3.3 s); the clip starts at rest on the top of the
                 # page, held a second in all, before the scroll that plays.
                 {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220), 'from': 3.5, 'hold': 0.3},
-                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
+                # The approval ends on the card and its button: held 3 s more
+                # before the screen loops back to black.
+                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'hold_end': 3.0},
             ],
             'background': '#07060c', 'tight': 4, 'poster_at': 0.3, 'gap': 160,
         },
