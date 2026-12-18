@@ -152,7 +152,14 @@ def screen_graph(i, sc, inner):
     top = top_band(iw, sc)
     below = ih - top - sh
     f = []
-    chain = f'[{i + 1}:v]fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
+    # `from`: the seconds cut from the recording's start; `hold`: the seconds
+    # its first frame (after the cut) stays still before it plays.
+    cut = ''
+    if sc.get('from'):
+        cut += f"trim=start={sc['from']:.3f},setpts=PTS-STARTPTS,"
+    if sc.get('hold'):
+        cut += f"tpad=start_duration={sc['hold']:.3f}:start_mode=clone,"
+    chain = f'[{i + 1}:v]{cut}fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
     r = sc.get('corner', 0)
     if r:
         # The capture's corner, scaled; everything beyond a curve 3 px inside it
@@ -231,8 +238,11 @@ def light_segments(f, d, sc, still):
             segs.append((start, i / 5))
             start = None
     if start is not None:
-        segs.append((start, d + 1))
-    return segs
+        segs.append((start, 1e6))
+    # Onto the clip's own timeline, after the cut (`from`) and the still
+    # opening (`hold`, which has the colour of the frame it holds).
+    cut, hold = sc.get('from', 0), sc.get('hold', 0)
+    return [(0 if a <= cut else a - cut + hold, min(b - cut + hold, d + 1)) for a, b in segs if b > cut]
 
 
 def glyph_layer(pos, outer, bz, light, path):
@@ -306,7 +316,8 @@ def compose(name, spec, src, dst):
     # painted out (`erase`), composed into a single image instead of a video.
     still = spec.get('still', False)
     files = [src / s['file'] for s in spec['screens']]
-    durations = [1.0 if still else probe_duration(f) for f in files]
+    durations = [1.0 if still else probe_duration(f) - s.get('from', 0) + s.get('hold', 0)
+                 for f, s in zip(files, spec['screens'])]
     length = max(durations)
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -442,10 +453,13 @@ LAYOUTS = {
         # then re-encoded at -crf 27 to keep the file small.
         '00-landing-page': {
             'screens': [
-                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220)},
+                # From 3.5 s: the recording opens with a scroll down and back
+                # up (1.7–3.3 s); the clip starts at rest on the top of the
+                # page, held a second in all, before the scroll that plays.
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220), 'from': 3.5, 'hold': 0.3},
                 {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER},
             ],
-            'background': '#07060c', 'tight': 4, 'poster_at': 1.0, 'gap': 160,
+            'background': '#07060c', 'tight': 4, 'poster_at': 0.3, 'gap': 160,
         },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
