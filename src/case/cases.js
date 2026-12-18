@@ -28,7 +28,7 @@ export const CASES = [
     // content rather than boilerplate.
     description:
       'A World Cup prize mechanic inside Itaú\'s relationship programme: weekly spins and missions that reward customers for what they already do, with nothing staked.',
-    index: '01',
+    index: '02',
     title: 'Seleção de Prêmios',
     headline: 'A World Cup prize campaign with nothing to bet',
     tag: 'Gamification',
@@ -345,7 +345,7 @@ export const CASES = [
     confidential: false,
     description:
       'The new standard for Itaú’s customer-acquisition landing pages: a reusable system and chassis that the bank’s designers now use for every segment.',
-    index: '02',
+    index: '01',
     // The slug keeps its first name so links to the page do not break; the
     // case is now the bank-wide standard, of which Uniclass was the first page.
     title: 'Itaú acquisition landing pages',

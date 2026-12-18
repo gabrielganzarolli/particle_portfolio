@@ -18,7 +18,6 @@ export const HOME_PT = {
 
   bio: 'Product Designer em São Paulo, hoje no maior banco da América Latina. Interesse particular em design engineering e filosofia.',
 
-  intro: 'Product designer, baseado em São&nbsp;Paulo.',
 
   selectedWork: 'Trabalhos selecionados',
 
