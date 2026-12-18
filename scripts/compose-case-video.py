@@ -152,11 +152,13 @@ def screen_graph(i, sc, inner):
     top = top_band(iw, sc)
     below = ih - top - sh
     f = []
-    # `from`: the seconds cut from the recording's start; `hold`: the seconds
+    # `from`: the seconds cut from the recording's start; `to`: where it ends
+    # (the rest is cut); `hold`: the seconds
     # its first frame (after the cut) stays still before it plays.
     cut = ''
-    if sc.get('from'):
-        cut += f"trim=start={sc['from']:.3f},setpts=PTS-STARTPTS,"
+    if sc.get('from') or sc.get('to'):
+        end = f":end={sc['to']:.3f}" if sc.get('to') else ''
+        cut += f"trim=start={sc.get('from', 0):.3f}{end},setpts=PTS-STARTPTS,"
     if sc.get('hold'):
         cut += f"tpad=start_duration={sc['hold']:.3f}:start_mode=clone,"
     chain = f'[{i + 1}:v]{cut}fps={FPS},crop={bw}:{bh}:{x0}:{y0},scale={iw}:{sh},format=gbrp'
@@ -326,7 +328,7 @@ def compose(name, spec, src, dst):
                             f"tpad=stop_duration={s['hold_end']:.3f}:stop_mode=clone",
                             '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-an', str(out)], check=True)
             files[i] = out
-    durations = [1.0 if still else probe_duration(f) - s.get('from', 0) + s.get('hold', 0)
+    durations = [1.0 if still else s.get('to', probe_duration(f)) - s.get('from', 0) + s.get('hold', 0)
                  for f, s in zip(files, spec['screens'])]
     length = max(durations)
 
@@ -465,8 +467,9 @@ LAYOUTS = {
             'screens': [
                 # From 3.5 s: the recording opens with a scroll down and back
                 # up (1.7–3.3 s); the clip starts at rest on the top of the
-                # page, held a second in all, before the scroll that plays.
-                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220), 'from': 3.5, 'hold': 0.3},
+                # page, held 2.5 s in all so it can be read, before the scroll
+                # that plays. Its last second (still, on the FAQ) is cut.
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220), 'from': 3.5, 'to': 27.68, 'hold': 1.8},
                 # The approval ends on the card and its button: held 3 s more
                 # before the screen loops back to black.
                 {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'hold_end': 3.0},
