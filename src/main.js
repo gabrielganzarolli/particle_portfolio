@@ -28,11 +28,11 @@ const FILL = 0.86; // fraction of the viewport width the phrase spans
 const CHAIN_MS = 850;
 // How quickly the morph catches up with the scroll (per second).
 const SCRUB_FOLLOW = 6;
-// Share of a phrase change at which its section's text is let in: a little
+// Share of a phrase change at which its section's text is let in: well
 // before the word is whole. The scroll-linked morph is eased out (easeOut);
-// at 0.45 it is about 83% of the way, and the first case comes up as the word
-// finishes. Waiting for 0.9 left a stretch of scroll with WORK alone.
-const WORK_SHOWS_AT = 0.45;
+// at 0.3 it is about 66% of the way, and the section comes up while the word
+// finishes over it. Waiting for 0.9 left a stretch of scroll with WORK alone.
+const WORK_SHOWS_AT = 0.3;
 
 // Through a phrase change and for a moment after it lands, the springs firm
 // up (uSnap in the velocity shader) so the hairs follow their arc and land
