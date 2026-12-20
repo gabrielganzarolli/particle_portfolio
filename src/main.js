@@ -86,6 +86,16 @@ function ease(t) {
 }
 
 /**
+ * easeOutCubic, for the morphs that follow the scroll: the word starts to
+ * change with the first pixels of scroll and slows as it lands. The in-out
+ * curve above left the name standing still through the first ~300px on a
+ * phone, so the scroll seemed to do nothing at first.
+ */
+function easeOut(t) {
+  return 1 - (1 - t) ** 3;
+}
+
+/**
  * The height CSS means by 100vh: the viewport with the browser's toolbar
  * collapsed. The runway is sized in vh, so scroll maths and the canvas use this
  * rather than innerHeight, which changes every time a phone's toolbar moves.
@@ -438,7 +448,9 @@ async function boot() {
         transitioning = morphT > 0;
       }
 
-      field.setMorph(ease(morphT));
+      // The scroll-linked chain moves from its first pixel (easeOut); the
+      // hover pair keeps the in-out curve. They meet at 0, so no jump.
+      field.setMorph(pairB === HOVER ? ease(morphT) : easeOut(morphT));
     }
 
 
