@@ -135,8 +135,9 @@ main {
      arrived over a word still forming. 270vh then felt too long to scroll, so
      it is 150vh: the morph is scroll-linked and shrinks with it, and the list
      arrives near the end of the morph, in exchange for a much shorter scroll.
-     Raise it if WORK still forms under the list. */
-  height: 150vh;
+     Raise it if WORK still forms under the list. 125vh with the eased-out
+     morph: the first case comes up as WORK finishes forming. */
+  height: 125vh;
 }
 
 .about-space {
