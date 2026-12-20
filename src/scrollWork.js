@@ -35,7 +35,9 @@ const PACE = 2.0;
 // Now negative: the morph follows the scroll, and the section's title comes up
 // while the word is still landing (about 85-90% formed), so the cases start to
 // appear as WORK completes rather than after a pause.
-const HOLD_VH = -0.4;
+// -0.7 with the eased-out morph (main.js): the first case comes up while
+// WORK is about 85% formed, and the word completes over it.
+const HOLD_VH = -0.7;
 
 // The WORK -> ABOUT ME morph starts when the gap's top edge is this far down
 // the viewport. The WORK glyphs occupy roughly 0.34–0.66 of the viewport
