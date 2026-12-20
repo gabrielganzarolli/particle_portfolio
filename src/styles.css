@@ -135,16 +135,18 @@ main {
      arrived over a word still forming. 270vh then felt too long to scroll, so
      it is 150vh: the morph is scroll-linked and shrinks with it, and the list
      arrives near the end of the morph, in exchange for a much shorter scroll.
-     Raise it if WORK still forms under the list. */
-  height: 150vh;
+     Raise it if WORK still forms under the list. 105vh with the eased-out
+     morph: the first case comes up while WORK is still forming. */
+  height: 105vh;
 }
 
 .about-space {
   /* The same allowance for WORK -> ABOUT ME before the About title comes up.
      The morph starts as the gap opens (ABOUT_MORPH_START_VH in scrollWork.js)
      and runs on its own clock, so this height sets how long ABOUT ME holds
-     alone on screen. Shortened from 190vh together with the hero space. */
-  height: 110vh;
+     alone on screen. Shortened from 190vh together with the hero space, then
+     to 60vh so the About text comes up while ABOUT ME is still forming. */
+  height: 60vh;
 }
 
 /* Content sections fade in at the top so the particle field dissolves behind

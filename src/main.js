@@ -28,8 +28,11 @@ const FILL = 0.86; // fraction of the viewport width the phrase spans
 const CHAIN_MS = 850;
 // How quickly the morph catches up with the scroll (per second).
 const SCRUB_FOLLOW = 6;
-// Share of a phrase change at which its section's text is let in.
-const WORK_SHOWS_AT = 0.9;
+// Share of a phrase change at which its section's text is let in: well
+// before the word is whole. The scroll-linked morph is eased out (easeOut);
+// at 0.3 it is about 66% of the way, and the section comes up while the word
+// finishes over it. Waiting for 0.9 left a stretch of scroll with WORK alone.
+const WORK_SHOWS_AT = 0.3;
 
 // Through a phrase change and for a moment after it lands, the springs firm
 // up (uSnap in the velocity shader) so the hairs follow their arc and land
@@ -83,6 +86,16 @@ const MAX_DIM = 0.7;
  */
 function ease(t) {
   return -(Math.cos(Math.PI * t) - 1) / 2;
+}
+
+/**
+ * easeOutCubic, for the morphs that follow the scroll: the word starts to
+ * change with the first pixels of scroll and slows as it lands. The in-out
+ * curve above left the name standing still through the first ~300px on a
+ * phone, so the scroll seemed to do nothing at first.
+ */
+function easeOut(t) {
+  return 1 - (1 - t) ** 3;
 }
 
 /**
@@ -438,7 +451,9 @@ async function boot() {
         transitioning = morphT > 0;
       }
 
-      field.setMorph(ease(morphT));
+      // The scroll-linked chain moves from its first pixel (easeOut); the
+      // hover pair keeps the in-out curve. They meet at 0, so no jump.
+      field.setMorph(pairB === HOVER ? ease(morphT) : easeOut(morphT));
     }
 
 
