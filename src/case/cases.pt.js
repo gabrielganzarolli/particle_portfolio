@@ -40,20 +40,10 @@ export const CASES_PT = {
 
     takeaways: [
       {
-        title: 'Um sistema de partes',
+        title: 'Um sistema, do design ao desenvolvimento',
         body: [
           'Toda landing page nova começava de um arquivo em branco. Eu separei o que todas têm em comum: uma abertura com o produto e onde se cadastrar, os benefícios, o que vem com a conta, as perguntas que as pessoas fazem. Desenhei cada parte uma vez, para servir a qualquer segmento e qualquer público. Uma página nova agora é escolher as partes e escrever o conteúdo.',
-        ],
-      },
-      {
-        title: 'Um chassi do design ao desenvolvimento',
-        body: [
           'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e o handoff entrega a página como foi desenhada. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
-        ],
-      },
-      {
-        title: 'Uma ruptura no visual e na construção',
-        body: [
           'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente. Na construção: montadas a partir de um chassi comum.',
         ],
       },

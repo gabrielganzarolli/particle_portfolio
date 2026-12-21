@@ -391,7 +391,7 @@ export const CASES = [
         h: 940,
         width: 'plain',
         alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
-        placement: 'after-takeaway-02',
+        placement: 'after-takeaway-01',
       },
       {
         src: '07-personnalite-studies.mp4',
@@ -425,35 +425,17 @@ export const CASES = [
       'Uniclass was the first page on it: account opening led by the credit card people came for. The recordings on this page come from it.',
     ],
 
+    // One chapter: the parts, the chassis and the break were three short
+    // sections of a paragraph each, which read as too many separate blocks.
     takeaways: [
       {
         index: '01',
-        title: 'A system of parts',
+        title: 'One system, from design to development',
         sections: [
           {
             body: [
               'Every new landing page started from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
-            ],
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'One chassis, from design to development',
-        sections: [
-          {
-            body: [
               'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
-            ],
-          },
-        ],
-      },
-      {
-        index: '03',
-        title: 'A break in look and in build',
-        sections: [
-          {
-            body: [
               'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front. In build: assembled from one shared chassis.',
             ],
           },
