@@ -297,7 +297,7 @@ function hero(c, resolve) {
     .join('');
 
   return (
-    `<header class="case-hero${cover ? '' : ' is-textonly'}">` +
+    `<header class="case-hero${cover ? (c.heroSide ? ' is-side' : '') : ' is-textonly'}">` +
     // No tag pill: the first column stays empty so the words line up with the
     // body's column below.
     `<h1 class="case-title">${esc(c.title)}</h1>` +
