@@ -264,25 +264,51 @@ a {
   border-radius: clamp(6px, 0.7vw, 10px);
 }
 
-/* A cover beside the headline (heroSide in cases.js): the rail keeps the name
-   and the facts, the headline takes the next three columns at the title size,
-   and the cover the last six, its top level with the name. */
+/* A cover beside the headline (heroSide in cases.js), as this case had it
+   before the twelve-column grid: one column of text (name, headline, facts
+   under it in three columns) and the cover beside it, its top level with the
+   name. */
 @media (min-width: 1001px) {
+  .case-hero.is-side .case-title {
+    grid-column: 3 / span 4;
+    grid-row: 1;
+    padding-top: 0;
+  }
+
   .case-hero.is-side .case-headline {
-    grid-column: var(--start) / span 3;
+    grid-column: 3 / span 4;
+    grid-row: 2;
+    margin-top: 1.5rem;
     max-width: none;
     font-size: var(--fs-title);
     letter-spacing: var(--track-title);
     line-height: 1.08;
   }
 
+  .case-hero.is-side .case-meta {
+    grid-column: 3 / span 4;
+    grid-row: 3;
+    margin-top: clamp(2rem, 6vh, 4rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem var(--col-gap);
+  }
+
+  .case-hero.is-side .case-meta .meta-pair {
+    grid-column: auto;
+    display: block;
+  }
+
+  .case-hero.is-side .case-meta dt {
+    margin-bottom: 0.3rem;
+  }
+
   .case-hero.is-side .hero-media,
   .case-hero.is-side .video-figure {
     grid-column: 7 / -1;
-    /* Three rows, so its height goes to a row under the facts rather than
+    /* Four rows, so its height goes to a row under the facts rather than
        pushing them down. */
-    grid-row: 1 / span 3;
-    margin-top: 0.55rem;
+    grid-row: 1 / span 4;
+    margin-top: 0;
   }
 }
 
