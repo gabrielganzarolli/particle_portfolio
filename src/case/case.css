@@ -547,6 +547,13 @@ a {
   justify-self: center;
 }
 
+/* The cover right under the header starts on the headline's line, so the
+   two read as one block. */
+.case-figure[data-width='cover'] > * {
+  grid-column: var(--start) / -1;
+  justify-self: start;
+}
+
 .case-figure img {
   display: block;
   width: 100%;
