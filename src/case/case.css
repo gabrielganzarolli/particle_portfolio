@@ -248,16 +248,23 @@ a {
   margin: 0;
 }
 
-/* On a wide screen the facts sit under the headline, on its line, each label
-   above its value. */
+/* On a wide screen nothing sits in the margin: the name, the headline and the
+   facts stack on the headline's line, each fact's label above its value. */
 @media (min-width: 1001px) {
-  .case-headline {
+  .case-title {
+    grid-column: var(--start) / -1;
     grid-row: 1;
+    padding-top: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .case-headline {
+    grid-row: 2;
   }
 
   .case-meta {
     grid-column: var(--start) / span 6;
-    grid-row: 2;
+    grid-row: 3;
     margin-top: clamp(2rem, 5vh, 3rem);
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.25rem var(--col-gap);
@@ -277,7 +284,7 @@ a {
 .case-hero .hero-media,
 .case-hero .video-figure {
   grid-column: 2 / -2;
-  grid-row: 3;
+  grid-row: 4;
   display: block;
   margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
   padding: 0;
