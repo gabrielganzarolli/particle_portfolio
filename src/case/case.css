@@ -179,13 +179,14 @@ a {
 }
 
 .case-hero {
-  padding-block: clamp(3.5rem, 12vh, 8rem) clamp(3rem, 9vh, 6rem);
+  padding-block: clamp(3.5rem, 12vh, 8rem) clamp(3rem, 10vh, 7rem);
   align-items: start;
 }
 
 /* With no cover of its own, the figure that opens the body is the cover, and
-   it carries its own space above. */
-.case-hero.is-textonly {
+   it carries its own space above. When text opens the body instead, the
+   header keeps its space below, like any other section. */
+.case-hero.is-textonly:has(+ .case-body > .case-figure:first-child) {
   padding-bottom: 0;
 }
 
@@ -299,18 +300,15 @@ a {
 /* A cover beside the headline (heroSide in cases.js), as this case had it
    before the twelve-column grid: one column of text (name, headline, facts
    under it in three columns) and the cover beside it, its top level with the
-   name. */
+   name. The two span the figures' columns, so the block has the same margins
+   as every figure below it. */
 @media (min-width: 1001px) {
   .case-hero.is-side .case-title {
-    grid-column: 3 / span 4;
-    grid-row: 1;
-    padding-top: 0;
+    grid-column: 2 / span 5;
   }
 
   .case-hero.is-side .case-headline {
-    grid-column: 3 / span 4;
-    grid-row: 2;
-    margin-top: 1.5rem;
+    grid-column: 2 / span 5;
     max-width: none;
     font-size: var(--fs-title);
     letter-spacing: var(--track-title);
@@ -318,25 +316,12 @@ a {
   }
 
   .case-hero.is-side .case-meta {
-    grid-column: 3 / span 4;
-    grid-row: 3;
-    margin-top: clamp(2rem, 6vh, 4rem);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem var(--col-gap);
-  }
-
-  .case-hero.is-side .case-meta .meta-pair {
-    grid-column: auto;
-    display: block;
-  }
-
-  .case-hero.is-side .case-meta dt {
-    margin-bottom: 0.3rem;
+    grid-column: 2 / span 5;
   }
 
   .case-hero.is-side .hero-media,
   .case-hero.is-side .video-figure {
-    grid-column: 7 / span 4;
+    grid-column: 7 / span 5;
     /* Four rows, so its height goes to a row under the facts rather than
        pushing them down. */
     grid-row: 1 / span 4;
@@ -927,7 +912,9 @@ a {
 /* Takeaways -------------------------------------------------------------- */
 
 .chapter {
-  padding-block: clamp(3.5rem, 12vh, 8rem);
+  /* The same as a row, so the space between any two sections of text is one
+     size down the page. */
+  padding-block: clamp(3rem, 10vh, 7rem);
 }
 
 .chapter-head {
@@ -1245,6 +1232,12 @@ a {
 
 .case-figure .proto-text {
   max-width: none;
+  /* It is a figcaption, but not one on the text line: without this the
+     figure-caption placement spread it over twelve implicit columns, which
+     pushed the screen out of the panel. */
+  grid-column: auto;
+  justify-self: stretch;
+  margin: 0;
 }
 
 .proto-label {
@@ -1320,8 +1313,16 @@ a {
     justify-items: center;
   }
 
+  .proto-stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem;
+  }
+
+  /* Sized by its width: a fixed height in a shrinking column left the
+     screen at no width at all. */
   .proto-frame {
-    height: min(80vh, 44rem);
+    height: auto;
+    width: min(100%, calc(min(80vh, 44rem) * 402 / 874));
   }
 }
 
