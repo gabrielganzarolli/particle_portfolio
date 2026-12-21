@@ -36,6 +36,9 @@ export const CASES = [
     year: '2026',
     discipline: 'Product design',
     role: 'Product designer',
+    // The cover sits beside the headline, as this case had it before the
+    // twelve-column grid (renderHtml: .case-hero.is-side).
+    heroSide: true,
 
     // Order is fixed by the brief. Entries whose file is not yet in
     // src/images/selecao-de-premios/ are skipped at render time.

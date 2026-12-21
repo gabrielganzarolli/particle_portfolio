@@ -248,10 +248,10 @@ a {
   margin: 0;
 }
 
-/* The cover, under the headline, on the same line. */
+/* The cover, under the headline, centred on the page like the figures. */
 .case-hero .hero-media,
 .case-hero .video-figure {
-  grid-column: var(--start) / -1;
+  grid-column: 2 / -2;
   grid-row: 3;
   display: block;
   margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
@@ -262,6 +262,28 @@ a {
   width: 100%;
   height: auto;
   border-radius: clamp(6px, 0.7vw, 10px);
+}
+
+/* A cover beside the headline (heroSide in cases.js): the rail keeps the name
+   and the facts, the headline takes the next three columns at the title size,
+   and the cover the last six, its top level with the name. */
+@media (min-width: 1001px) {
+  .case-hero.is-side .case-headline {
+    grid-column: var(--start) / span 3;
+    max-width: none;
+    font-size: var(--fs-title);
+    letter-spacing: var(--track-title);
+    line-height: 1.08;
+  }
+
+  .case-hero.is-side .hero-media,
+  .case-hero.is-side .video-figure {
+    grid-column: 7 / -1;
+    /* Three rows, so its height goes to a row under the facts rather than
+       pushing them down. */
+    grid-row: 1 / span 3;
+    margin-top: 0.55rem;
+  }
 }
 
 /* Below 1000px the rail folds away: name, headline, facts and cover stack
@@ -412,7 +434,7 @@ a {
 /* Sits in the same frame and width cap as a single figure, so a group and a
    lone screenshot occupy the same measure down the page. */
 .gallery-figure .gallery {
-  grid-column: var(--start) / -1;
+  grid-column: 2 / -2;
 }
 
 /* One tall piece leading, the wider ones stacked beside it. The column ratio
@@ -492,10 +514,11 @@ a {
   padding-block: clamp(2.5rem, 7vh, 5rem);
 }
 
-/* Figures hang from the same line as the text and run to the right margin. */
+/* Figures are centred on the page: the ten middle columns, with anything
+   narrower (a phone, a capped clip) centred inside them. */
 .case-figure > * {
-  grid-column: var(--start) / -1;
-  justify-self: start;
+  grid-column: 2 / -2;
+  justify-self: center;
 }
 
 .case-figure img {
@@ -520,6 +543,7 @@ a {
 
 .case-figure figcaption {
   grid-column: var(--start) / span var(--sp-text);
+  justify-self: start;
   margin: 0.9rem 0 0;
   font-size: var(--fs-micro);
   line-height: 1.5;
@@ -642,7 +666,7 @@ a {
 }
 
 .compare-frame {
-  grid-column: var(--start) / -1;
+  grid-column: 2 / -2;
   --pos: 50%;
   position: relative;
   overflow: hidden;
@@ -997,6 +1021,13 @@ a {
     --sp-text: 9;
     --sp-lede: 10;
     --sp-title: 11;
+  }
+
+  /* Figures run margin to margin, as before. */
+  .case-figure > *,
+  .compare-frame,
+  .gallery-figure .gallery {
+    grid-column: 1 / -1;
   }
 }
 
