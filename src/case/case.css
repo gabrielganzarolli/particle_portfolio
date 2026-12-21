@@ -248,6 +248,31 @@ a {
   margin: 0;
 }
 
+/* On a wide screen the facts sit under the headline, on its line, each label
+   above its value. */
+@media (min-width: 1001px) {
+  .case-headline {
+    grid-row: 1;
+  }
+
+  .case-meta {
+    grid-column: var(--start) / span 6;
+    grid-row: 2;
+    margin-top: clamp(2rem, 5vh, 3rem);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem var(--col-gap);
+  }
+
+  .case-meta .meta-pair {
+    grid-column: auto;
+    display: block;
+  }
+
+  .case-meta dt {
+    margin-bottom: 0.3rem;
+  }
+}
+
 /* The cover, under the headline, centred on the page like the figures. */
 .case-hero .hero-media,
 .case-hero .video-figure {
