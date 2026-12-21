@@ -304,7 +304,7 @@ a {
 
   .case-hero.is-side .hero-media,
   .case-hero.is-side .video-figure {
-    grid-column: 7 / -1;
+    grid-column: 7 / span 4;
     /* Four rows, so its height goes to a row under the facts rather than
        pushing them down. */
     grid-row: 1 / span 4;
