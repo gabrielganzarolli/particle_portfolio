@@ -1009,28 +1009,6 @@ a {
   color: var(--ink);
 }
 
-/* Footer ----------------------------------------------------------------- */
-
-.case-foot {
-  padding: clamp(3rem, 9vh, 6rem) var(--edge);
-  font-size: var(--fs-micro);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.case-foot a {
-  text-decoration: none;
-}
-
-.case-foot a:hover {
-  color: var(--ink);
-}
-
 .not-found {
   padding: 8rem var(--edge);
   text-align: center;
@@ -1117,6 +1095,12 @@ a {
     padding-bottom: 0.75rem;
   }
 
+  /* The page ends on the list of other work: as much room under it as
+     above a section, now that no footer follows. */
+  .row-more {
+    padding-bottom: 4.25rem;
+  }
+
   .case-figure,
   .compare {
     padding-block: 1.25rem;
@@ -1128,10 +1112,6 @@ a {
 
   .chapter-section + .chapter-section {
     margin-top: 1.75rem;
-  }
-
-  .case-foot {
-    padding-block: 1.5rem 2.5rem;
   }
 
   /* Title above its discipline; no index column any more. */
