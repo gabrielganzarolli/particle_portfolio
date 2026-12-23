@@ -8,6 +8,9 @@
  *                back to the whole phone as its clip plays with the scroll
  *   4  depth     figures drift slower than the page and lean toward the pointer
  *   5  all       2 and 3 on their clips, 1 and 4 on every other figure
+ *   6  beside    as 2, with the overview text scrolling past beside the phone
+ *   7  close     as 2, with the phone drawn larger and cut by the screen's
+ *                edges while it plays, back to whole as it leaves
  *
  * Only transforms and a video's currentTime change, so the page background and
  * the figures' own panels stay exactly as they are. Under reduced motion
@@ -19,7 +22,7 @@ const ease = (t) => 1 - Math.pow(1 - t, 3);
 
 export function attachMotion() {
   const v = Number(new URLSearchParams(location.search).get('motion'));
-  if (!v || v < 1 || v > 5) return;
+  if (!v || v < 1 || v > 7) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.dataset.motion = String(v);
 
@@ -52,6 +55,43 @@ export function attachMotion() {
   };
 
   if (v === 2 || v === 5) pin(cover, 'scrub', '260vh');
+  if (v === 7) {
+    // A stage as tall as the screen holds the phone and cuts what the scale
+    // pushes past its edges.
+    pin(cover, 'close', '280vh');
+    const stage = document.createElement('div');
+    stage.className = 'pin-stage';
+    const video = cover.querySelector('video');
+    video.replaceWith(stage);
+    stage.append(video);
+    pinned.get(cover).el = video;
+  }
+  if (v === 6) {
+    // The phone and the overview share one stretch of the page: the phone
+    // stays while the text passes. On narrow screens they stack, as in 2.
+    const overview = cover.nextElementSibling;
+    if (matchMedia('(min-width: 1001px)').matches && overview?.matches('section.row')) {
+      const pair = document.createElement('div');
+      pair.className = 'pin-pair';
+      const side = document.createElement('div');
+      side.className = 'pin-pair-media';
+      const video = cover.querySelector('video');
+      cover.replaceWith(pair);
+      side.append(video);
+      pair.append(side, overview);
+      figures.splice(figures.indexOf(cover), 1, pair);
+      cover.remove();
+      // pin() wants the figure's own markup, so set the clip up by hand.
+      video.dataset.scrub = '1';
+      video.pause();
+      video.removeAttribute('autoplay');
+      video.loop = false;
+      video.preload = 'auto';
+      video.src = video.src.replace(/\.mp4$/, '-scrub.mp4');
+      video.load();
+      pinned.set(pair, { el: video, video, mode: 'scrub' });
+    } else pin(cover, 'scrub', '260vh');
+  }
   if (v === 3 || v === 5) pin(approval, 'zoom', '240vh');
 
   const free = figures.filter((f) => !pinned.has(f)).map((f) => ({ fig: f, el: media(f) }));
@@ -100,8 +140,22 @@ export function attachMotion() {
       const p = clamp(-r.top / (r.height - vh));
       if (video && video.duration) {
         // Leave the last stretch of the scroll on the final frame.
-        const t = clamp(p / 0.85) * (video.duration - 0.05);
+        // The landing page recording scrolls down to the FAQ by 14s and then
+        // back up; the scroll plays only the way down.
+        const end = /00a-landing-page/.test(video.src) ? 14 : video.duration - 0.05;
+        const t = clamp(p / 0.85) * end;
         if (Math.abs(video.currentTime - t) > 0.03) video.currentTime = t;
+      }
+      if (mode === 'close' && el) {
+        // Up to 1.7x by 15% of the way, held, and back to whole over the
+        // last 15%.
+        // On a narrow screen the phone already fills the width, so it grows
+        // only as far as the width allows.
+        const room = el.parentElement.clientWidth / el.offsetWidth;
+        const k = Math.max(0, Math.min(1.7, room) - 1);
+        const s = 1 + k * ease(clamp(p / 0.15)) - k * ease(clamp((p - 0.85) / 0.15));
+        el.style.transformOrigin = '50% 45%';
+        el.style.transform = `scale(${s.toFixed(4)})`;
       }
       if (mode === 'zoom' && el) {
         // From 2.4x on the message at the top of the screen to the whole

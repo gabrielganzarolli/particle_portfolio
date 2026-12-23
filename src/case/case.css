@@ -1339,3 +1339,58 @@ html[data-motion] .case-figure > video,
 html[data-motion] .case-figure > img {
   will-change: transform;
 }
+
+.case-figure.is-pinned > .pin-stage {
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.pin-stage > .case-video {
+  width: auto;
+  height: calc(100svh - 7rem);
+  max-width: none;
+}
+
+/* Phone on the left, held; the overview passes on the right. */
+.pin-pair {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-inline: var(--edge);
+  margin-block: 4rem;
+}
+
+.pin-pair-media {
+  grid-column: 2 / 7;
+  grid-row: 1;
+  position: sticky;
+  top: 3.75rem;
+  height: calc(100svh - 5rem);
+  display: grid;
+  place-items: center;
+}
+
+.pin-pair-media > .case-video {
+  height: calc(100svh - 7rem);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.pin-pair > .row {
+  grid-column: 7 / 12;
+  grid-row: 1;
+  display: block;
+  padding: 55vh 0 75vh;
+}
+
+.pin-pair > .row .row-label {
+  margin-bottom: 1.5rem;
+}
+
+.case-figure.is-pinned > .pin-stage {
+  justify-self: stretch;
+}
