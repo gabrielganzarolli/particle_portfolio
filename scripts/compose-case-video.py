@@ -476,6 +476,23 @@ LAYOUTS = {
             ],
             'background': '#07060c', 'tight': 4, 'poster_at': 0.3, 'gap': 320,
         },
+        # The same two screens, each in its own phone and its own place on the
+        # page, so neither competes with the other: the landing page as the
+        # cover, the approval after the overview. Same timing and look as
+        # '00-landing-page'; composed with COMPOSE_SCALE=1 and re-encoded at
+        # -crf 27 the same way.
+        '00a-landing-page': {
+            'screens': [
+                {'file': '00-landing-page.mov', 'box': (0, 0, 554, 1220), 'from': 3.5, 'to': 27.68, 'hold': 1.8},
+            ],
+            'background': '#07060c', 'tight': 4, 'poster_at': 0.3,
+        },
+        '00b-black-approval': {
+            'screens': [
+                {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'hold_end': 3.0},
+            ],
+            'background': '#07060c', 'tight': 4, 'poster_at': 0.3,
+        },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
         # A still, not a video: one frame of each recording, with the mouse
