@@ -114,13 +114,16 @@ function phones(c, spec, resolve) {
         width: p.w,
         height: p.h,
         media: p.video,
-      }).replace('class="case-video"', 'class="case-video phone phone-video"');
+      })
+        .replace('class="case-video"', 'class="case-video phone phone-video"')
+        // Never drawn taller than the recording itself, which would blur it.
+        .replace(' style="', ` style="max-height:${p.h}px;`);
     }
     const w = p.w ?? sw;
     const h = p.h ?? sh;
     return (
       `<img class="phone" src="${esc(url)}" data-media="${esc(p.src)}" alt="${esc(p.alt ?? '')}"` +
-      (w && h ? ` width="${w}" height="${h}"` : '') +
+      (w && h ? ` width="${w}" height="${h}" style="max-height:${h}px"` : '') +
       ` loading="lazy" decoding="async">`
     );
   };
@@ -202,6 +205,8 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media, hold })
     width && height ? `aspect-ratio:${esc(width)}/${esc(height)}` : '',
     // The same ratio as a number, for a width capped by the screen's height.
     width && height ? `--ar:${(width / height).toFixed(4)}` : '',
+    // Never drawn wider than the recording itself, which would blur it.
+    width ? `max-width:${esc(width)}px` : '',
     contentWidth && contentWidth < 1 ? `--content-w:${esc(contentWidth)}` : '',
   ].filter(Boolean);
   const ratio = styles.length ? ` style="${styles.join(';')}"` : '';

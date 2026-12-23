@@ -271,6 +271,9 @@ export const CASES = [
     year: '2025',
     discipline: 'Product design',
     role: 'Product designer',
+    // The cover sits beside the headline (renderHtml: .case-hero.is-side):
+    // full width, its one phone came out larger than the capture it shows.
+    heroSide: true,
 
     images: [
       {
