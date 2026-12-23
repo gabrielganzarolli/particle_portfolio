@@ -35,8 +35,8 @@ const SCRUB_FOLLOW = 6;
 const WORK_SHOWS_AT = 0.3;
 
 // Through a phrase change and for a moment after it lands, the springs firm
-// up (uSnap in the velocity shader) so the hairs follow their arc and land
-// with a soft rebound. It fades out after SNAP_HOLD_MS, so the cursor's push
+// up (uSnap in the velocity shader) so the hairs follow their arc, damped so
+// they land without a rebound. It fades out after SNAP_HOLD_MS, so the cursor's push
 // on a resting phrase keeps its usual give.
 const SNAP_HOLD_MS = 1000;
 
