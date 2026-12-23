@@ -1,7 +1,7 @@
 :root {
   --bg: #07060c;
   --ink: rgba(244, 236, 220, 0.88);
-  --ink-dim: rgba(244, 236, 220, 0.44);
+  --ink-dim: rgba(244, 236, 220, 0.52);
   --ink-soft: rgba(244, 236, 220, 0.74);
   --line: rgba(244, 236, 220, 0.14);
 
@@ -12,7 +12,7 @@
   --col-gap: clamp(1rem, 1.8vw, 1.75rem);
   --sp-copy: 5;
 
-  --fs-micro: 0.75rem;
+  --fs-micro: 0.8125rem;
   --fs-body: 1rem;
   --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
   --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
