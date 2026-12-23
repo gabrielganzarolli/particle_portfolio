@@ -19,6 +19,9 @@ export function attachVideos(root = document) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const video of videos) {
+    // Played by the scroll (motion.js), not by time.
+    if (video.dataset.scrub) continue;
+
     if (reducedMotion) {
       video.removeAttribute('autoplay');
       video.pause();

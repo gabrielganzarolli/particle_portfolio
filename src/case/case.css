@@ -1320,3 +1320,22 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
     transition: none;
   }
 }
+
+/* Scroll motion prototype (motion.js, ?motion=N) ---------------------------
+   A pinned figure is a tall block whose clip stays on screen while the page
+   scrolls past it; what is scaled beyond the column is cut at the figure. */
+.case-figure.is-pinned {
+  height: var(--pin-height);
+  align-items: start;
+  overflow: clip;
+}
+
+.case-figure.is-pinned > * {
+  position: sticky;
+  top: 3.75rem;
+}
+
+html[data-motion] .case-figure > video,
+html[data-motion] .case-figure > img {
+  will-change: transform;
+}

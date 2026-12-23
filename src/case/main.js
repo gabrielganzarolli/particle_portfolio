@@ -2,6 +2,7 @@ import './case.css';
 import { attachCompare } from './compare.js';
 import { attachVideos } from './video.js';
 import { attachLangToggle } from './i18n.js';
+import { attachMotion } from './motion.js';
 
 /**
  * Interactive behaviour only. The case text and images are already in the HTML
@@ -18,6 +19,8 @@ document.documentElement.classList.add('js');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 attachCompare();
+// Before the videos: a clip the scroll plays must not also be played by time.
+attachMotion();
 attachVideos();
 
 // Reveal on scroll. The home page drives this from its rAF loop because it
