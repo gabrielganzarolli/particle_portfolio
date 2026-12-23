@@ -69,8 +69,11 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
-      '00-landing-page.mp4': {
-        alt: 'Dois celulares. À esquerda, a landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes. À direita, a tela de aprovação: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
+      '00a-landing-page.mp4': {
+        alt: 'A landing page do cartão Uniclass Black no ar, num celular, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes.',
+      },
+      '00b-black-approval.mp4': {
+        alt: 'A tela de aprovação num celular: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
       },
       '06-benefits-and-decline.mp4': {
         alt: 'O carrossel de benefícios e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal, ao lado da sequência de recusa indo do não até o cartão alternativo e seu limite',

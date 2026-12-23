@@ -628,9 +628,9 @@ a {
 /* A phone shown as the case's main visual, on its own under the header:
    larger than the phones in the body, still well short of a screen tall. */
 .case-figure[data-width='cover'] .case-video {
-  /* Never taller than the screen, so the whole of both phones is seen at
-     once. The ratio is the clip's (2052 x 1958). */
-  width: min(100%, calc((100svh - 7rem) * 2052 / 1958));
+  /* Never taller than the screen, so the whole phone is seen at once. The
+     ratio is the clip's own (--ar, set on the element). */
+  width: min(100%, calc((100svh - 7rem) * var(--ar)));
   border-radius: 0;
   background: none;
 }

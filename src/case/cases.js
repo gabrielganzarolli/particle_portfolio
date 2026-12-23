@@ -366,16 +366,28 @@ export const CASES = [
     videos: [
       {
         // The case's main visual, on its own under the header: the landing
-        // page as it went live, scrolled top to bottom, beside the approval
-        // screen it leads to. Two phones with no backdrop, cut close
-        // (scripts/compose-case-video.py, '00-landing-page').
-        src: '00-landing-page.mp4',
-        poster: '00-landing-page.jpg',
-        w: 2052,
+        // page as it went live, scrolled top to bottom, in one phone with no
+        // backdrop (scripts/compose-case-video.py, '00a-landing-page'). The
+        // approval it leads to has its own place after the overview, so the
+        // two never compete for attention.
+        src: '00a-landing-page.mp4',
+        poster: '00a-landing-page.jpg',
+        w: 870,
+        h: 1942,
+        width: 'cover',
+        alt: 'The live Uniclass Black card landing page on a phone, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ.',
+        placement: 'after-hero',
+      },
+      {
+        // Where the page leads: the approval screen, alone in its phone
+        // ('00b-black-approval'), held on the card before it loops.
+        src: '00b-black-approval.mp4',
+        poster: '00b-black-approval.jpg',
+        w: 870,
         h: 1958,
         width: 'cover',
-        alt: 'Two phones. On the left, the live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ. On the right, the approval screen: “Congratulations. Your Uniclass Black card has been approved.”',
-        placement: 'after-hero',
+        alt: 'The approval screen on a phone: “Congratulations. Your Uniclass Black card has been approved.”',
+        placement: 'after-overview',
       },
       {
         // The parts of the page and the journey after it, in one piece: the
