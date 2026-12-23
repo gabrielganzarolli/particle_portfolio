@@ -474,7 +474,7 @@ LAYOUTS = {
                 # before the screen loops back to black.
                 {'file': '05-black-approval.mp4', 'box': SURROUND, 'corner': SURROUND_CORNER, 'hold_end': 3.0},
             ],
-            'background': '#07060c', 'tight': 4, 'poster_at': 0.3, 'gap': 160,
+            'background': '#07060c', 'tight': 4, 'poster_at': 0.3, 'gap': 320,
         },
         # The landing page leading with the card's benefits, and the panel
         # that adds them up into one monthly figure: one argument, two screens.
