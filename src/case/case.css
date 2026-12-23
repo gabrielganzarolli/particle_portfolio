@@ -8,8 +8,9 @@
   /* The grid. One twelve-column grid, the same on every page of the site
      (styles.css repeats these values for the home page): the margins are the
      nav's, and every block of text and every figure starts and ends on one of
-     its column lines. Text hangs from the second column's line, the same edge
-     the figures start on, so the page has one left edge. Below 1000px
+     its column lines. Text sits in a column centred on the page, columns 3 to
+     10, on the same axis as the figures; body paragraphs keep a shorter
+     measure from the same left edge. Below 1000px
      the rail folds away and everything hangs from the margin, and on a phone
      every block takes the full width.
        --start     the column text and figures hang from
@@ -18,10 +19,10 @@
        --sp-title  chapter titles and the pull quote */
   --edge: clamp(1.25rem, 4vw, 4rem);
   --col-gap: clamp(1rem, 1.8vw, 1.75rem);
-  --start: 2;
+  --start: 3;
   --sp-text: 6;
   --sp-lede: 8;
-  --sp-title: 9;
+  --sp-title: 8;
 
   /* The type scale, shared with the home page. Five sizes and no others:
        micro    nav, labels, meta, captions, years
@@ -562,13 +563,6 @@ a {
 .case-figure > * {
   grid-column: 2 / -2;
   justify-self: center;
-}
-
-/* The cover right under the header starts on the headline's line, so the
-   two read as one block. */
-.case-figure[data-width='cover'] > * {
-  grid-column: var(--start) / -1;
-  justify-self: start;
 }
 
 .case-figure img {
