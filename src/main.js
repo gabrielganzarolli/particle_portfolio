@@ -66,8 +66,17 @@ const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
-let PHRASES = ALL_PHRASES[lang] ?? ALL_PHRASES.en;
+// A trial of the opening line, at ?intro=designer: a sentence in place of
+// the name, set at the name's letter size and wrapped onto more lines.
+const INTRO = new URLSearchParams(location.search).get('intro') === 'designer'
+  ? 'GABRIEL IS A DESIGNER BASED IN SÃO PAULO'
+  : null;
+const phrasesFor = (l) => {
+  const list = [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
+  if (INTRO) list[0] = INTRO;
+  return list;
+};
+let PHRASES = phrasesFor(lang);
 
 // The phrases scroll walks through, in order. Scroll position maps to a single
 // scalar over this chain: 0..1 is REST -> WORK, 1..2 is WORK -> ABOUT. Because
