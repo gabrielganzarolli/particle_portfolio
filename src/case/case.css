@@ -1187,9 +1187,12 @@ a {
 .proto-stage {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The words and the screen as one group in the middle of the panel, not
+     pushed to its two ends. */
+  grid-template-columns: minmax(0, 24rem) auto;
+  justify-content: center;
   align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
+  gap: clamp(3rem, 8vw, 8rem);
   padding: clamp(2rem, 5vw, 4.5rem);
   border: 1px solid var(--line);
   /* Figma paints its embed black around the screen; matching it makes the
