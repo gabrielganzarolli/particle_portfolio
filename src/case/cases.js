@@ -195,7 +195,10 @@ export const CASES = [
 
     // A looping walkthrough in a laptop, composed by
     // scripts/compose-console-laptop.py --plain from the original recording:
-    // on the page's colour, no backdrop.
+    // on the page's colour, no backdrop. The 12.5 fps GIF is smoothed to
+    // 50 fps first (scripts/smooth-recording.py) and drawn at twice the size
+    // (--scale=2 --fps=50 --crf=20), so it is sharp on a 2x screen; w and h
+    // stay the size it is shown at.
     videos: [
       {
         src: 'console-laptop.mp4',
