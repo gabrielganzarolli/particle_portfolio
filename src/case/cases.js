@@ -70,28 +70,16 @@ export const CASES = [
         phones: [
           { src: '03-spin-and-draws-1.webp', alt: 'The prize spin, ready to turn' },
           { src: '03-spin-and-draws-2.webp', alt: 'The draws a customer is entered into' },
-        ],
-        alt: 'The prize spin, and the screen tracking which draws a customer is entered into',
-        caption: 'The spin, and the lucky numbers already earned.',
-        placement: 'after-takeaway-01',
-        width: 'full',
-      },
-      {
-        src: '05-progression.png',
-        // Each phone cut out on its own (scripts/extract-phones.py).
-        size: [862, 1826],
-        phones: [
           { src: '05-progression-1.webp', alt: 'Programme level and progress' },
           { src: '05-progression-2.webp', alt: 'The recommended next activity' },
         ],
-        alt: 'Programme level and progress, and the recommended next activity',
-        caption: 'Programme level and the next step.',
+        alt: 'The prize spin, the draws a customer is entered into, programme level and the recommended next activity',
+        caption: 'The spin, the lucky numbers already earned, the level and the next step.',
         placement: 'after-takeaway-02',
         width: 'full',
       },
-      // Stands on its own after the chapters rather than under one of them:
-      // it illustrated the compliance takeaway, which is gone, so the caption
-      // describes what the screen shows instead of arguing the removed point.
+      // Beside "Nothing to lose": where the flow explains where every chance
+      // comes from.
       {
         src: '04-how-it-works.png',
         // Each phone cut out on its own (scripts/extract-phones.py).
@@ -102,7 +90,7 @@ export const CASES = [
         ],
         alt: 'How the mechanic works, explained in the flow itself, and the headline draws',
         caption: 'How the mechanic works, explained in the flow itself.',
-        placement: 'closing',
+        placement: 'after-takeaway-01',
         width: 'full',
       },
     ],
@@ -291,10 +279,9 @@ export const CASES = [
         size: [862, 1890],
         phones: [
           { src: '06-why-bother-1.webp', alt: 'Why link a benefit to the Itaú account: payroll loans, Minhas Vantagens points, protection' },
-          { src: '06-why-bother-2.webp', alt: 'The field that asks for the benefit number' },
         ],
-        alt: 'Why link a benefit to the Itaú account, and the field that asks for the benefit number',
-        caption: 'Why link a benefit, and where the number goes.',
+        alt: 'Why link a benefit to the Itaú account: payroll loans, Minhas Vantagens points, protection',
+        caption: 'Why link a benefit to the account.',
         placement: 'after-overview',
         width: 'full',
       },
@@ -303,12 +290,35 @@ export const CASES = [
         // Each phone cut out on its own (scripts/extract-phones.py).
         size: [862, 1890],
         phones: [
-          { src: '07-status-timeline-1.webp', alt: 'A benefit’s detail: last payment, next payment date and benefit number' },
           { src: '07-status-timeline-2.webp', alt: 'The status of the link request, waiting for the INSS' },
         ],
-        alt: 'A benefit’s detail screen and the status of its link request',
-        caption: 'A benefit’s detail, and where its request stands.',
+        alt: 'The status of a link request, waiting for the INSS',
+        caption: 'Where the request stands, and when the next answer is due.',
         placement: 'after-takeaway-03',
+        width: 'full',
+      },
+      // "Nobody has exactly one benefit": the multi-select picker, then a
+      // benefit's detail with the last payment, which is how people tell
+      // benefits apart.
+      {
+        src: '08-picker-and-detail.png',
+        phones: [
+          {
+            src: 'step-by-step-scroll-2.webp',
+            w: 431,
+            h: 945,
+            alt: 'The screen where the retiree picks which benefits to receive',
+          },
+          {
+            src: '07-status-timeline-1.webp',
+            w: 862,
+            h: 1890,
+            alt: 'A benefit’s detail: last payment, next payment date and benefit number',
+          },
+        ],
+        alt: 'The benefit picker, and a benefit’s detail with its last payment',
+        caption: 'Every benefit on the list, each told apart by its last payment.',
+        placement: 'after-takeaway-02',
         width: 'full',
       },
     ],
@@ -316,9 +326,15 @@ export const CASES = [
     videos: [
       {
         src: 'step-by-step-scroll.mp4',
-        // Each phone on its own: the scrolling page as a clip, the picker
-        // that stays still as a picture.
+        // The field that asks for the number, then the step-by-step for
+        // finding it, scrolling.
         phones: [
+          {
+            src: '06-why-bother-2.webp',
+            w: 862,
+            h: 1890,
+            alt: 'The field that asks for the benefit number',
+          },
           {
             video: 'step-by-step-scroll-1.mp4',
             poster: 'step-by-step-scroll-1.jpg',
@@ -326,18 +342,12 @@ export const CASES = [
             h: 946,
             alt: 'The step-by-step page scrolling through the three steps for finding the benefit number',
           },
-          {
-            src: 'step-by-step-scroll-2.webp',
-            w: 431,
-            h: 945,
-            alt: 'The next screen, where the retiree picks which benefits to receive',
-          },
         ],
         poster: 'step-by-step-scroll.jpg',
         w: 1700,
         h: 1176,
-        alt: 'The step-by-step page scrolling through the three steps for finding the benefit number, next to the screen that follows, where the retiree picks which benefits to receive',
-        caption: 'Finding the number, and the picker that follows.',
+        alt: 'The field that asks for the benefit number, and the step-by-step page scrolling through the three steps for finding it',
+        caption: 'The field for the number, and the step-by-step for finding it.',
         placement: 'after-takeaway-01',
       },
     ],
@@ -592,22 +602,11 @@ export const CASES = [
         phones: [
           { src: '02-recommend-1.webp', alt: 'A title page with Save and Recommend under the play button' },
           { src: '02-recommend-2.webp', alt: 'The recommend sheet with recent contacts, an optional note and two ways to send' },
-        ],
-        alt: 'A title page with Save and Recommend under the play button, and the recommend sheet with recent contacts, an optional note and two ways to send',
-        caption: 'Recommend sits next to Save: pick people, add a note, send in the app or on WhatsApp.',
-        placement: 'after-overview',
-        width: 'full',
-      },
-      {
-        src: '05-saved-with-origin.jpg',
-        // Each phone cut out on its own (scripts/extract-phones.py).
-        size: [866, 1829],
-        phones: [
           { src: '05-saved-with-origin-1.webp', alt: 'A recommended title opening with Andrés’s note' },
           { src: '05-saved-with-origin-2.webp', alt: 'My Play filtered to recommended titles, each labelled with who sent it and when' },
         ],
-        alt: 'A recommended title opening with Andrés’s note, and My Play filtered to recommended titles, each labelled with who sent it and when',
-        caption: 'The title arrives with who sent it and what they said.',
+        alt: 'A title page with Save and Recommend, the recommend sheet, the title arriving with Andrés’s note, and My Play labelled with who sent each title',
+        caption: 'Recommend next to Save, the people and the note, the title arriving with it, and My Play labelled.',
         placement: 'after-takeaway-01',
         width: 'full',
       },

@@ -63,12 +63,10 @@ export function attachMotion(root = document) {
       if (caption) side.append(caption);
       // Room for each phone to be seen before the next comes in.
       pair.style.setProperty('--n', String(list.length));
-      if (list.length > 1) {
-        // The text holds still beside the phones, unless it is too tall to
-        // fit on the screen, when it keeps scrolling.
-        pair.classList.add('is-multi');
-        if (text.getBoundingClientRect().height > innerHeight - 80) pair.classList.remove('is-multi');
-      }
+      // The text holds still beside the phones (one or several), unless it
+      // is too tall to fit on the screen, when it keeps scrolling.
+      pair.classList.add('is-multi');
+      if (text.getBoundingClientRect().height > innerHeight - 80) pair.classList.remove('is-multi');
       list.forEach((el, i) => (el.style.zIndex = String(i + 1)));
       held.push({ pair, list });
     } else {
