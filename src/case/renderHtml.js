@@ -71,6 +71,7 @@ const row = (label, body, className = '') =>
 function image(c, placement, resolve, { hero = false } = {}) {
   const spec = (c.images ?? []).find((i) => i.placement === placement);
   if (!spec) return '';
+  if (spec.phones && !hero) return phones(c, spec, resolve);
 
   const url = resolve(c.slug, spec.src);
   if (!url) return ''; // not supplied yet — section simply omits it
@@ -86,6 +87,47 @@ function image(c, placement, resolve, { hero = false } = {}) {
       `<img src="${esc(url)}" data-media="${esc(spec.src)}" alt="${esc(spec.alt ?? '')}" ` +
         `loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
     ) +
+    (spec.caption ? `<figcaption>${esc(spec.caption)}</figcaption>` : '') +
+    `</figure>`
+  );
+}
+
+/**
+ * A figure's phones, each its own picture (or clip) on the page's background,
+ * cut out of the composed figure by scripts/extract-phones.py. Side by side as
+ * they are; on a wide screen motion.js holds them beside the text and shows
+ * them one at a time, and on a narrow one they scroll sideways.
+ */
+function phones(c, spec, resolve) {
+  const items = spec.phones
+    .map((p) => ({ p, url: resolve(c.slug, p.src ?? p.video) }))
+    .filter((i) => i.url);
+  if (!items.length) return '';
+  const [sw, sh] = spec.size ?? [];
+
+  const el = ({ p, url }) => {
+    if (p.video) {
+      return videoEl({
+        src: url,
+        poster: p.poster ? resolve(c.slug, p.poster) : null,
+        alt: p.alt,
+        width: p.w,
+        height: p.h,
+        media: p.video,
+      }).replace('class="case-video"', 'class="case-video phone phone-video"');
+    }
+    const w = p.w ?? sw;
+    const h = p.h ?? sh;
+    return (
+      `<img class="phone" src="${esc(url)}" data-media="${esc(p.src)}" alt="${esc(p.alt ?? '')}"` +
+      (w && h ? ` width="${w}" height="${h}"` : '') +
+      ` loading="lazy" decoding="async">`
+    );
+  };
+
+  return (
+    `<figure class="${fig('case-figure phones-figure reveal')}" data-count="${items.length}">` +
+    `<div class="phones">${items.map(el).join('')}</div>` +
     (spec.caption ? `<figcaption>${esc(spec.caption)}</figcaption>` : '') +
     `</figure>`
   );
@@ -194,6 +236,9 @@ function video(c, placement, resolve) {
     .filter((i) => i.src); // not supplied yet — the page simply omits it
 
   if (!items.length) return '';
+  if (items.length === 1 && items[0].spec.phones && placement !== 'after-cover') {
+    return phones(c, items[0].spec, resolve);
+  }
 
   const hero = placement === 'after-cover';
   const cls = fig(hero ? 'case-figure video-figure hero-media' : 'case-figure video-figure reveal');

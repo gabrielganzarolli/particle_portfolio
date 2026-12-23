@@ -1321,46 +1321,69 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   }
 }
 
-/* Scroll motion prototype (motion.js, ?motion=N) ---------------------------
-   A pinned figure is a tall block whose clip stays on screen while the page
-   scrolls past it; what is scaled beyond the column is cut at the figure. */
-.case-figure.is-pinned {
-  height: var(--pin-height);
-  align-items: start;
-  overflow: clip;
+/* Phones ------------------------------------------------------------------
+   Each phone its own picture on the page's background (renderHtml: phones).
+   Side by side as the page puts them; held beside the text on a wide screen
+   (motion.js: .pin-pair); sideways, one at a time, on a narrow one. */
+.phones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(1rem, 3vw, 3rem);
 }
 
-.case-figure.is-pinned > * {
-  position: sticky;
-  top: 3.75rem;
-}
-
-html[data-motion] .case-figure > video,
-html[data-motion] .case-figure > img {
-  will-change: transform;
-}
-
-.case-figure.is-pinned > .pin-stage {
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-}
-
-.pin-stage > .case-video {
+.phones > .phone {
+  display: block;
+  flex: none;
   width: auto;
-  height: calc(100svh - 7rem);
+  height: min(78svh, 56rem);
   max-width: none;
 }
 
-/* Phone on the left, held; the overview passes on the right. */
+/* A clip has no transparent corners of its own: the phone's are drawn here,
+   the bezel's outer curve at this size (66 of 432 x 946 px). */
+.phones > .phone-video {
+  aspect-ratio: 432 / 946;
+  border-radius: 15.3% / 7%;
+}
+
+@media (max-width: 720px) {
+  .phones-figure > .phones {
+    justify-self: stretch;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-inline: 12vw;
+    margin-inline: calc(-1 * var(--edge));
+    gap: 1rem;
+  }
+
+  .phones-figure > .phones::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phones-figure[data-count='1'] > .phones {
+    justify-content: center;
+  }
+
+  .phones > .phone {
+    height: auto;
+    width: 76vw;
+    scroll-snap-align: center;
+  }
+}
+
+/* Held beside the text: the phones on the left, the text passing on the right.
+   A figure of several phones gets more of the page, so each is seen before the
+   next comes in. */
 .pin-pair {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   padding-inline: var(--edge);
   margin-block: 4rem;
+  min-height: calc(var(--n, 1) * 70svh + 60svh);
 }
 
 .pin-pair-media {
@@ -1369,8 +1392,11 @@ html[data-motion] .case-figure > img {
   position: sticky;
   top: 3.75rem;
   height: calc(100svh - 5rem);
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }
 
 .pin-pair-media > .case-video {
@@ -1380,21 +1406,28 @@ html[data-motion] .case-figure > img {
   object-fit: contain;
 }
 
-.pin-pair > .row {
-  grid-column: 7 / 12;
-  grid-row: 1;
-  display: block;
-  padding: 55vh 0 75vh;
+.pin-pair-media > .phones {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - 9rem);
 }
 
-.pin-pair > .row .row-label {
-  margin-bottom: 1.5rem;
+.pin-pair-media > .phones > .phone {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  will-change: transform, opacity;
 }
 
-.case-figure.is-pinned > .pin-stage {
-  justify-self: stretch;
+.pin-pair-media > figcaption {
+  text-align: center;
 }
 
+.pin-pair > .row,
 .pin-pair > .chapter {
   grid-column: 7 / 12;
   grid-row: 1;
@@ -1402,6 +1435,22 @@ html[data-motion] .case-figure > img {
   padding: 55vh 0 75vh;
 }
 
-.pin-pair > .chapter > * {
+/* Out of the page's grid: the text takes its column's whole width. */
+.pin-pair > .chapter > *,
+.pin-pair > .row > *,
+.pin-pair .row-body > *,
+.pin-pair .chapter-section > *,
+.pin-pair .prose > * {
   display: block;
+  grid-column: auto;
+  max-width: none;
+}
+
+.pin-pair > .row .row-label {
+  margin-bottom: 1.5rem;
+}
+
+/* The space the grid's row gap gave between paragraphs. */
+.pin-pair .prose > * + * {
+  margin-top: 1.25rem;
 }

@@ -19,9 +19,6 @@ document.documentElement.classList.add('js');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 attachCompare();
-// Before the videos: a clip the scroll plays must not also be played by time.
-attachMotion();
-attachVideos();
 
 // Reveal on scroll. The home page drives this from its rAF loop because it
 // already runs one for the particle field; a content page has no loop to
@@ -98,6 +95,13 @@ attachLangToggle({
   onSwap(root) {
     for (const el of root.querySelectorAll('.reveal')) el.classList.add('is-in');
     attachCompare();
-    attachVideos();
+    attachMotion(root);
+    attachVideos(root);
   },
 });
+
+// After the language switch has kept its copy of the page as served, since
+// this moves figures around; and before the videos, as a clip the scroll plays
+// must not also be played by time.
+attachMotion();
+attachVideos();

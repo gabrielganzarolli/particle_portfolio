@@ -27,6 +27,8 @@ export function applyTranslation(en, pt) {
   const media = pt.media ?? {};
   /** The overlay for one media item, found by its file name. */
   const m = (src) => media[src] ?? {};
+  /** A figure's phones, each translated by its own file name. */
+  const phones = (list) => list?.map((p) => ({ ...p, alt: pick(m(p.src ?? p.video).alt, p.alt) }));
 
   return {
     ...en,
@@ -130,12 +132,14 @@ export function applyTranslation(en, pt) {
       ...i,
       alt: pick(m(i.src).alt, i.alt),
       caption: pick(m(i.src).caption, i.caption),
+      phones: phones(i.phones),
     })),
 
     videos: en.videos?.map((v) => ({
       ...v,
       alt: pick(m(v.src).alt, v.alt),
       caption: pick(m(v.src).caption, v.caption),
+      phones: phones(v.phones),
     })),
 
     // Keyed off the A-side file name, since a comparison is one unit.
@@ -169,6 +173,7 @@ export function translationIssues(en, pt) {
     [
       ...(en.images ?? []).map((i) => i.src),
       ...(en.videos ?? []).map((v) => v.src),
+      ...[...(en.images ?? []), ...(en.videos ?? [])].flatMap((i) => (i.phones ?? []).map((p) => p.src ?? p.video)),
       ...(en.compareVideos ?? []).flatMap((v) => [v.a, v.b]),
       en.gif?.src,
     ].filter(Boolean)
