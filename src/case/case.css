@@ -8,8 +8,8 @@
   /* The grid. One twelve-column grid, the same on every page of the site
      (styles.css repeats these values for the home page): the margins are the
      nav's, and every block of text and every figure starts and ends on one of
-     its column lines. Three columns on the left are the rail, which holds the
-     labels; text and figures hang from the fourth column's line. Below 1000px
+     its column lines. Text hangs from the second column's line, the same edge
+     the figures start on, so the page has one left edge. Below 1000px
      the rail folds away and everything hangs from the margin, and on a phone
      every block takes the full width.
        --start     the column text and figures hang from
@@ -18,10 +18,10 @@
        --sp-title  chapter titles and the pull quote */
   --edge: clamp(1.25rem, 4vw, 4rem);
   --col-gap: clamp(1rem, 1.8vw, 1.75rem);
-  --start: 4;
-  --sp-text: 5;
-  --sp-lede: 6;
-  --sp-title: 7;
+  --start: 2;
+  --sp-text: 6;
+  --sp-lede: 8;
+  --sp-title: 9;
 
   /* The type scale, shared with the home page. Five sizes and no others:
        micro    nav, labels, meta, captions, years
