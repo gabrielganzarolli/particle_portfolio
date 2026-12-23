@@ -1252,6 +1252,8 @@ a {
   width: calc(100% + 98px);
   height: calc(100% + 156px);
   border: 0;
+  /* Black while the prototype loads, rather than a white slab. */
+  background: #000;
 }
 
 .proto-open {
@@ -1342,6 +1344,16 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
 
 /* A clip has no transparent corners of its own: the phone's are drawn here,
    the bezel's outer curve at this size (66 of 432 x 946 px). */
+/* Under phones standing side by side, the caption sits centred under them,
+   as it does beside the text; on a narrow screen it keeps the text line. */
+@media (min-width: 721px) {
+  .phones-figure > figcaption {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+}
+
 .phones > .phone-video {
   aspect-ratio: 432 / 946;
   border-radius: 15.3% / 7%;
@@ -1354,7 +1366,7 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    padding-inline: 12vw;
+    padding-inline: 9vw;
     margin-inline: calc(-1 * var(--edge));
     gap: 1rem;
   }
@@ -1369,7 +1381,7 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
 
   .phones > .phone {
     height: auto;
-    width: 76vw;
+    width: 78vw;
     scroll-snap-align: center;
   }
 }
@@ -1386,6 +1398,19 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   min-height: calc(var(--n, 1) * 70svh + 60svh);
 }
 
+/* Two pairs in a row: the same room between them as between any two blocks,
+   rather than the next phone arriving right under the last caption. */
+.pin-pair + .pin-pair {
+  margin-top: clamp(6rem, 16vh, 10rem);
+}
+
+/* Several phones: the text holds still, centred beside them, while they
+   change, and comes and goes with the pair. A stretch of each phone, and a
+   little to arrive and leave. */
+.pin-pair.is-multi {
+  min-height: calc(var(--n) * 60svh + 40svh);
+}
+
 .pin-pair-media {
   grid-column: 2 / 7;
   grid-row: 1;
@@ -1400,7 +1425,7 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
 }
 
 .pin-pair-media > .case-video {
-  height: calc(100svh - 7rem);
+  height: min(calc(100svh - 7rem), 58rem);
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -1409,7 +1434,7 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
 .pin-pair-media > .phones {
   position: relative;
   width: 100%;
-  height: calc(100svh - 9rem);
+  height: min(calc(100svh - 9rem), 56rem);
 }
 
 .pin-pair-media > .phones > .phone {
@@ -1420,7 +1445,7 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  will-change: transform, opacity;
+  will-change: opacity;
 }
 
 .pin-pair-media > figcaption {
@@ -1433,6 +1458,18 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   grid-row: 1;
   display: block;
   padding: 55vh 0 75vh;
+}
+
+.pin-pair.is-multi > .row,
+.pin-pair.is-multi > .chapter {
+  position: sticky;
+  top: 3.75rem;
+  align-self: start;
+  height: calc(100svh - 5rem);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* Out of the page's grid: the text takes its column's whole width. */

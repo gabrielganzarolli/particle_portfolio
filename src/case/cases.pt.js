@@ -77,6 +77,7 @@ export const CASES_PT = {
       },
       '06-benefits-and-decline.mp4': {
         alt: 'O carrossel de benefícios e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal, ao lado da sequência de recusa indo do não até o cartão alternativo e seu limite',
+        caption: 'Os benefícios e a economia, e a recusa que vira outro cartão.',
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',

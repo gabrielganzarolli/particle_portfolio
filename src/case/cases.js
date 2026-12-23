@@ -460,6 +460,9 @@ export const CASES = [
         h: 940,
         width: 'plain',
         alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
+        // Its own line, so the two clips that close the page read as two
+        // things: this page's parts, then the same system for another segment.
+        caption: 'The benefits and the savings, and the decline that turns into another card.',
         placement: 'after-takeaway-01',
       },
       {
@@ -558,8 +561,11 @@ export const CASES = [
     discipline: 'Product design',
     role: 'Product designer',
 
-    // Before/after slider, shown in the hero position, as on the ATM case.
+    // Before/after slider. After the first phones and the overview beside
+    // them, so text comes between it and the cover; straight under the cover
+    // the two made two screens with nothing to read.
     compare: {
+      placement: 'after-overview',
       before: '00a-home-before.jpg',
       after: '00b-home-after.jpg',
       labelBefore: 'Before',

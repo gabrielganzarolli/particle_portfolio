@@ -4,9 +4,11 @@
  * A figure of phones shares its stretch of the page with a section of text:
  * the phones stay on the left while the text passes on the right. A figure
  * takes the text it was placed after, or, when that is taken or there is none,
- * the text after it. A figure of several phones shows them one at a time, the
- * next rising in as the text moves on; a single recording of a phone standing
- * upright is played by the scroll instead of by time.
+ * the text after it. A figure of several phones shows them one at a time, each
+ * next one dissolving in over the last in the same place; the text is held
+ * beside them meanwhile, so no phone is ever shown next to an empty column. A
+ * single phone, or a recording of one standing upright, keeps its text
+ * scrolling past; the recording is played by the scroll instead of by time.
  *
  * Below 1001px wide, and under reduced motion, nothing here runs: the figures
  * stay where the page puts them (phones side by side, or sideways on a narrow
@@ -61,12 +63,22 @@ export function attachMotion(root = document) {
       if (caption) side.append(caption);
       // Room for each phone to be seen before the next comes in.
       pair.style.setProperty('--n', String(list.length));
+      if (list.length > 1) {
+        // The text holds still beside the phones, unless it is too tall to
+        // fit on the screen, when it keeps scrolling.
+        pair.classList.add('is-multi');
+        if (text.getBoundingClientRect().height > innerHeight - 80) pair.classList.remove('is-multi');
+      }
+      list.forEach((el, i) => (el.style.zIndex = String(i + 1)));
       held.push({ pair, list });
     } else {
       side.append(clip);
       // The recording landing page scrolls down to its FAQ by 14s and then
       // back up; the scroll plays only the way down.
       const end = /00a-landing-page/.test(clip.src) ? 14 : null;
+      // The approval opens on black for its first second; the scroll starts
+      // it where "Parabéns" can be read, so the phone never arrives empty.
+      const start = /00b-black-approval/.test(clip.src) ? 1 : 0;
       clip.dataset.scrub = '1';
       clip.pause();
       clip.removeAttribute('autoplay');
@@ -76,7 +88,8 @@ export function attachMotion(root = document) {
       // the scroll without stalling.
       clip.src = clip.src.replace(/\.mp4$/, '-scrub.mp4');
       clip.load();
-      held.push({ pair, clip, end });
+      if (start) clip.addEventListener('loadedmetadata', () => (clip.currentTime = start), { once: true });
+      held.push({ pair, clip, start, end });
     }
   }
   if (!held.length) return;
@@ -84,29 +97,30 @@ export function attachMotion(root = document) {
   let raf = 0;
   const frame = () => {
     const vh = innerHeight;
-    for (const { pair, list, clip, end } of held) {
+    for (const { pair, list, clip, start, end } of held) {
       const r = pair.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) continue;
       const p = clamp(-r.top / (r.height - vh));
 
       if (clip && clip.duration) {
         // The last stretch of the scroll rests on the final frame.
-        const t = clamp(p / 0.85) * (end ?? clip.duration - 0.05);
+        const last = end ?? clip.duration - 0.05;
+        const t = start + clamp(p / 0.85) * (last - start);
         if (Math.abs(clip.currentTime - t) > 0.03) clip.currentTime = t;
       }
 
       if (list) {
         // Which phone is showing, as a number from 0 to n - 1 that holds on
-        // each whole number and moves on in between.
+        // each whole number and moves on in between. The next phone dissolves
+        // in on top of the last, in the same place, over a short stretch, and
+        // the one under it goes only once it is covered: the frame never dims.
         const n = list.length;
         const raw = clamp(p / 0.9) * (n - 1);
         const k = Math.min(n - 2, Math.floor(raw));
-        const at = n === 1 ? 0 : k + smooth(clamp((raw - k - 0.3) / 0.4));
+        const at = n === 1 ? 0 : k + smooth(clamp((raw - k - 0.425) / 0.15));
         list.forEach((el, i) => {
-          const d = clamp(i - at, -1, 1);
-          el.style.opacity = (1 - Math.abs(d)).toFixed(3);
-          el.style.transform = `translateY(${(d * 14).toFixed(2)}%) scale(${(1 - Math.abs(d) * 0.06).toFixed(4)})`;
-          el.style.zIndex = String(n - Math.round(Math.abs(d) * n));
+          const o = i === 0 ? 1 : clamp(at - i + 1);
+          el.style.opacity = (at >= i + 1 ? 0 : o).toFixed(3);
         });
       }
     }

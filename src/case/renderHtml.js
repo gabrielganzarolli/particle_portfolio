@@ -362,9 +362,9 @@ function hero(c, resolve) {
  * Before/after comparison. Only the markup lives here; the drag and keyboard
  * behaviour is attached in the browser by compare.js.
  */
-function compare(c, resolve) {
+function compare(c, resolve, placement) {
   const spec = c.compare;
-  if (!spec) return '';
+  if (!spec || (spec.placement ?? 'after-hero') !== placement) return '';
 
   const before = resolve(c.slug, spec.before);
   const after = resolve(c.slug, spec.after);
@@ -596,11 +596,12 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
     // A case's main visual when it stands on its own under the header rather
     // than beside it.
     media(c, 'after-hero', resolve),
-    compare(c, resolve),
+    compare(c, resolve, 'after-hero'),
     outcomes(c),
     media(c, 'before-overview', resolve),
     row(ui.overview, prose(c.overview)),
     media(c, 'after-overview', resolve),
+    compare(c, resolve, 'after-overview'),
     takeaways(c, resolve),
     prototype(c),
     // The closing notes and the get-in-touch row are not rendered (the page
