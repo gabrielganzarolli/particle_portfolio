@@ -1,6 +1,6 @@
 /**
- * Scroll motion for the case figures — a prototype with several versions,
- * picked with ?motion=N in the address. With no parameter nothing changes.
+ * Scroll motion for the case figures. Version 6 runs by default; the other
+ * versions, kept for comparison, are picked with ?motion=N in the address.
  *
  *   1  settle    each figure grows from 90% and rises into place as it enters
  *   2  scrub     the cover is pinned and the landing page plays with the scroll
@@ -8,7 +8,8 @@
  *                back to the whole phone as its clip plays with the scroll
  *   4  depth     figures drift slower than the page and lean toward the pointer
  *   5  all       2 and 3 on their clips, 1 and 4 on every other figure
- *   6  beside    as 2, with the overview text scrolling past beside the phone
+ *   6  beside    each upright phone clip is held beside the text after it,
+ *                and played by the scroll (wide screens only)
  *   7  close     as 2, with the phone drawn larger and cut by the screen's
  *                edges while it plays, back to whole as it leaves
  *
@@ -21,8 +22,9 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 
 export function attachMotion() {
-  const v = Number(new URLSearchParams(location.search).get('motion'));
-  if (!v || v < 1 || v > 7) return;
+  // 6 is the one in use; the others can still be seen with ?motion=N.
+  const v = Number(new URLSearchParams(location.search).get('motion')) || 6;
+  if (v < 1 || v > 7) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.dataset.motion = String(v);
 
@@ -55,7 +57,7 @@ export function attachMotion() {
   };
 
   if (v === 2 || v === 5) pin(cover, 'scrub', '260vh');
-  if (v === 7) {
+  if (v === 7 && cover) {
     // A stage as tall as the screen holds the phone and cuts what the scale
     // pushes past its edges.
     pin(cover, 'close', '280vh');
@@ -67,30 +69,34 @@ export function attachMotion() {
     pinned.get(cover).el = video;
   }
   if (v === 6) {
-    // The phone and the overview share one stretch of the page: the phone
-    // stays while the text passes. On narrow screens they stack, as in 2.
-    const overview = cover.nextElementSibling;
-    if (matchMedia('(min-width: 1001px)').matches && overview?.matches('section.row')) {
-      const pair = document.createElement('div');
-      pair.className = 'pin-pair';
-      const side = document.createElement('div');
-      side.className = 'pin-pair-media';
-      const video = cover.querySelector('video');
-      cover.replaceWith(pair);
-      side.append(video);
-      pair.append(side, overview);
-      figures.splice(figures.indexOf(cover), 1, pair);
-      cover.remove();
-      // pin() wants the figure's own markup, so set the clip up by hand.
-      video.dataset.scrub = '1';
-      video.pause();
-      video.removeAttribute('autoplay');
-      video.loop = false;
-      video.preload = 'auto';
-      video.src = video.src.replace(/\.mp4$/, '-scrub.mp4');
-      video.load();
-      pinned.set(pair, { el: video, video, mode: 'scrub' });
-    } else pin(cover, 'scrub', '260vh');
+    // Every clip of a phone standing upright shares its stretch of the page
+    // with the text that follows it: the phone stays while the text passes,
+    // and the scroll plays the clip. Wide pictures keep the whole column, and
+    // below 1001px wide everything stays as it is.
+    if (matchMedia('(min-width: 1001px)').matches) {
+      for (const fig of figures.slice()) {
+        const video = fig.querySelector(':scope > video');
+        const text = fig.nextElementSibling;
+        if (!video || video.width / video.height > 0.8) continue;
+        if (!text?.matches('section.row:not(.row-more), section.chapter')) continue;
+        const pair = document.createElement('div');
+        pair.className = 'pin-pair';
+        const side = document.createElement('div');
+        side.className = 'pin-pair-media';
+        fig.replaceWith(pair);
+        side.append(video);
+        pair.append(side, text);
+        figures.splice(figures.indexOf(fig), 1);
+        video.dataset.scrub = '1';
+        video.pause();
+        video.removeAttribute('autoplay');
+        video.loop = false;
+        video.preload = 'auto';
+        video.src = video.src.replace(/\.mp4$/, '-scrub.mp4');
+        video.load();
+        pinned.set(pair, { el: video, video, mode: 'scrub' });
+      }
+    }
   }
   if (v === 3 || v === 5) pin(approval, 'zoom', '240vh');
 
@@ -107,13 +113,15 @@ export function attachMotion() {
     }, { passive: true });
   }
 
+  if (!pinned.size && !settle && !depth) return;
+
   const frame = () => {
     const vh = innerHeight;
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
 
     for (const { fig, el } of free) {
-      if (!el) continue;
+      if (!el || !(settle || depth)) continue;
       const r = fig.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200) continue;
       let s = 1, y = 0, rx = 0, ry = 0;

@@ -1394,3 +1394,14 @@ html[data-motion] .case-figure > img {
 .case-figure.is-pinned > .pin-stage {
   justify-self: stretch;
 }
+
+.pin-pair > .chapter {
+  grid-column: 7 / 12;
+  grid-row: 1;
+  display: block;
+  padding: 55vh 0 75vh;
+}
+
+.pin-pair > .chapter > * {
+  display: block;
+}
