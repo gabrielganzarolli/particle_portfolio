@@ -460,22 +460,17 @@ export const CASES = [
         placement: 'after-overview',
       },
       {
-        // The parts of the page and the journey after it, in one piece: the
-        // benefits carousel and the savings panel (stills), either side of the
-        // decline that turns into the alternative card (playing, at 1.5x). No
-        // backdrop: the two are composed on the page's colour
-        // (scripts/compose-case-video.py, '01-benefits-and-savings-plain' and
-        // '06-decline-plain'), then cut to their content and set in a row with
-        // ffmpeg (setpts=PTS/1.5), 105px apart: carousel, phone, panel.
-        src: '06-benefits-and-decline.mp4',
-        poster: '06-benefits-and-decline.jpg',
-        w: 1438,
+        // Its own section, like the approval: the decline beside the chapter
+        // about it. Cut to the phone out of the earlier three-part figure,
+        // opening on the alternative (the refusal screen is left out, and
+        // "Mas" taken off its first line), resting 4 s on the Signature card
+        // at the end. Played at 1.5x.
+        src: '06-decline.mp4',
+        poster: '06-decline.jpg',
+        w: 446,
         h: 940,
-        width: 'plain',
-        alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
-        // Its own line, so the two clips that close the page read as two
-        // things: this page's parts, then the same system for another segment.
-        caption: 'The benefits and the savings, and the decline that turns into another card.',
+        width: 'cover',
+        alt: 'The screen after a decline: the bank offers the Uniclass Signature card, with its limit of R$9,000 and its benefits, and a button to continue',
         placement: 'after-takeaway-01',
       },
       {
@@ -520,8 +515,20 @@ export const CASES = [
           {
             body: [
               'Every new landing page started from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
-              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
+              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed.',
               'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front. In build: assembled from one shared chassis.',
+            ],
+          },
+        ],
+      },
+      {
+        index: '02',
+        title: 'After a decline',
+        sections: [
+          {
+            body: [
+              'The chassis covers the journey after the page too. When the card someone applied for is declined, the next screen offers the card the bank can approve, Uniclass Signature, with its limit and its benefits, and one button to go on.',
+              'The person leaves the decline with a card they can have.',
             ],
           },
         ],

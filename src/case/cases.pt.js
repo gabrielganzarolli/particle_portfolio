@@ -43,8 +43,15 @@ export const CASES_PT = {
         title: 'Um sistema, do design ao desenvolvimento',
         body: [
           'Toda landing page nova começava de um arquivo em branco. Eu separei o que todas têm em comum: uma abertura com o produto e onde se cadastrar, os benefícios, o que vem com a conta, as perguntas que as pessoas fazem. Desenhei cada parte uma vez, para servir a qualquer segmento e qualquer público. Uma página nova agora é escolher as partes e escrever o conteúdo.',
-          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e o handoff entrega a página como foi desenhada. Ele cobre também a jornada depois da página: no Uniclass, uma recusa vira um cartão alternativo aprovado.',
+          'O chassi leva a mesma estrutura do arquivo de design para o código. Os designers montam as páginas com ele, os desenvolvedores constroem sobre partes que já existem, e o handoff entrega a página como foi desenhada.',
           'As novas páginas romperam com as antigas duas vezes. No visual: guiadas pelo produto, com os benefícios na frente. Na construção: montadas a partir de um chassi comum.',
+        ],
+      },
+      {
+        title: 'Depois de uma recusa',
+        body: [
+          'O chassi cobre também a jornada depois da página. Quando o cartão pedido é recusado, a tela seguinte oferece o cartão que o banco pode aprovar, o Uniclass Signature, com o limite e os benefícios, e um botão para continuar.',
+          'A pessoa sai da recusa com um cartão que pode ter.',
         ],
       },
     ],
@@ -75,9 +82,8 @@ export const CASES_PT = {
       '00b-black-approval.mp4': {
         alt: 'A tela de aprovação num celular: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
       },
-      '06-benefits-and-decline.mp4': {
-        alt: 'O carrossel de benefícios e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal, ao lado da sequência de recusa indo do não até o cartão alternativo e seu limite',
-        caption: 'Os benefícios e a economia, e a recusa que vira outro cartão.',
+      '06-decline.mp4': {
+        alt: 'A tela depois de uma recusa: o banco oferece o cartão Uniclass Signature, com limite de R$ 9.000 e os benefícios, e um botão para continuar',
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',
