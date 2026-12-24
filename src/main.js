@@ -66,19 +66,8 @@ const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-// A trial of the opening line, at ?intro=designer: three short lines in
-// place of the name, at the name's letter size. The full sentence ("Gabriel
-// is a designer based in São Paulo") took four lines set close together, and
-// the hairs of one line ran into the next until it could not be read.
-const INTRO = new URLSearchParams(location.search).get('intro') === 'designer'
-  ? 'GABRIEL DESIGNER SÃO PAULO'
-  : null;
-const phrasesFor = (l) => {
-  const list = [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
-  if (INTRO) list[0] = INTRO;
-  return list;
-};
-let PHRASES = phrasesFor(lang);
+const phrasesFor = (l) => [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];
+let PHRASES = ALL_PHRASES[lang] ?? ALL_PHRASES.en;
 
 // The phrases scroll walks through, in order. Scroll position maps to a single
 // scalar over this chain: 0..1 is REST -> WORK, 1..2 is WORK -> ABOUT. Because
