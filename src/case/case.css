@@ -960,6 +960,12 @@ a {
 
 /* More work -------------------------------------------------------------- */
 
+/* The list keeps the same margin on both sides, so it sits centred under the
+   centred figures rather than running from the text column to the edge. */
+.row-more > .row-body {
+  grid-column: var(--start) / calc(14 - var(--start));
+}
+
 .more-list {
   list-style: none;
   padding: 0;
@@ -1350,7 +1356,8 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
 /* Under phones standing side by side, the caption sits centred under them,
    as it does beside the text; on a narrow screen it keeps the text line. */
 @media (min-width: 721px) {
-  .phones-figure > figcaption {
+  .phones-figure > figcaption,
+  .video-figure > figcaption {
     grid-column: 1 / -1;
     justify-self: center;
     text-align: center;
