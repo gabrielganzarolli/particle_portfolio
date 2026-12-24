@@ -66,10 +66,12 @@ const lang = 'en';
 applyHomeLang(lang);
 attachHomeToggle(lang);
 
-// A trial of the opening line, at ?intro=designer: a sentence in place of
-// the name, set at the name's letter size and wrapped onto more lines.
+// A trial of the opening line, at ?intro=designer: three short lines in
+// place of the name, at the name's letter size. The full sentence ("Gabriel
+// is a designer based in São Paulo") took four lines set close together, and
+// the hairs of one line ran into the next until it could not be read.
 const INTRO = new URLSearchParams(location.search).get('intro') === 'designer'
-  ? 'GABRIEL IS A DESIGNER BASED IN SÃO PAULO'
+  ? 'GABRIEL DESIGNER SÃO PAULO'
   : null;
 const phrasesFor = (l) => {
   const list = [...(ALL_PHRASES[l] ?? ALL_PHRASES.en)];

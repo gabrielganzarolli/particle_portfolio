@@ -153,7 +153,7 @@ function rasterizeWord(phrase) {
 
   // Taller than the score band when there are more lines than it holds, so
   // every line keeps the shared letter size rather than being cut off.
-  const H = lines.length > 1 ? Math.max(SCORE_H, Math.ceil((lines.length * (lines.length > 2 ? 0.96 : WORD_LINE) + 0.4) * size / 8) * 8) : RASTER_H;
+  const H = lines.length > 1 ? Math.max(SCORE_H, Math.ceil((lines.length * (lines.length > 3 ? 0.96 : WORD_LINE) + 0.4) * size / 8) * 8) : RASTER_H;
   const canvas = document.createElement('canvas');
   canvas.width = RASTER_W;
   canvas.height = H;
@@ -163,9 +163,10 @@ function rasterizeWord(phrase) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
-  // More than two lines are set closer, so a sentence at the name's letter
-  // size still fits a wide, short screen.
-  const step = size * (lines.length > 2 ? 0.96 : WORD_LINE);
+  // More than three lines are set closer, so a sentence at the name's letter
+  // size still fits a wide, short screen; up to three keep the usual spacing,
+  // which keeps the hairs of one line out of the next.
+  const step = size * (lines.length > 3 ? 0.96 : WORD_LINE);
   lines.forEach((line, i) => {
     ctx.fillText(line, RASTER_W / 2, H / 2 + (i - (lines.length - 1) / 2) * step);
   });
