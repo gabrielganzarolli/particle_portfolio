@@ -84,8 +84,12 @@ export function attachMotion(root = document) {
       clip.preload = 'auto';
       // The scrub encode has a keyframe every few frames, so seeking follows
       // the scroll without stalling.
-      clip.src = clip.src.replace(/\.mp4$/, '-scrub.mp4');
-      clip.load();
+      // Its URL is on the element (data-scrub-src): in the built site every
+      // file has a hashed name, so it cannot be worked out from src.
+      if (clip.dataset.scrubSrc) {
+        clip.src = clip.dataset.scrubSrc;
+        clip.load();
+      }
       if (start) clip.addEventListener('loadedmetadata', () => (clip.currentTime = start), { once: true });
       held.push({ pair, clip, start, end });
     }

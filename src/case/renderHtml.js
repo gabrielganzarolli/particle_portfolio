@@ -186,7 +186,7 @@ function gif(c, placement, resolve) {
  * scroll to. The poster is what holds the space and shows the first frame, so
  * nothing looks unloaded while waiting.
  */
-function videoEl({ src, poster, alt, width, height, contentWidth, media, hold }) {
+function videoEl({ src, poster, alt, width, height, contentWidth, media, hold, scrub }) {
   // The box has to be right before anything loads, and `preload="none"` means
   // nothing loads until the clip is scrolled to. The width/height attributes
   // alone are not enough: the stylesheet gives these a definite width and lets
@@ -217,6 +217,10 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media, hold })
     // A clip with a hold rests on its last frame that many seconds before it
     // starts again; video.js does the waiting, so it ships without `loop`.
     (hold ? ` data-hold="${esc(hold)}"` : '') +
+    // The encode motion.js swaps in to follow the scroll. Named here, rather
+    // than derived from src at run time, so the build carries it and gives it
+    // its hashed name (vite.config.js lists the attribute).
+    (scrub ? ` data-scrub-src="${esc(scrub)}"` : '') +
     (poster ? ` poster="${esc(poster)}"` : '') +
     dims +
     ratio +
@@ -258,6 +262,7 @@ function video(c, placement, resolve) {
       contentWidth: spec.contentWidth,
       media: spec.src,
       hold: spec.hold,
+      scrub: resolve(c.slug, spec.src.replace(/\.mp4$/, '-scrub.mp4')),
     });
 
   const caption = (text) => (text ? `<figcaption>${esc(text)}</figcaption>` : '');
