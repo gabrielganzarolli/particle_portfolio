@@ -5,11 +5,7 @@ other composed figures (compose-case-video.py): the recording plays inside a
 complete laptop on a background made of the screen itself, blurred and
 darkened. The output is 1700 x 1176, a clip plus its poster.
 
-  python3 scripts/compose-console-laptop.py <console.gif|smoothed.mkv> <out-dir> [--plain]
-      [--scale=2] [--fps=50] [--crf=20]
-
-As on the page: the GIF smoothed to 50 fps first (smooth-recording.py),
-then --plain --scale=2 --fps=50 --crf=20.
+  python3 scripts/compose-console-laptop.py <console.gif> <out-dir> [--plain]
 
 `--plain`: no backdrop and no shadow. The laptop sits on the page's colour
 (PLAIN_BG, --bg in case.css), cut close to it (PLAIN_MARGIN px around).
@@ -30,31 +26,18 @@ _spec = importlib.util.spec_from_file_location('art', Path(__file__).with_name('
 art = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(art)
 
-def _arg(name, default):
-    for a in sys.argv[3:]:
-        if a.startswith(f'--{name}='):
-            return float(a.split('=', 1)[1])
-    return default
-
-
-# --scale=2 draws everything twice as large (sharper on a 2x screen);
-# --fps sets the output rate (50 for a recording smoothed by
-# smooth-recording.py). The figures below are at scale 1.
-K = _arg('scale', 1)
-FPS = int(_arg('fps', 25))
-S = lambda v: int(round(v * K))  # noqa: E731
-
-CANVAS = (S(1700), S(1176))
+CANVAS = (1700, 1176)
+FPS = 25
 # The recording's screen inside its black border and rounded corners.
 CROP = (12, 12, 987, 725)
-SCREEN_W = S(1160)
+SCREEN_W = 1160
 SCREEN_H = round(SCREEN_W * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0]))
-BEZEL_TOP, BEZEL_SIDE, BEZEL_BOTTOM = S(22), S(18), S(24)
+BEZEL_TOP, BEZEL_SIDE, BEZEL_BOTTOM = 22, 18, 24
 LID = (SCREEN_W + 2 * BEZEL_SIDE, SCREEN_H + BEZEL_TOP + BEZEL_BOTTOM)
-LID_RADIUS, SCREEN_RADIUS = S(26), S(8)
-BASE = (S(1330), S(22))
+LID_RADIUS, SCREEN_RADIUS = 26, 8
+BASE = (1330, 22)
 PLAIN_BG = '#07060c'
-PLAIN_MARGIN = S(4)
+PLAIN_MARGIN = 4
 
 
 def even(v):
@@ -79,8 +62,8 @@ def laptop_png(path, shadow_on=True):
     if shadow_on:
         shadow = Image.new('L', CANVAS, 0)
         by = top + LID[1] + BASE[1]
-        ImageDraw.Draw(shadow).ellipse(((CANVAS[0] - BASE[0]) // 2 - S(30), by - S(8), (CANVAS[0] + BASE[0]) // 2 + S(30), by + S(34)), fill=140)
-        shadow = shadow.filter(ImageFilter.GaussianBlur(14 * K))
+        ImageDraw.Draw(shadow).ellipse(((CANVAS[0] - BASE[0]) // 2 - 30, by - 8, (CANVAS[0] + BASE[0]) // 2 + 30, by + 34), fill=140)
+        shadow = shadow.filter(ImageFilter.GaussianBlur(14))
         layer.paste((0, 0, 0, 255), (0, 0), shadow)
 
     # The base: a slab slightly wider than the lid, lighter at the top edge,
@@ -95,20 +78,20 @@ def laptop_png(path, shadow_on=True):
         c = round(150 - 62 * t)
         gd.line((0, y, BASE[0], y), fill=(c, c, c + 4))
     mask = Image.new('L', BASE, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, -S(20), BASE[0] - 1, BASE[1] - 1), S(16), fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, -20, BASE[0] - 1, BASE[1] - 1), 16, fill=255)
     slab.paste(grad, (0, 0), mask)
     notch = Image.new('L', BASE, 0)
-    ImageDraw.Draw(notch).rounded_rectangle((BASE[0] // 2 - S(90), -S(12), BASE[0] // 2 + S(90), S(9)), S(10), fill=255)
+    ImageDraw.Draw(notch).rounded_rectangle((BASE[0] // 2 - 90, -12, BASE[0] // 2 + 90, 9), 10, fill=255)
     slab.paste((78, 78, 84), (0, 0), notch)
     layer.alpha_composite(slab, (bx, by0))
 
     # The lid: bezel, rim, camera, with the screen cut out.
     lid = Image.new('RGBA', LID, (0, 0, 0, 0))
     lid.paste((70, 70, 76, 255), (0, 0), art.rounded_mask(LID, LID_RADIUS))
-    lid.paste((16, 16, 18, 255), (S(2), S(2)), art.rounded_mask((LID[0] - S(4), LID[1] - S(4)), LID_RADIUS - S(2)))
-    cam = Image.new('L', (S(40), S(40)), 0)
-    ImageDraw.Draw(cam).ellipse((S(12), S(12), S(27), S(27)), fill=255)
-    lid.paste((34, 36, 44, 255), (LID[0] // 2 - S(20), BEZEL_TOP // 2 - S(20) + S(2)), cam)
+    lid.paste((16, 16, 18, 255), (2, 2), art.rounded_mask((LID[0] - 4, LID[1] - 4), LID_RADIUS - 2))
+    cam = Image.new('L', (40, 40), 0)
+    ImageDraw.Draw(cam).ellipse((12, 12, 27, 27), fill=255)
+    lid.paste((34, 36, 44, 255), (LID[0] // 2 - 20, BEZEL_TOP // 2 - 20 + 2), cam.resize((40, 40)))
     hole = Image.new('L', LID, 255)
     hole.paste(0, (BEZEL_SIDE, BEZEL_TOP), art.rounded_mask((SCREEN_W, SCREEN_H), SCREEN_RADIUS))
     lid.putalpha(Image.composite(lid.getchannel('A'), Image.new('L', LID, 0), hole))
@@ -139,7 +122,7 @@ def main():
 
         x0, y0, x1, y1 = CROP
         graph = (
-            f'[1:v]fps={FPS},crop={x1 - x0}:{y1 - y0}:{x0}:{y0},scale={SCREEN_W}:{SCREEN_H}:flags=lanczos,unsharp=5:5:0.6,format=rgba[v];'
+            f'[1:v]fps={FPS},crop={x1 - x0}:{y1 - y0}:{x0}:{y0},scale={SCREEN_W}:{SCREEN_H},format=rgba[v];'
             f'[3:v]format=gray[m];[v][m]alphamerge[s];'
             f'[0:v][s]overlay={sx}:{sy}:shortest=0[o];'
             f'[o][2:v]overlay=0:0'
@@ -154,10 +137,10 @@ def main():
         graph += ',format=yuv420p[out]'
         out = dst / 'console-laptop.mp4'
         subprocess.run(
-            ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png'), *(['-ignore_loop', '0'] if gif.suffix == '.gif' else []), '-i', str(gif),
+            ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', str(tmp / 'bg.png'), '-ignore_loop', '0', '-i', str(gif),
              '-loop', '1', '-i', str(tmp / 'laptop.png'), '-loop', '1', '-i', str(tmp / 'mask.png'),
              '-filter_complex', graph, '-map', '[out]', '-t', f'{length:.2f}', '-r', str(FPS),
-             '-c:v', 'libx264', '-preset', 'slow', '-crf', str(int(_arg('crf', 24))), '-movflags', '+faststart', '-an', str(out)],
+             '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-movflags', '+faststart', '-an', str(out)],
             check=True,
         )
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '2.4', '-i', str(out), '-frames:v', '1', '-q:v', '3', str(dst / 'console-laptop.jpg')], check=True)
