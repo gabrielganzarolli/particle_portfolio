@@ -50,6 +50,7 @@ export const HOME_PT = {
   factLangV: 'Português, inglês',
 
   getInTouch: 'Fale comigo',
+  resume: 'Currículo (em inglês)',
 };
 
 /**

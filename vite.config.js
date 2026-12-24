@@ -18,6 +18,9 @@ export default defineConfig({
   // Relative asset paths so the built dist/ also opens straight from file://.
   base: './',
   server: { host: true },
+  // The scroll-following encode of a clip (motion.js) is named in
+  // data-scrub-src, so the build bundles it and rewrites the URL like src.
+  html: { additionalAssetSources: { video: { srcAttributes: ['data-scrub-src'] } } },
   build: {
     target: 'es2022',
     rollupOptions: {

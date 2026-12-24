@@ -51,6 +51,13 @@ export const CASES = [
       },
       {
         src: '02-campaign-home.png',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [780, 1713],
+        phones: [
+          { src: '02-campaign-home-1.webp', alt: 'Campaign home with the available spin and an extra spin to earn' },
+          { src: '02-campaign-home-2.webp', alt: 'The countdown to the final draw for R$1 million in gold bars' },
+          { src: '02-campaign-home-3.webp', alt: 'The programme explainer: the more a customer does with Itaú, the more Minhas Vantagens gives back' },
+        ],
         alt: 'Campaign home with the available spin, the countdown to the final draw, and the programme explainer',
         caption: 'Campaign home: your spin, the countdown to the final draw, the programme.',
         placement: 'after-overview',
@@ -58,26 +65,32 @@ export const CASES = [
       },
       {
         src: '03-spin-and-draws.png',
-        alt: 'The prize spin, and the screen tracking which draws a customer is entered into',
-        caption: 'The spin, and the lucky numbers already earned.',
-        placement: 'after-takeaway-01',
-        width: 'full',
-      },
-      {
-        src: '05-progression.png',
-        alt: 'Programme level and progress, and the recommended next activity',
-        caption: 'Programme level and the next step.',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [862, 1826],
+        phones: [
+          { src: '03-spin-and-draws-1.webp', alt: 'The prize spin, ready to turn' },
+          { src: '03-spin-and-draws-2.webp', alt: 'The draws a customer is entered into' },
+          { src: '05-progression-1.webp', alt: 'Programme level and progress' },
+          { src: '05-progression-2.webp', alt: 'The recommended next activity' },
+        ],
+        alt: 'The prize spin, the draws a customer is entered into, programme level and the recommended next activity',
+        caption: 'The spin, the lucky numbers already earned, the level and the next step.',
         placement: 'after-takeaway-02',
         width: 'full',
       },
-      // Stands on its own after the chapters rather than under one of them:
-      // it illustrated the compliance takeaway, which is gone, so the caption
-      // describes what the screen shows instead of arguing the removed point.
+      // Beside "Nothing to lose": where the flow explains where every chance
+      // comes from.
       {
         src: '04-how-it-works.png',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [862, 1826],
+        phones: [
+          { src: '04-how-it-works-1.webp', alt: 'How the instant prizes work, explained in the flow itself' },
+          { src: '04-how-it-works-2.webp', alt: 'The headline draws: R$1 million in gold bars and a trip with Ronaldo' },
+        ],
         alt: 'How the mechanic works, explained in the flow itself, and the headline draws',
         caption: 'How the mechanic works, explained in the flow itself.',
-        placement: 'closing',
+        placement: 'after-takeaway-01',
         width: 'full',
       },
     ],
@@ -246,6 +259,9 @@ export const CASES = [
     year: '2025',
     discipline: 'Product design',
     role: 'Product designer',
+    // The cover sits beside the headline (renderHtml: .case-hero.is-side):
+    // full width, its one phone came out larger than the capture it shows.
+    heroSide: true,
 
     images: [
       {
@@ -256,16 +272,50 @@ export const CASES = [
       },
       {
         src: '06-why-bother.png',
-        alt: 'Why link a benefit to the Itaú account, and the field that asks for the benefit number',
-        caption: 'Why link a benefit, and where the number goes.',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [862, 1890],
+        phones: [
+          { src: '06-why-bother-1.webp', alt: 'Why link a benefit to the Itaú account: payroll loans, Minhas Vantagens points, protection' },
+        ],
+        alt: 'Why link a benefit to the Itaú account: payroll loans, Minhas Vantagens points, protection',
+        caption: 'Why link a benefit to the account.',
         placement: 'after-overview',
         width: 'full',
       },
       {
         src: '07-status-timeline.png',
-        alt: 'A benefit’s detail screen and the status of its link request',
-        caption: 'A benefit’s detail, and where its request stands.',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [862, 1890],
+        phones: [
+          { src: '07-status-timeline-2.webp', alt: 'The status of the link request, waiting for the INSS' },
+        ],
+        alt: 'The status of a link request, waiting for the INSS',
+        caption: 'Where the request stands, and when the next answer is due.',
         placement: 'after-takeaway-03',
+        width: 'full',
+      },
+      // "Nobody has exactly one benefit": the multi-select picker, then a
+      // benefit's detail with the last payment, which is how people tell
+      // benefits apart.
+      {
+        src: '08-picker-and-detail.png',
+        phones: [
+          {
+            src: 'step-by-step-scroll-2.webp',
+            w: 431,
+            h: 945,
+            alt: 'The screen where the retiree picks which benefits to receive',
+          },
+          {
+            src: '07-status-timeline-1.webp',
+            w: 862,
+            h: 1890,
+            alt: 'A benefit’s detail: last payment, next payment date and benefit number',
+          },
+        ],
+        alt: 'The benefit picker, and a benefit’s detail with its last payment',
+        caption: 'Every benefit on the list, each told apart by its last payment.',
+        placement: 'after-takeaway-02',
         width: 'full',
       },
     ],
@@ -273,11 +323,28 @@ export const CASES = [
     videos: [
       {
         src: 'step-by-step-scroll.mp4',
+        // The field that asks for the number, then the step-by-step for
+        // finding it, scrolling.
+        phones: [
+          {
+            src: '06-why-bother-2.webp',
+            w: 862,
+            h: 1890,
+            alt: 'The field that asks for the benefit number',
+          },
+          {
+            video: 'step-by-step-scroll-1.mp4',
+            poster: 'step-by-step-scroll-1.jpg',
+            w: 432,
+            h: 946,
+            alt: 'The step-by-step page scrolling through the three steps for finding the benefit number',
+          },
+        ],
         poster: 'step-by-step-scroll.jpg',
         w: 1700,
         h: 1176,
-        alt: 'The step-by-step page scrolling through the three steps for finding the benefit number, next to the screen that follows, where the retiree picks which benefits to receive',
-        caption: 'Finding the number, and the picker that follows.',
+        alt: 'The field that asks for the benefit number, and the step-by-step page scrolling through the three steps for finding it',
+        caption: 'The field for the number, and the step-by-step for finding it.',
         placement: 'after-takeaway-01',
       },
     ],
@@ -366,32 +433,44 @@ export const CASES = [
     videos: [
       {
         // The case's main visual, on its own under the header: the landing
-        // page as it went live, scrolled top to bottom, beside the approval
-        // screen it leads to. Two phones with no backdrop, cut close
-        // (scripts/compose-case-video.py, '00-landing-page').
-        src: '00-landing-page.mp4',
-        poster: '00-landing-page.jpg',
-        w: 1892,
-        h: 1958,
+        // page as it went live, scrolled top to bottom, in one phone with no
+        // backdrop (scripts/compose-case-video.py, '00a-landing-page'). The
+        // approval it leads to has its own place after the overview, so the
+        // two never compete for attention.
+        src: '00a-landing-page.mp4',
+        poster: '00a-landing-page.jpg',
+        w: 870,
+        h: 1942,
         width: 'cover',
-        alt: 'Two phones. On the left, the live Uniclass Black card landing page, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ. On the right, the approval screen: “Congratulations. Your Uniclass Black card has been approved.”',
+        alt: 'The live Uniclass Black card landing page on a phone, scrolled from the top, with the card and the CPF field, through the card’s and the account’s benefits to the FAQ.',
         placement: 'after-hero',
       },
       {
-        // The parts of the page and the journey after it, in one piece: the
-        // benefits carousel and the savings panel (stills), either side of the
-        // decline that turns into the alternative card (playing, at 1.5x). No
-        // backdrop: the two are composed on the page's colour
-        // (scripts/compose-case-video.py, '01-benefits-and-savings-plain' and
-        // '06-decline-plain'), then cut to their content and set in a row with
-        // ffmpeg (setpts=PTS/1.5), 105px apart: carousel, phone, panel.
-        src: '06-benefits-and-decline.mp4',
-        poster: '06-benefits-and-decline.jpg',
-        w: 1438,
-        h: 940,
-        width: 'plain',
-        alt: 'The benefits carousel and the savings panel totalling cashback, the loyalty programme and the waived card fee into one monthly figure, beside the decline sequence moving from the refusal to the alternative card and its limit',
-        placement: 'after-takeaway-01',
+        // Where the page leads, both ways, in one place beside the first
+        // chapter: the approval ('00b-black-approval'), then, as the page
+        // scrolls, the decline that turns into another card. The decline is
+        // cut to its phone out of an earlier three-part figure, opens on the
+        // alternative (the refusal screen left out, "Mas" taken off its first
+        // line) and rests 4 s on the Signature card before it plays again.
+        src: '00b-black-approval.mp4',
+        phones: [
+          {
+            video: '00b-black-approval.mp4',
+            poster: '00b-black-approval.jpg',
+            w: 870,
+            h: 1958,
+            alt: 'The approval screen on a phone: “Congratulations. Your Uniclass Black card has been approved.”',
+          },
+          {
+            video: '06-decline.mp4',
+            poster: '06-decline.jpg',
+            w: 434,
+            h: 940,
+            alt: 'The screen after a decline: the bank offers the Uniclass Signature card, with its limit of R$9,000 and its benefits, and a button to continue',
+          },
+        ],
+        alt: 'The approval screen, then the screen after a decline offering the Uniclass Signature card',
+        placement: 'after-overview',
       },
       {
         src: '07-personnalite-studies.mp4',
@@ -489,8 +568,11 @@ export const CASES = [
     discipline: 'Product design',
     role: 'Product designer',
 
-    // Before/after slider, shown in the hero position, as on the ATM case.
+    // Before/after slider. After the first phones and the overview beside
+    // them, so text comes between it and the cover; straight under the cover
+    // the two made two screens with nothing to read.
     compare: {
+      placement: 'after-overview',
       before: '00a-home-before.jpg',
       after: '00b-home-after.jpg',
       labelBefore: 'Before',
@@ -509,20 +591,26 @@ export const CASES = [
       },
       {
         src: '02-recommend.jpg',
-        alt: 'A title page with Save and Recommend under the play button, and the recommend sheet with recent contacts, an optional note and two ways to send',
-        caption: 'Recommend sits next to Save: pick people, add a note, send in the app or on WhatsApp.',
-        placement: 'after-overview',
-        width: 'full',
-      },
-      {
-        src: '05-saved-with-origin.jpg',
-        alt: 'A recommended title opening with Andrés’s note, and My Play filtered to recommended titles, each labelled with who sent it and when',
-        caption: 'The title arrives with who sent it and what they said.',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [866, 1829],
+        phones: [
+          { src: '02-recommend-1.webp', alt: 'A title page with Save and Recommend under the play button' },
+          { src: '02-recommend-2.webp', alt: 'The recommend sheet with recent contacts, an optional note and two ways to send' },
+          { src: '05-saved-with-origin-1.webp', alt: 'A recommended title opening with Andrés’s note' },
+          { src: '05-saved-with-origin-2.webp', alt: 'My Play filtered to recommended titles, each labelled with who sent it and when' },
+        ],
+        alt: 'A title page with Save and Recommend, the recommend sheet, the title arriving with Andrés’s note, and My Play labelled with who sent each title',
+        caption: 'Recommend next to Save, the people and the note, the title arriving with it, and My Play labelled.',
         placement: 'after-takeaway-01',
         width: 'full',
       },
       {
         src: '03-print-search.jpg',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [866, 1829],
+        phones: [
+          { src: '03-print-search-2.webp', alt: 'Search offering the film it found in a screenshot of a chat, with Watch and Save' },
+        ],
         alt: 'Search reading a screenshot of a chat on the device, then offering the film it found with Watch and Save',
         caption: 'A screenshot of a chat becomes a saved title, read on the device and discarded.',
         placement: 'after-takeaway-02',
@@ -530,6 +618,12 @@ export const CASES = [
       },
       {
         src: '04-feedback.jpg',
+        // Each phone cut out on its own (scripts/extract-phones.py).
+        size: [866, 1829],
+        phones: [
+          { src: '04-feedback-1.webp', alt: 'The Friends tab with a banner saying Andrés watched the recommended film' },
+          { src: '04-feedback-2.webp', alt: 'The Friends tab: recommendations sent, who watched, and a one-tap reply' },
+        ],
         alt: 'The Friends tab with a banner saying Andrés watched the recommended film, his reaction and a reply',
         caption: 'The Friends tab: what you sent, who watched, a one-tap reply.',
         placement: 'after-takeaway-03',

@@ -1,15 +1,16 @@
 :root {
   --bg: #07060c;
   --ink: rgba(244, 236, 220, 0.88);
-  --ink-dim: rgba(244, 236, 220, 0.44);
+  --ink-dim: rgba(244, 236, 220, 0.52);
   --line: rgba(244, 236, 220, 0.14);
   --ink-soft: rgba(244, 236, 220, 0.74);
 
   /* The grid. One twelve-column grid, the same on every page of the site
      (styles.css repeats these values for the home page): the margins are the
      nav's, and every block of text and every figure starts and ends on one of
-     its column lines. Three columns on the left are the rail, which holds the
-     labels; text and figures hang from the fourth column's line. Below 1000px
+     its column lines. Text sits in a column centred on the page, columns 3 to
+     10, on the same axis as the figures; body paragraphs keep a shorter
+     measure from the same left edge. Below 1000px
      the rail folds away and everything hangs from the margin, and on a phone
      every block takes the full width.
        --start     the column text and figures hang from
@@ -18,10 +19,10 @@
        --sp-title  chapter titles and the pull quote */
   --edge: clamp(1.25rem, 4vw, 4rem);
   --col-gap: clamp(1rem, 1.8vw, 1.75rem);
-  --start: 4;
-  --sp-text: 5;
-  --sp-lede: 6;
-  --sp-title: 7;
+  --start: 3;
+  --sp-text: 6;
+  --sp-lede: 8;
+  --sp-title: 8;
 
   /* The type scale, shared with the home page. Five sizes and no others:
        micro    nav, labels, meta, captions, years
@@ -30,7 +31,7 @@
        title    chapter titles, case titles in lists, the pull quote
        display  the case headline
      One weight, 400, throughout. */
-  --fs-micro: 0.75rem;
+  --fs-micro: 0.8125rem;
   --fs-body: 1rem;
   --fs-lede: clamp(1.1875rem, 1.6vw, 1.4375rem);
   --fs-title: clamp(1.5rem, 2.6vw, 2.25rem);
@@ -564,13 +565,6 @@ a {
   justify-self: center;
 }
 
-/* The cover right under the header starts on the headline's line, so the
-   two read as one block. */
-.case-figure[data-width='cover'] > * {
-  grid-column: var(--start) / -1;
-  justify-self: start;
-}
-
 .case-figure img {
   display: block;
   width: 100%;
@@ -634,9 +628,9 @@ a {
 /* A phone shown as the case's main visual, on its own under the header:
    larger than the phones in the body, still well short of a screen tall. */
 .case-figure[data-width='cover'] .case-video {
-  /* Never taller than the screen, so the whole of both phones is seen at
-     once. The ratio is the clip's (1892 x 1958). */
-  width: min(100%, calc((100svh - 7rem) * 1892 / 1958));
+  /* Never taller than the screen, so the whole phone is seen at once. The
+     ratio is the clip's own (--ar, set on the element). */
+  width: min(100%, calc((100svh - 7rem) * var(--ar)));
   border-radius: 0;
   background: none;
 }
@@ -966,6 +960,12 @@ a {
 
 /* More work -------------------------------------------------------------- */
 
+/* The list keeps the same margin on both sides, so it sits centred under the
+   centred figures rather than running from the text column to the edge. */
+.row-more > .row-body {
+  grid-column: var(--start) / calc(14 - var(--start));
+}
+
 .more-list {
   list-style: none;
   padding: 0;
@@ -1006,28 +1006,6 @@ a {
 
 .more-item a:hover .more-meta,
 .more-item a:focus-visible .more-meta {
-  color: var(--ink);
-}
-
-/* Footer ----------------------------------------------------------------- */
-
-.case-foot {
-  padding: clamp(3rem, 9vh, 6rem) var(--edge);
-  font-size: var(--fs-micro);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.case-foot a {
-  text-decoration: none;
-}
-
-.case-foot a:hover {
   color: var(--ink);
 }
 
@@ -1117,6 +1095,12 @@ a {
     padding-bottom: 0.75rem;
   }
 
+  /* The page ends on the list of other work: as much room under it as
+     above a section, now that no footer follows. */
+  .row-more {
+    padding-bottom: 4.25rem;
+  }
+
   .case-figure,
   .compare {
     padding-block: 1.25rem;
@@ -1128,10 +1112,6 @@ a {
 
   .chapter-section + .chapter-section {
     margin-top: 1.75rem;
-  }
-
-  .case-foot {
-    padding-block: 1.5rem 2.5rem;
   }
 
   /* Title above its discipline; no index column any more. */
@@ -1213,9 +1193,12 @@ a {
 .proto-stage {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The words and the screen as one group in the middle of the panel, not
+     pushed to its two ends. */
+  grid-template-columns: minmax(0, 24rem) auto;
+  justify-content: center;
   align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
+  gap: clamp(3rem, 8vw, 8rem);
   padding: clamp(2rem, 5vw, 4.5rem);
   border: 1px solid var(--line);
   /* Figma paints its embed black around the screen; matching it makes the
@@ -1278,6 +1261,8 @@ a {
   width: calc(100% + 98px);
   height: calc(100% + 156px);
   border: 0;
+  /* Black while the prototype loads, rather than a white slab. */
+  background: #000;
 }
 
 .proto-open {
@@ -1345,4 +1330,174 @@ html.js.lang-swapping.lang-out [data-lang-toggle] {
   .more-title {
     transition: none;
   }
+}
+
+/* Phones ------------------------------------------------------------------
+   Each phone its own picture on the page's background (renderHtml: phones).
+   Side by side as the page puts them; held beside the text on a wide screen
+   (motion.js: .pin-pair); sideways, one at a time, on a narrow one. */
+.phones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.phones > .phone {
+  display: block;
+  flex: none;
+  width: auto;
+  height: min(78svh, 56rem);
+  max-width: none;
+}
+
+/* A clip has no transparent corners of its own: the phone's are drawn here,
+   the bezel's outer curve at this size (66 of 432 x 946 px). */
+/* Under phones standing side by side, the caption sits centred under them,
+   as it does beside the text; on a narrow screen it keeps the text line. */
+@media (min-width: 721px) {
+  .phones-figure > figcaption,
+  .video-figure > figcaption {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+}
+
+.phones > .phone-video {
+  aspect-ratio: 432 / 946;
+  border-radius: 15.3% / 7%;
+}
+
+@media (max-width: 720px) {
+  .phones-figure > .phones {
+    justify-self: stretch;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-inline: 9vw;
+    margin-inline: calc(-1 * var(--edge));
+    gap: 1rem;
+  }
+
+  .phones-figure > .phones::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phones-figure[data-count='1'] > .phones {
+    justify-content: center;
+  }
+
+  .phones > .phone {
+    height: auto;
+    width: 78vw;
+    scroll-snap-align: center;
+  }
+}
+
+/* Held beside the text: the phones on the left, the text passing on the right.
+   A figure of several phones gets more of the page, so each is seen before the
+   next comes in. */
+.pin-pair {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-inline: var(--edge);
+  margin-block: 4rem;
+  min-height: calc(var(--n, 1) * 70svh + 60svh);
+}
+
+/* Two pairs in a row: the same room between them as between any two blocks,
+   rather than the next phone arriving right under the last caption. */
+.pin-pair + .pin-pair {
+  margin-top: clamp(6rem, 16vh, 10rem);
+}
+
+/* Several phones: the text holds still, centred beside them, while they
+   change, and comes and goes with the pair. A stretch of each phone, and a
+   little to arrive and leave. */
+.pin-pair.is-multi {
+  min-height: calc(var(--n) * 60svh + 40svh);
+}
+
+.pin-pair-media {
+  grid-column: 2 / 7;
+  grid-row: 1;
+  position: sticky;
+  top: 3.75rem;
+  height: calc(100svh - 5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.pin-pair-media > .case-video {
+  height: min(calc(100svh - 7rem), 58rem);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.pin-pair-media > .phones {
+  position: relative;
+  width: 100%;
+  height: min(calc(100svh - 9rem), 56rem);
+}
+
+.pin-pair-media > .phones > .phone {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  will-change: opacity;
+}
+
+.pin-pair-media > figcaption {
+  text-align: center;
+}
+
+.pin-pair > .row,
+.pin-pair > .chapter {
+  grid-column: 7 / 12;
+  grid-row: 1;
+  display: block;
+  padding: 55vh 0 75vh;
+}
+
+.pin-pair.is-multi > .row,
+.pin-pair.is-multi > .chapter {
+  position: sticky;
+  top: 3.75rem;
+  align-self: start;
+  height: calc(100svh - 5rem);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Out of the page's grid: the text takes its column's whole width. */
+.pin-pair > .chapter > *,
+.pin-pair > .row > *,
+.pin-pair .row-body > *,
+.pin-pair .chapter-section > *,
+.pin-pair .prose > * {
+  display: block;
+  grid-column: auto;
+  max-width: none;
+}
+
+.pin-pair > .row .row-label {
+  margin-bottom: 1.5rem;
+}
+
+/* The space the grid's row gap gave between paragraphs. */
+.pin-pair .prose > * + * {
+  margin-top: 1.25rem;
 }

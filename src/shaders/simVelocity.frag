@@ -82,11 +82,12 @@ void main() {
 
   // Through a phrase change (uSnap, held by main.js for the flight and a
   // moment after) the spring firms up so every hair follows its arc instead
-  // of trailing far behind and being yanked in at the end. It stays a little
-  // under critical damping (about 0.55), so the letters land with a soft
-  // rebound, like fur springing into place.
+  // of trailing far behind and being yanked in at the end. Its damping rises
+  // with it to critical (below), so the letters land and stop, without
+  // rebounding past their place.
   float snap = uSnap;
-  vec3 force = (goal - pos) * (uSpring * (1.0 + 2.5 * snap));
+  float k = uSpring * (1.0 + 2.5 * snap);
+  vec3 force = (goal - pos) * k;
 
   vec3 swirl = curlNoise(pos * uNoiseScale + vec3(0.0, 0.0, uFlowTime * uFlow));
   force += swirl * uTurbulence;
@@ -109,8 +110,12 @@ void main() {
   vec2 flow = texture2D(uFluid, fuv).xy * inside.x * inside.y;
   force.xy += flow * uFluidForce;
 
-  // Framerate-independent damping.
-  vel *= pow(uDamping, uDt * 60.0);
+  // Framerate-independent damping: c = -60 ln(uDamping) per second, raised
+  // during a phrase change to critical for the firmer spring (2 sqrt(k)), so
+  // a word that forms does not bounce. At rest the usual give is unchanged.
+  float c = -60.0 * log(uDamping);
+  c = mix(c, max(c, 2.0 * sqrt(k)), snap);
+  vel *= exp(-c * uDt);
   vel += force * uDt;
 
   float speed = length(vel);

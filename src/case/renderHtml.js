@@ -71,6 +71,7 @@ const row = (label, body, className = '') =>
 function image(c, placement, resolve, { hero = false } = {}) {
   const spec = (c.images ?? []).find((i) => i.placement === placement);
   if (!spec) return '';
+  if (spec.phones && !hero) return phones(c, spec, resolve);
 
   const url = resolve(c.slug, spec.src);
   if (!url) return ''; // not supplied yet — section simply omits it
@@ -86,6 +87,50 @@ function image(c, placement, resolve, { hero = false } = {}) {
       `<img src="${esc(url)}" data-media="${esc(spec.src)}" alt="${esc(spec.alt ?? '')}" ` +
         `loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
     ) +
+    (spec.caption ? `<figcaption>${esc(spec.caption)}</figcaption>` : '') +
+    `</figure>`
+  );
+}
+
+/**
+ * A figure's phones, each its own picture (or clip) on the page's background,
+ * cut out of the composed figure by scripts/extract-phones.py. Side by side as
+ * they are; on a wide screen motion.js holds them beside the text and shows
+ * them one at a time, and on a narrow one they scroll sideways.
+ */
+function phones(c, spec, resolve) {
+  const items = spec.phones
+    .map((p) => ({ p, url: resolve(c.slug, p.src ?? p.video) }))
+    .filter((i) => i.url);
+  if (!items.length) return '';
+  const [sw, sh] = spec.size ?? [];
+
+  const el = ({ p, url }) => {
+    if (p.video) {
+      return videoEl({
+        src: url,
+        poster: p.poster ? resolve(c.slug, p.poster) : null,
+        alt: p.alt,
+        width: p.w,
+        height: p.h,
+        media: p.video,
+      })
+        .replace('class="case-video"', 'class="case-video phone phone-video"')
+        // Never drawn taller than the recording itself, which would blur it.
+        .replace(' style="', ` style="max-height:${p.h}px;`);
+    }
+    const w = p.w ?? sw;
+    const h = p.h ?? sh;
+    return (
+      `<img class="phone" src="${esc(url)}" data-media="${esc(p.src)}" alt="${esc(p.alt ?? '')}"` +
+      (w && h ? ` width="${w}" height="${h}" style="max-height:${h}px"` : '') +
+      ` loading="lazy" decoding="async">`
+    );
+  };
+
+  return (
+    `<figure class="${fig('case-figure phones-figure reveal')}" data-count="${items.length}">` +
+    `<div class="phones">${items.map(el).join('')}</div>` +
     (spec.caption ? `<figcaption>${esc(spec.caption)}</figcaption>` : '') +
     `</figure>`
   );
@@ -141,7 +186,7 @@ function gif(c, placement, resolve) {
  * scroll to. The poster is what holds the space and shows the first frame, so
  * nothing looks unloaded while waiting.
  */
-function videoEl({ src, poster, alt, width, height, contentWidth, media, hold }) {
+function videoEl({ src, poster, alt, width, height, contentWidth, media, hold, scrub }) {
   // The box has to be right before anything loads, and `preload="none"` means
   // nothing loads until the clip is scrolled to. The width/height attributes
   // alone are not enough: the stylesheet gives these a definite width and lets
@@ -160,6 +205,8 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media, hold })
     width && height ? `aspect-ratio:${esc(width)}/${esc(height)}` : '',
     // The same ratio as a number, for a width capped by the screen's height.
     width && height ? `--ar:${(width / height).toFixed(4)}` : '',
+    // Never drawn wider than the recording itself, which would blur it.
+    width ? `max-width:${esc(width)}px` : '',
     contentWidth && contentWidth < 1 ? `--content-w:${esc(contentWidth)}` : '',
   ].filter(Boolean);
   const ratio = styles.length ? ` style="${styles.join(';')}"` : '';
@@ -170,6 +217,10 @@ function videoEl({ src, poster, alt, width, height, contentWidth, media, hold })
     // A clip with a hold rests on its last frame that many seconds before it
     // starts again; video.js does the waiting, so it ships without `loop`.
     (hold ? ` data-hold="${esc(hold)}"` : '') +
+    // The encode motion.js swaps in to follow the scroll. Named here, rather
+    // than derived from src at run time, so the build carries it and gives it
+    // its hashed name (vite.config.js lists the attribute).
+    (scrub ? ` data-scrub-src="${esc(scrub)}"` : '') +
     (poster ? ` poster="${esc(poster)}"` : '') +
     dims +
     ratio +
@@ -194,6 +245,9 @@ function video(c, placement, resolve) {
     .filter((i) => i.src); // not supplied yet — the page simply omits it
 
   if (!items.length) return '';
+  if (items.length === 1 && items[0].spec.phones && placement !== 'after-cover') {
+    return phones(c, items[0].spec, resolve);
+  }
 
   const hero = placement === 'after-cover';
   const cls = fig(hero ? 'case-figure video-figure hero-media' : 'case-figure video-figure reveal');
@@ -208,6 +262,7 @@ function video(c, placement, resolve) {
       contentWidth: spec.contentWidth,
       media: spec.src,
       hold: spec.hold,
+      scrub: resolve(c.slug, spec.src.replace(/\.mp4$/, '-scrub.mp4')),
     });
 
   const caption = (text) => (text ? `<figcaption>${esc(text)}</figcaption>` : '');
@@ -312,9 +367,9 @@ function hero(c, resolve) {
  * Before/after comparison. Only the markup lives here; the drag and keyboard
  * behaviour is attached in the browser by compare.js.
  */
-function compare(c, resolve) {
+function compare(c, resolve, placement) {
   const spec = c.compare;
-  if (!spec) return '';
+  if (!spec || (spec.placement ?? 'after-hero') !== placement) return '';
 
   const before = resolve(c.slug, spec.before);
   const after = resolve(c.slug, spec.after);
@@ -546,11 +601,12 @@ export function renderCaseHtml(c, resolve, lang = 'en', all = PUBLISHED_CASES) {
     // A case's main visual when it stands on its own under the header rather
     // than beside it.
     media(c, 'after-hero', resolve),
-    compare(c, resolve),
+    compare(c, resolve, 'after-hero'),
     outcomes(c),
     media(c, 'before-overview', resolve),
     row(ui.overview, prose(c.overview)),
     media(c, 'after-overview', resolve),
+    compare(c, resolve, 'after-overview'),
     takeaways(c, resolve),
     prototype(c),
     // The closing notes and the get-in-touch row are not rendered (the page

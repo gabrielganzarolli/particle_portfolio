@@ -69,11 +69,14 @@ export const CASES_PT = {
     // reordering the media in cases.js then cannot silently reassign a
     // description to the wrong clip.
     media: {
-      '00-landing-page.mp4': {
-        alt: 'Dois celulares. À esquerda, a landing page do cartão Uniclass Black no ar, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes. À direita, a tela de aprovação: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
+      '00a-landing-page.mp4': {
+        alt: 'A landing page do cartão Uniclass Black no ar, num celular, rolando do topo, com o cartão e o campo de CPF, pelos benefícios do cartão e da conta até as perguntas frequentes.',
       },
-      '06-benefits-and-decline.mp4': {
-        alt: 'O carrossel de benefícios e o painel de economia somando cashback, programa de pontos e anuidade isenta num total mensal, ao lado da sequência de recusa indo do não até o cartão alternativo e seu limite',
+      '00b-black-approval.mp4': {
+        alt: 'A tela de aprovação num celular: “Parabéns. Seu cartão Uniclass Black foi aprovado.”',
+      },
+      '06-decline.mp4': {
+        alt: 'A tela depois de uma recusa: o banco oferece o cartão Uniclass Signature, com limite de R$ 9.000 e os benefícios, e um botão para continuar',
       },
       '07-personnalite-studies.mp4': {
         alt: 'Estudos para a landing page do Itaú Personnalité',
@@ -139,18 +142,23 @@ export const CASES_PT = {
       '01-main.png': {
         alt: 'Key visual da campanha Seleção de Prêmios — o lockup da promoção e “São experiências e prêmios fenomenais”, com Ronaldo e as cinco estrelas',
       },
+      '02-campaign-home-1.webp': { alt: 'Home da campanha com o giro disponível e um giro extra para ganhar' },
+      '02-campaign-home-2.webp': { alt: 'A contagem para o sorteio final de R$ 1 milhão em barras de ouro' },
+      '02-campaign-home-3.webp': { alt: 'A explicação do programa: quanto mais o cliente faz com o Itaú, mais o Minhas Vantagens devolve' },
       '02-campaign-home.png': {
         alt: 'Home da campanha com o giro disponível, a contagem regressiva para o sorteio final e a explicação do programa',
         caption: 'Home da campanha: o seu giro, a contagem para o sorteio final e o programa.',
       },
+      '03-spin-and-draws-1.webp': { alt: 'O giro de prêmios, pronto para girar' },
+      '03-spin-and-draws-2.webp': { alt: 'Os sorteios em que o cliente está concorrendo' },
       '03-spin-and-draws.png': {
-        alt: 'O giro de prêmio e a tela que mostra em quais sorteios o cliente está concorrendo',
-        caption: 'O giro e os números da sorte já conquistados.',
+        alt: 'O giro de prêmio, os sorteios em que o cliente está concorrendo, o nível no programa e a próxima atividade recomendada',
+        caption: 'O giro, os números da sorte já conquistados, o nível e o próximo passo.',
       },
-      '05-progression.png': {
-        alt: 'Nível e progresso no programa, e a próxima atividade recomendada',
-        caption: 'Nível no programa e o próximo passo.',
-      },
+      '05-progression-1.webp': { alt: 'Nível e progresso no programa' },
+      '05-progression-2.webp': { alt: 'A próxima atividade recomendada' },
+      '04-how-it-works-1.webp': { alt: 'Como funcionam os prêmios instantâneos, explicado no próprio fluxo' },
+      '04-how-it-works-2.webp': { alt: 'Os sorteios principais: R$ 1 milhão em barras de ouro e uma viagem com o Ronaldo' },
       '04-how-it-works.png': {
         alt: 'Como a mecânica funciona, explicada dentro do próprio fluxo, e os sorteios principais',
         caption: 'Como a mecânica funciona, explicada no próprio fluxo.',
@@ -203,17 +211,27 @@ export const CASES_PT = {
 
     media: {
       '01-hero.png': { alt: 'O hub de benefícios do INSS dentro do app do Itaú' },
+      '06-why-bother-1.webp': { alt: 'Por que vincular um benefício à conta Itaú: consignado, pontos no Minhas Vantagens, proteção' },
+      '06-why-bother-2.webp': { alt: 'O campo que pede o número do benefício' },
       '06-why-bother.png': {
-        alt: 'Por que vincular um benefício à conta Itaú, e o campo que pede o número do benefício',
-        caption: 'Por que vincular um benefício, e onde vai o número.',
+        alt: 'Por que vincular um benefício à conta Itaú: consignado, pontos no Minhas Vantagens, proteção',
+        caption: 'Por que vincular um benefício à conta.',
       },
+      'step-by-step-scroll-1.mp4': { alt: 'A página do passo a passo rolando pelos três passos para achar o número do benefício' },
+      'step-by-step-scroll-2.webp': { alt: 'A tela em que o aposentado escolhe quais benefícios receber' },
       'step-by-step-scroll.mp4': {
-        alt: 'A página do passo a passo rolando pelos três passos para achar o número do benefício, ao lado da tela seguinte, em que o aposentado escolhe quais benefícios receber',
-        caption: 'Achando o número, e o seletor que vem depois.',
+        alt: 'O campo que pede o número do benefício, e a página do passo a passo rolando pelos três passos para achá-lo',
+        caption: 'O campo do número, e o passo a passo para achá-lo.',
+      },
+      '07-status-timeline-1.webp': { alt: 'O detalhe de um benefício: último pagamento, próxima data de pagamento e número do benefício' },
+      '07-status-timeline-2.webp': { alt: 'O status do pedido de vínculo, aguardando o INSS' },
+      '08-picker-and-detail.png': {
+        alt: 'O seletor de benefícios, e o detalhe de um benefício com o último pagamento',
+        caption: 'Todos os benefícios na lista, cada um reconhecido pelo último pagamento.',
       },
       '07-status-timeline.png': {
-        alt: 'A tela de detalhe de um benefício e o status do pedido de vinculação',
-        caption: 'O detalhe de um benefício, e em que pé está o pedido.',
+        alt: 'O status de um pedido de vinculação, aguardando o INSS',
+        caption: 'Em que pé está o pedido, e quando vem a próxima resposta.',
       },
     },
   },
@@ -334,18 +352,21 @@ export const CASES_PT = {
       '01-home.jpg': {
         alt: 'Home do Mercado Play no tema escuro, com uma fileira de títulos indicados por quem você conhece, cada pôster marcado com o avatar do amigo',
       },
+      '02-recommend-1.webp': { alt: 'Página de um título com Salvar e Indicar abaixo do play' },
+      '02-recommend-2.webp': { alt: 'A tela de indicar com contatos recentes, uma frase opcional e dois jeitos de enviar' },
       '02-recommend.jpg': {
-        alt: 'Página de um título com Salvar e Indicar abaixo do play, e a tela de indicar com contatos recentes, uma frase opcional e dois jeitos de enviar',
-        caption: 'Indicar fica ao lado de Salvar: escolha pessoas, escreva uma frase e envie pelo app ou WhatsApp.',
+        alt: 'Página de um título com Salvar e Indicar, a tela de indicar, o título chegando com a frase do Andrés, e Meu Play marcado com quem indicou cada título',
+        caption: 'Indicar ao lado de Salvar, as pessoas e a frase, o título chegando com ela, e Meu Play marcado.',
       },
-      '05-saved-with-origin.jpg': {
-        alt: 'Um título indicado abrindo com a frase do Andrés, e Meu Play filtrado pelos indicados, cada um com quem indicou e quando',
-        caption: 'O título chega com quem indicou e o que disse.',
-      },
+      '05-saved-with-origin-1.webp': { alt: 'Um título indicado abrindo com a frase do Andrés' },
+      '05-saved-with-origin-2.webp': { alt: 'Meu Play filtrado pelos títulos indicados, cada um com quem mandou e quando' },
+      '03-print-search-2.webp': { alt: 'A busca oferecendo o filme que achou no print de uma conversa, com Assistir e Salvar' },
       '03-print-search.jpg': {
         alt: 'A busca lendo no aparelho o print de uma conversa e depois oferecendo o filme encontrado com Assistir e Salvar',
         caption: 'O print de uma conversa vira um título salvo, lido no aparelho e descartado.',
       },
+      '04-feedback-1.webp': { alt: 'A aba Amigos com um aviso de que o Andrés assistiu ao filme indicado' },
+      '04-feedback-2.webp': { alt: 'A aba Amigos: indicações enviadas, quem assistiu e uma resposta com um toque' },
       '04-feedback.jpg': {
         alt: 'A aba Amigos com um aviso de que o Andrés assistiu o filme indicado, a reação dele e uma resposta',
         caption: 'A aba Amigos: o que você indicou, quem assistiu e uma resposta de um toque.',

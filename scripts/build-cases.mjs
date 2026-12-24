@@ -148,9 +148,7 @@ const page = (c, content, pt) => {
 
     <div id="case">${content}</div>
 
-    <footer class="case-foot">
-      <a href="../index.html#work" data-i18n="backToWork">${esc(UI.en.backToWork)}</a>
-    </footer>${ptPayload}
+${ptPayload}
 
     <script type="module" src="/src/case/main.js"></script>
   </body>
