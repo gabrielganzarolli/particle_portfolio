@@ -449,29 +449,31 @@ export const CASES = [
         placement: 'after-hero',
       },
       {
-        // Where the page leads: the approval screen, alone in its phone
-        // ('00b-black-approval'), held on the card before it loops.
+        // Where the page leads, both ways, in one place beside the first
+        // chapter: the approval ('00b-black-approval'), then, as the page
+        // scrolls, the decline that turns into another card. The decline is
+        // cut to its phone out of an earlier three-part figure, opens on the
+        // alternative (the refusal screen left out, "Mas" taken off its first
+        // line) and rests 4 s on the Signature card before it plays again.
         src: '00b-black-approval.mp4',
-        poster: '00b-black-approval.jpg',
-        w: 870,
-        h: 1958,
-        width: 'cover',
-        alt: 'The approval screen on a phone: “Congratulations. Your Uniclass Black card has been approved.”',
+        phones: [
+          {
+            video: '00b-black-approval.mp4',
+            poster: '00b-black-approval.jpg',
+            w: 870,
+            h: 1958,
+            alt: 'The approval screen on a phone: “Congratulations. Your Uniclass Black card has been approved.”',
+          },
+          {
+            video: '06-decline.mp4',
+            poster: '06-decline.jpg',
+            w: 434,
+            h: 940,
+            alt: 'The screen after a decline: the bank offers the Uniclass Signature card, with its limit of R$9,000 and its benefits, and a button to continue',
+          },
+        ],
+        alt: 'The approval screen, then the screen after a decline offering the Uniclass Signature card',
         placement: 'after-overview',
-      },
-      {
-        // Its own section, like the approval: the decline beside the chapter
-        // about it. Cut to the phone out of the earlier three-part figure,
-        // opening on the alternative (the refusal screen is left out, and
-        // "Mas" taken off its first line), resting 4 s on the Signature card
-        // at the end. Played at 1.5x.
-        src: '06-decline.mp4',
-        poster: '06-decline.jpg',
-        w: 446,
-        h: 940,
-        width: 'cover',
-        alt: 'The screen after a decline: the bank offers the Uniclass Signature card, with its limit of R$9,000 and its benefits, and a button to continue',
-        placement: 'after-takeaway-01',
       },
       {
         src: '07-personnalite-studies.mp4',
@@ -515,20 +517,8 @@ export const CASES = [
           {
             body: [
               'Every new landing page started from a blank file. I took apart what they all share: an opening with the product and where to sign up, the benefits, what comes with the account, the questions people ask. I designed each part once, to work for any segment and any audience. A new page is now a matter of choosing the parts and writing them.',
-              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed.',
+              'The chassis carries the same structure from the design file into the code. Designers assemble pages from it, developers build on parts that already exist, and the handoff carries the page as it was designed. It covers the journey after the page too: on Uniclass, a decline turns into an approved alternative card.',
               'The new pages broke with the old ones twice. In look: led by the product, with the benefits up front. In build: assembled from one shared chassis.',
-            ],
-          },
-        ],
-      },
-      {
-        index: '02',
-        title: 'After a decline',
-        sections: [
-          {
-            body: [
-              'The chassis covers the journey after the page too. When the card someone applied for is declined, the next screen offers the card the bank can approve, Uniclass Signature, with its limit and its benefits, and one button to go on.',
-              'The person leaves the decline with a card they can have.',
             ],
           },
         ],

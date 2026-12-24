@@ -337,6 +337,7 @@ main {
   padding: 0 var(--edge) clamp(2rem, 6vh, 4rem);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   color: var(--ink-dim);
 }
 
