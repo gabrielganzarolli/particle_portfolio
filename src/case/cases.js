@@ -7,7 +7,7 @@
  *   slug        URL segment; must match the filename in /work
  *   hidden      true keeps the case off the site (no page, not in any list);
  *               the content stays here so it can come back by deleting the flag
- *               (no case is hidden right now)
+ *               (retiree-hub is hidden right now)
  *   index       the "01" shown in the list and hero
  *   title       project name
  *   headline    one-line statement of what the work achieved
@@ -247,6 +247,8 @@ export const CASES = [
   //
   {
     slug: 'retiree-hub',
+    // Off the site at Gabriel's request; the content and images stay here.
+    hidden: true,
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
