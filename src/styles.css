@@ -151,6 +151,12 @@ main {
   color: var(--ink-soft);
 }
 
+/* Trial (?fonte=helvetica): the paragraph in Helvetica where the device has
+   it (Apple's), Arial elsewhere. */
+.font-helvetica .intro-text {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
 .intro-name {
   font-family: "Archivo", "Helvetica Neue", "Arial Black", Arial, sans-serif;
   font-weight: 800;
