@@ -7,7 +7,7 @@
  *   slug        URL segment; must match the filename in /work
  *   hidden      true keeps the case off the site (no page, not in any list);
  *               the content stays here so it can come back by deleting the flag
- *               (retiree-hub is hidden right now)
+ *               (this version shows mercado-play-recommendations only)
  *   index       the "01" shown in the list and hero
  *   title       project name
  *   headline    one-line statement of what the work achieved
@@ -24,6 +24,7 @@ export const CASES = [
 
   {
     slug: 'selecao-de-premios',
+    hidden: true, // This version shows the Mercado Livre case only.
     // Social/search description. 120-160 chars, drawn from this page's own
     // content rather than boilerplate.
     description:
@@ -170,6 +171,7 @@ export const CASES = [
   //                    as an honest gap. Supply the three numbers and uncomment.
   {
     slug: 'minhas-vantagens-console',
+    hidden: true, // This version shows the Mercado Livre case only.
     index: '05',
     title: 'Minhas Vantagens console',
     headline: 'The manager who had to ask the client',
@@ -412,6 +414,7 @@ export const CASES = [
   //                    test. The caption says only that both were tested.
   {
     slug: 'uniclass-card-first-acquisition',
+    hidden: true, // This version shows the Mercado Livre case only.
     // Shown in the clear: `confidential: true` would put every figure behind an
     // opaque cover.
     confidential: false,

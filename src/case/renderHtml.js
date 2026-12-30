@@ -578,6 +578,8 @@ function more(current) {
     )
     .join('');
 
+  // With no other case on the site there is nothing to point to.
+  if (!items) return '';
   return row(ui.moreWork, `<ol class="more-list">${items}</ol>`, 'row-more');
 }
 
