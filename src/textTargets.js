@@ -127,6 +127,15 @@ function sizeForWords(ctx) {
   return wordSize;
 }
 
+/**
+ * The letter size, in world units, that the name is rasterised at when it is
+ * stacked on two lines. Stroke sizes are tuned relative to it (ParticleField
+ * scaleOf), whatever size the name is drawn at on the page.
+ */
+export function referenceLetter(fieldWidth) {
+  return (sizeForWords(document.createElement('canvas').getContext('2d')) * fieldWidth) / RASTER_W;
+}
+
 function singleLineSize(phrase) {
   const ctx = document.createElement('canvas').getContext('2d');
   const ref = 200;
@@ -168,7 +177,54 @@ function rasterizeWord(phrase) {
   return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H, letter: size };
 }
 
+/**
+ * A phrase laid out by the page: words at the places the browser set them, in
+ * CSS px. `words` are { text, x, baseline, width }, `font` the font size in
+ * px. They are drawn in the same relative places, scaled to fill the raster,
+ * each squeezed or stretched to the width the page gave it (canvas tracking
+ * is not the page's on every browser). The raster's centre is the centre of
+ * the words' box, `centre` below, so a caller can map it back onto the page.
+ */
+export function layoutBox({ words, font }, ctx = document.createElement('canvas').getContext('2d')) {
+  ctx.font = `${FONT_WEIGHT} ${font}px ${FONT_FAMILY}`;
+  ctx.textBaseline = 'alphabetic';
+  const m = ctx.measureText('GANZAROLLI');
+  const A = m.fontBoundingBoxAscent ?? font * 0.9;
+  const D = m.fontBoundingBoxDescent ?? font * 0.25;
+  const x0 = Math.min(...words.map((w) => w.x));
+  const x1 = Math.max(...words.map((w) => w.x + w.width));
+  const y0 = Math.min(...words.map((w) => w.baseline)) - A;
+  const y1 = Math.max(...words.map((w) => w.baseline)) + D;
+  return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+
+function rasterizeLayout(layout) {
+  const lines = new Set(layout.words.map((w) => Math.round(w.baseline))).size;
+  const H = lines > 1 ? SCORE_H : RASTER_H;
+  const canvas = document.createElement('canvas');
+  canvas.width = RASTER_W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const box = layoutBox(layout, ctx);
+  const sc = Math.min((RASTER_W * 0.92) / (box.x1 - box.x0), (H * 0.9) / (box.y1 - box.y0));
+  const size = layout.font * sc;
+  ctx.font = `${FONT_WEIGHT} ${size}px ${FONT_FAMILY}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff';
+  for (const w of layout.words) {
+    const drawn = ctx.measureText(w.text).width;
+    const x = RASTER_W / 2 + (w.x - box.cx) * sc;
+    const y = H / 2 + (w.baseline - box.cy) * sc;
+    ctx.setTransform((w.width * sc) / drawn, 0, 0, 1, x, y);
+    ctx.fillText(w.text, 0, 0);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  return { data: ctx.getImageData(0, 0, RASTER_W, H).data, height: H, letter: size };
+}
+
 function rasterize(phrase) {
+  if (typeof phrase === 'object') return rasterizeLayout(phrase);
   if (/[\n\f]/.test(phrase)) return rasterizeRows(phrase);
   // A word that already fits one line larger than the shared size (WORK,
   // ABOUT ME) keeps its own, larger size; only the long phrases are lifted to

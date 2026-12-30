@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Barlow:wght@400;500;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -42,6 +42,16 @@
     </div>
 
     <main>
+      <!-- The opening paragraph. The name inside it is two words set in the
+           particles' font and left transparent: the fur is drawn on them (main.js, placeName),
+           stays on screen when the paragraph scrolls away, and becomes WORK. -->
+      <div class="intro">
+        <p class="intro-text">
+          Hello, I’m <span class="intro-name" aria-label="Gabriel Ganzarolli"><span aria-hidden="true">GABRIEL</span> <span aria-hidden="true">GANZAROLLI</span></span>, a product designer working with technology,
+          software development and artificial intelligence, based in São&nbsp;Paulo.
+        </p>
+      </div>
+
       <!-- Scroll room for the particle text to morph into WORK before the case list
            arrive. The hero itself is the fixed canvas behind everything. -->
       <div class="hero-space" aria-hidden="true"></div>

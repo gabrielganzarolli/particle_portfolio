@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import './styles.css';
 import { ParticleField } from './ParticleField.js';
 import { Pointer } from './pointer.js';
-import { readyFonts } from './textTargets.js';
+import { layoutBox, readyFonts } from './textTargets.js';
 import { backgroundOf } from './palette.js';
 import { hidePreloader, showFatal } from './overlay.js';
 import { createScrollWork } from './scrollWork.js';
@@ -21,6 +21,10 @@ import { attachScrollStops } from './scrollStops.js';
 const FOV = 50;
 const FIELD_WIDTH = 10;
 const FILL = 0.86; // fraction of the viewport width the phrase spans
+// The name's hairs in the opening paragraph, against their usual proportion
+// to the letters: shorter, so the name reads at the paragraph's size
+// (0.45 read cleanly but looked shorn; Gabriel chose 0.75, the fluffier one).
+const NAME_STROKE = 0.75;
 
 // Scroll morphs follow the scroll (SCRUB_FOLLOW below): the word changes bit
 // by bit as the page moves. The hover on the name and the language switch run
@@ -154,6 +158,28 @@ async function boot() {
 
   await readyFonts();
   PHRASES = phrasesFor(lang);
+  // The name is two words of the opening paragraph, set wherever the
+  // paragraph puts them (mid-line, or one at a line's end and the other at the
+  // next one's start). The fur is drawn from that layout (nameLayout).
+  const nameWords = [...document.querySelectorAll('.intro-name > span')];
+  const nameLayout = () => {
+    const font = parseFloat(getComputedStyle(nameWords[0]).fontSize);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `800 ${font}px "Archivo", "Helvetica Neue", "Arial Black", Arial, sans-serif`;
+    const A = ctx.measureText('GANZAROLLI').fontBoundingBoxAscent ?? font * 0.9;
+    const words = nameWords.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { text: el.textContent, x: r.left, baseline: r.top + window.scrollY + A, width: r.width };
+    });
+    return { font, words };
+  };
+  const layoutKey = (l) => JSON.stringify(l.words.map((w) => [Math.round(w.x), Math.round(w.baseline), Math.round(w.width)]));
+  let nameKey = '';
+  if (nameWords.length) {
+    const l = nameLayout();
+    PHRASES[REST] = l;
+    nameKey = layoutKey(l);
+  }
 
   const fluid = createFluid(renderer, { res: L.fluidRes, iterations: L.fluidIter });
 
@@ -218,6 +244,26 @@ async function boot() {
     camera.position.z = cameraZ;
     camera.updateProjectionMatrix();
     applyPixelScale();
+    placeName();
+  }
+
+  // Sets the name's fur onto its words in the opening paragraph, at the
+  // paragraph's size: their places at the top of the page, mapped onto the
+  // plane the phrases lie in. The canvas is fixed, so the name stays there
+  // while the paragraph scrolls away, and WORK forms from it. If the paragraph
+  // has reflowed (a resize, a phone turned), the name is drawn again first.
+  function placeName() {
+    if (!nameWords.length || !nameWords[0].getBoundingClientRect().width) return;
+    const layout = nameLayout();
+    const key = layoutKey(layout);
+    if (key !== nameKey) {
+      nameKey = key;
+      field.setPhrase(REST, layout);
+    }
+    const box = layoutBox(layout);
+    const k = (2 * Math.tan(THREE.MathUtils.degToRad(FOV) / 2) * cameraZ) / vh; // world units per CSS px
+    const base = field.placed?.[REST]?.bounds.letter ?? field.boundsOf(REST).letter;
+    field.placePhrase(REST, (layout.font * k) / base, (box.cx - vw / 2) * k, (vh / 2 - box.cy) * k, NAME_STROKE);
   }
 
   // Stroke and dust sizes are in device pixels; convert world-space size to pixels. From
@@ -229,6 +275,10 @@ async function boot() {
   }
 
   resize();
+  // The field was built on the name at raster size; start it in the slot.
+  field.jumpTo(REST);
+  // The paragraph can reflow without a window resize (its font arriving).
+  if (nameWords.length) new ResizeObserver(() => placeName()).observe(document.querySelector('.intro-text'));
 
   // A phone's toolbar sliding in or out fires resize with only the height
   // changed. The canvas is already sized to the tall viewport, so that case is
