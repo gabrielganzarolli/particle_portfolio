@@ -239,6 +239,7 @@ export const CASES_PT = {
   'minhas-vantagens-console': {
     title: 'Console do Minhas Vantagens',
     headline: 'O gerente que precisava perguntar ao cliente',
+    award: '1º lugar, Itubers Transformam',
     description:
       'Um console interno que dá ao gerente de agência do Itaú a mesma visão do programa de relacionamento que o cliente tem, mais os motivos de um nível perdido.',
     tag: 'Product design',

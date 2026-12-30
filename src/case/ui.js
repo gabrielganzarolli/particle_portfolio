@@ -14,6 +14,7 @@ export const UI = {
     year: 'Year',
     discipline: 'Discipline',
     role: 'Role',
+    award: 'Award',
     duration: 'Duration',
 
     // Section labels
@@ -47,6 +48,7 @@ export const UI = {
     year: 'Ano',
     discipline: 'Disciplina',
     role: 'Papel',
+    award: 'Prêmio',
     duration: 'Duração',
 
     whatWeDid: 'O que eu fiz',

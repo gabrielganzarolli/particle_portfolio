@@ -343,12 +343,14 @@ function hero(c, resolve) {
     [ui.year, c.year],
     [ui.discipline, c.discipline],
     [ui.role, c.role],
+    [ui.award, c.award, ' is-wide'],
   ]
     // Each pair is wrapped so it stays together as one grid cell. Loose dt/dd
     // children flow independently and split across rows once the column
     // narrows, putting a value under someone else's label.
     .filter(([, v]) => v)
-    .map(([k, v]) => `<div class="meta-pair"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    // is-wide: two cells, so a longer value (the award) keeps to one line.
+    .map(([k, v, wide = '']) => `<div class="meta-pair${wide}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
     .join('');
 
   return (
