@@ -466,6 +466,20 @@ export class ParticleField {
   }
 
   /**
+   * Replace phrase i and rebuild its target now (the home page's name, when
+   * the paragraph it sits in reflows).
+   */
+  setPhrase(i, phrase) {
+    this.phrases[i] = phrase;
+    this.targets[i]?.dispose();
+    this.targets[i] = null;
+    this.bounds[i] = null;
+    if (this.placed) this.placed[i] = null;
+    this.#target(i);
+    if (i === this.indexA || i === this.indexB) this.#applyTargets();
+  }
+
+  /**
    * Stroke scale of phrase i: its letter size over the name's as it is
    * rasterised on two lines, the size the look was tuned on.
    */

@@ -128,9 +128,9 @@ main {
   pointer-events: auto;
 }
 
-/* The opening paragraph: one size throughout. The name is a slot set in the
-   particles' font (Archivo 800, the tracking textTargets.js uses), kept
-   transparent: the fur is drawn over it, the same size as the words around it. */
+/* The opening paragraph: one size throughout. The name's two words are set
+   in the particles' font (Archivo 800, the tracking textTargets.js uses) and
+   wrap like any others; they are transparent, and the fur is drawn on them. */
 .intro {
   position: absolute;
   inset: 0 0 auto;
@@ -154,26 +154,7 @@ main {
   font-family: "Archivo", "Helvetica Neue", "Arial Black", Arial, sans-serif;
   font-weight: 800;
   letter-spacing: 0.02em;
-  white-space: nowrap;
   color: transparent;
-}
-
-/* Wide screens: the name on one line. Narrow ones: on two, stacked the way
-   the particles stack it (main.js picks the matching phrase). */
-.intro-name br {
-  display: none;
-}
-
-@media (max-width: 759px) {
-  .intro-name > span {
-    display: inline-block;
-    vertical-align: bottom;
-    text-align: center;
-  }
-
-  .intro-name br {
-    display: inline;
-  }
 }
 
 .hero-space {
