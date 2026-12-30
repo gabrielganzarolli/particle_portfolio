@@ -145,9 +145,9 @@ main {
 .intro-text {
   grid-column: 1 / -1;
   font-size: var(--fs-intro);
-  /* Set like the About copy (untracked, --ink-soft), at this size: as text,
-     not as a title. */
-  line-height: 1.38;
+  /* The About copy's colour; set close, as Gabriel found 1.38 and no tracking too open. */
+  line-height: 1.1;
+  letter-spacing: var(--track-display);
   color: var(--ink-soft);
 }
 
