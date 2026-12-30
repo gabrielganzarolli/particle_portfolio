@@ -42,6 +42,16 @@
     </div>
 
     <main>
+      <!-- The opening paragraph. The name inside it is an empty slot set in the
+           particles' font: the fur is drawn in that slot (main.js, placeName),
+           stays on screen when the paragraph scrolls away, and becomes WORK. -->
+      <div class="intro">
+        <p class="intro-text">
+          Hello, I’m <span class="intro-name" aria-label="Gabriel Ganzarolli"><span aria-hidden="true">GABRIEL <br />GANZAROLLI</span></span>, a product designer working with technology,
+          software development and artificial intelligence, based in São&nbsp;Paulo.
+        </p>
+      </div>
+
       <!-- Scroll room for the particle text to morph into WORK before the case list
            arrive. The hero itself is the fixed canvas behind everything. -->
       <div class="hero-space" aria-hidden="true"></div>

@@ -8,7 +8,7 @@ import simPosition from './shaders/simPosition.frag?raw';
 import pointsVert from './shaders/points.vert?raw';
 import pointsFrag from './shaders/points.frag?raw';
 
-import { arrange, buildTarget, buildTargetInSlices, toDataTexture } from './textTargets.js';
+import { arrange, buildTarget, buildTargetInSlices, referenceLetter, toDataTexture } from './textTargets.js';
 import { createPaletteTexture } from './palette.js';
 
 // No #include preprocessor here — the noise library is just concatenated in.
@@ -434,11 +434,45 @@ export class ParticleField {
     this.scene.add(this.points);
   }
 
-  /** Stroke scale of phrase i: its letter size over the name's. */
+  /**
+   * Scale phrase i about its centre by s and move it by (ox, oy), in world
+   * units. The home page sets the name this way into its slot in the opening
+   * paragraph. Its letters, ink and extents scale with it, so the rest of the
+   * look follows its new size. `stroke` shortens its hairs further: at the
+   * paragraph's size, hairs in the name's usual proportion blur the letters.
+   */
+  placePhrase(i, s, ox, oy, stroke = 1) {
+    const tex = this.#target(i);
+    this.placed ??= [];
+    if (!this.placed[i]) {
+      this.placed[i] = { data: tex.image.data.slice(), bounds: { ...this.bounds[i] } };
+    }
+    const { data: base, bounds: b } = this.placed[i];
+    const data = tex.image.data;
+    for (let k = 0; k < data.length; k += 4) {
+      data[k] = base[k] * s + ox;
+      data[k + 1] = base[k + 1] * s + oy;
+    }
+    tex.needsUpdate = true;
+    this.bounds[i] = {
+      ...b,
+      halfW: b.halfW * s,
+      halfH: b.halfH * s,
+      letter: b.letter * s,
+      ink: b.ink * s * s,
+      stroke,
+    };
+    if (i === this.indexA || i === this.indexB) this.#applyScales(this.indexA, this.indexB);
+  }
+
+  /**
+   * Stroke scale of phrase i: its letter size over the name's as it is
+   * rasterised on two lines, the size the look was tuned on.
+   */
   scaleOf(i) {
-    const ref = this.bounds[0]?.letter;
+    this.refLetter ??= referenceLetter(this.fieldWidth);
     const own = this.bounds[i]?.letter;
-    return ref && own ? own / ref : 1;
+    return own ? (own / this.refLetter) * (this.bounds[i].stroke ?? 1) : 1;
   }
 
   /**

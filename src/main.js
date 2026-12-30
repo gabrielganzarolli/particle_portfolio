@@ -21,6 +21,9 @@ import { attachScrollStops } from './scrollStops.js';
 const FOV = 50;
 const FIELD_WIDTH = 10;
 const FILL = 0.86; // fraction of the viewport width the phrase spans
+// The name's hairs in the opening paragraph, against their usual proportion
+// to the letters: shorter, so the name reads at the paragraph's size.
+const NAME_STROKE = 0.45;
 
 // Scroll morphs follow the scroll (SCRUB_FOLLOW below): the word changes bit
 // by bit as the page moves. The hover on the name and the language switch run
@@ -154,6 +157,12 @@ async function boot() {
 
   await readyFonts();
   PHRASES = phrasesFor(lang);
+  // The name sits in the opening paragraph: on one line where the paragraph
+  // has room for it, stacked on two on a phone (see .intro-name). The no-break
+  // space keeps it on one raster line.
+  const nameSlot = document.querySelector('.intro-name > span');
+  const nameStacked = !window.matchMedia('(min-width: 760px)').matches;
+  if (nameSlot && !nameStacked) PHRASES[REST] = PHRASES[REST].replace(' ', '\u00a0');
 
   const fluid = createFluid(renderer, { res: L.fluidRes, iterations: L.fluidIter });
 
@@ -218,6 +227,36 @@ async function boot() {
     camera.position.z = cameraZ;
     camera.updateProjectionMatrix();
     applyPixelScale();
+    placeName();
+  }
+
+  // Sets the name's fur into its slot in the opening paragraph, at the
+  // paragraph's size: the slot's box, at the top of the page, mapped onto the
+  // plane the phrases lie in. The canvas is fixed, so the name stays there
+  // while the paragraph scrolls away, and WORK forms from it.
+  function placeName() {
+    if (!nameSlot) return;
+    const r = nameSlot.getBoundingClientRect();
+    if (!r.width) return;
+    const fontPx = parseFloat(getComputedStyle(nameSlot).fontSize);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `800 ${fontPx}px "Archivo", "Helvetica Neue", "Arial Black", Arial, sans-serif`;
+    // The raster sets each line on its em square's middle; the page centres
+    // each line's content area in its line box. The slot's box is centred on
+    // its lines either way (one line, or two stacked at the raster's spacing).
+    // Heights above the baseline, measured from the alphabetic baseline:
+    ctx.textBaseline = 'alphabetic';
+    const m = ctx.measureText('GANZAROLLI');
+    const A = m.fontBoundingBoxAscent;
+    const D = m.fontBoundingBoxDescent;
+    ctx.textBaseline = 'middle';
+    const emMiddle = m.actualBoundingBoxAscent - ctx.measureText('GANZAROLLI').actualBoundingBoxAscent;
+    const shift = (A - D) / 2 - emMiddle;
+    const cy = r.top + window.scrollY + r.height / 2 + shift;
+    const cx = r.left + r.width / 2;
+    const k = (2 * Math.tan(THREE.MathUtils.degToRad(FOV) / 2) * cameraZ) / vh; // world units per CSS px
+    const base = field.placed?.[REST]?.bounds.letter ?? field.boundsOf(REST).letter;
+    field.placePhrase(REST, (fontPx * k) / base, (cx - vw / 2) * k, (vh / 2 - cy) * k, NAME_STROKE);
   }
 
   // Stroke and dust sizes are in device pixels; convert world-space size to pixels. From
@@ -229,6 +268,10 @@ async function boot() {
   }
 
   resize();
+  // The field was built on the name at raster size; start it in the slot.
+  field.jumpTo(REST);
+  // The paragraph can reflow without a window resize (its font arriving).
+  if (nameSlot) new ResizeObserver(() => placeName()).observe(document.querySelector('.intro-text'));
 
   // A phone's toolbar sliding in or out fires resize with only the height
   // changed. The canvas is already sized to the tall viewport, so that case is

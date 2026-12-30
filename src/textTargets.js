@@ -127,6 +127,15 @@ function sizeForWords(ctx) {
   return wordSize;
 }
 
+/**
+ * The letter size, in world units, that the name is rasterised at when it is
+ * stacked on two lines. Stroke sizes are tuned relative to it (ParticleField
+ * scaleOf), whatever size the name is drawn at on the page.
+ */
+export function referenceLetter(fieldWidth) {
+  return (sizeForWords(document.createElement('canvas').getContext('2d')) * fieldWidth) / RASTER_W;
+}
+
 function singleLineSize(phrase) {
   const ctx = document.createElement('canvas').getContext('2d');
   const ref = 200;
