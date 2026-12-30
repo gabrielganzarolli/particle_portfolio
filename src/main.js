@@ -22,8 +22,9 @@ const FOV = 50;
 const FIELD_WIDTH = 10;
 const FILL = 0.86; // fraction of the viewport width the phrase spans
 // The name's hairs in the opening paragraph, against their usual proportion
-// to the letters: shorter, so the name reads at the paragraph's size.
-const NAME_STROKE = 0.45;
+// to the letters: shorter, so the name reads at the paragraph's size
+// (0.45 read cleanly but looked shorn; past 0.6 the letters blur).
+const NAME_STROKE = 0.6;
 
 // Scroll morphs follow the scroll (SCRUB_FOLLOW below): the word changes bit
 // by bit as the page moves. The hover on the name and the language switch run
