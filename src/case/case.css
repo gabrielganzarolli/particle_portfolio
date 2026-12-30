@@ -75,10 +75,9 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  /* Epic Games' Brutal Type (Brownfox, commercial) where it is licensed and
-     installed; Barlow, a free DIN-derived grotesque like it, everywhere else.
+  /* Helvetica where the device has it (Apple's), Arial elsewhere.
      The fur words keep Archivo (textTargets.js). */
-  font-family: 'Brutal Type', 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: var(--fs-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
