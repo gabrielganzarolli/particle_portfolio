@@ -11,7 +11,7 @@
  *   index       the "01" shown in the list and hero
  *   title       project name
  *   headline    one-line statement of what the work achieved
- *   year, discipline, role — the meta row
+ *   year, discipline, role, award — the meta row (award optional)
  *   whatWeDid   flat list of disciplines
  *   outcomes    big numerals: { prefix, value, unit, caption }
  *   overview    array of paragraphs
@@ -180,6 +180,8 @@ export const CASES = [
     year: '2023',
     discipline: 'Product design',
     role: 'Product designer',
+    // The platform's award (see notes below, which say so in full).
+    award: '1st place, Itubers Transformam',
 
     // A looping walkthrough in a laptop, composed by
     // scripts/compose-console-laptop.py --plain from the original recording:

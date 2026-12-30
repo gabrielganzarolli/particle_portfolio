@@ -276,6 +276,10 @@ a {
     display: block;
   }
 
+  .case-meta .meta-pair.is-wide {
+    grid-column: span 2;
+  }
+
   .case-meta dt {
     margin-bottom: 0.3rem;
   }
@@ -355,6 +359,10 @@ a {
   .case-meta .meta-pair {
     grid-column: auto;
     display: block;
+  }
+
+  .case-meta .meta-pair.is-wide {
+    grid-column: span 2;
   }
 }
 
